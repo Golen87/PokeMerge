@@ -1,11 +1,14 @@
 import { createApp, reactive, type App } from "vue";
 import MapEditorPanelComponent from "./MapEditorPanel.vue";
+import type { NodeData, NodeProperties } from "./MapPaths";
 
 export interface MapEditorPanelState {
 	visible: boolean;
 	dirty: boolean;
 	saving: boolean;
 	error: string;
+	selectedNode?: NodeData;
+	taskIds: string[];
 }
 
 // Bridge the Phaser editor's lifecycle and state to the Vue panel.
@@ -17,15 +20,23 @@ export class MapEditorPanel {
 		dirty: false,
 		saving: false,
 		error: "",
+		selectedNode: undefined,
+		taskIds: [],
 	});
 	private destroyed = false;
 
-	constructor(private readonly onSave: () => Promise<void>) {
+	constructor(
+		private readonly onSave: () => Promise<void>,
+		updateNode: (id: number, properties: NodeProperties) => void,
+		taskIds: string[]
+	) {
+		this.state.taskIds = taskIds;
 		this.element = document.createElement("div");
 		document.body.appendChild(this.element);
 		this.app = createApp(MapEditorPanelComponent, {
 			state: this.state,
 			save: () => this.save(),
+			updateNode,
 		});
 		this.app.mount(this.element);
 	}
@@ -37,6 +48,10 @@ export class MapEditorPanel {
 	setDirty(dirty: boolean) {
 		this.state.dirty = dirty;
 		if (!this.state.saving) { this.state.error = ""; }
+	}
+
+	setSelectedNode(node?: NodeData) {
+		this.state.selectedNode = node;
 	}
 
 	async save() {

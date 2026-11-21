@@ -1659,6 +1659,10 @@ export class TaskManager extends Phaser.GameObjects.Container {
 		return taskList[taskId];
 	}
 
+	getTaskIds(): TaskId[] {
+		return Object.keys(taskList);
+	}
+
 	completeTask(taskId: TaskId): boolean {
 		if (!this.currentTasks.includes(taskId) || this.completedTasks.has(taskId)) { return false; }
 		this.completedTasks.add(taskId);

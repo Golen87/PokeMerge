@@ -34,6 +34,9 @@ function parsePaths(value: unknown): SaveState {
 				"Nodes need unique positive integer IDs, finite coordinates, and an optional primary flag.",
 			);
 		}
+		if (node.taskId !== undefined && typeof node.taskId !== "string") {
+			throw new Error("Node task IDs must be strings.");
+		}
 		ids.add(node.id);
 	}
 	const children = new Map<number, number[]>();
@@ -66,7 +69,7 @@ function parsePaths(value: unknown): SaveState {
 		throw new Error("Every node must be reachable from the first node.");
 	}
 	return {
-		nodes: data.nodes.map(({ id, x, y, primary }) => ({ id, x, y, primary })),
+		nodes: data.nodes.map(({ id, x, y, primary, taskId }) => ({ id, x, y, primary, taskId })),
 		edges: data.edges.map(({ source, target }) => ({ source, target })),
 	};
 }
@@ -130,7 +133,7 @@ export default function mapEditor(): PluginOption {
 				// Replace the fixed asset atomically so an interrupted save cannot truncate it.
 				const temporaryFile = `${pathsFile}.${randomUUID()}.tmp`;
 				try {
-					const content = JSON.stringify(data) + "\n";
+					const content = JSON.stringify(data);
 					await writeFile(temporaryFile, content, { flag: "wx" });
 					editorSavedContent = content;
 					await rename(temporaryFile, pathsFile);

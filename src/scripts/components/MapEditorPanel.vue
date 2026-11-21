@@ -1,13 +1,16 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import type { MapEditorPanelState } from "./MapEditorPanel";
+import type { NodeProperties } from "./MapPaths";
 
 const props = defineProps<{
 	state: MapEditorPanelState;
 	save: () => Promise<void>;
+	updateNode: (id: number, properties: NodeProperties) => void;
 }>();
 
 const element = ref<HTMLDetailsElement | null>(null);
+const nodeDetails = ref<HTMLDetailsElement | null>(null);
 const status = computed(() => {
 	if (props.state.saving) { return "Saving…"; }
 	return props.state.error || (props.state.dirty ? "Unsaved changes" : "Up to date");
@@ -28,9 +31,33 @@ const controls = [
 function onKeyDown(event: KeyboardEvent) {
 	if ((event.ctrlKey || event.metaKey) && event.code === "KeyS") {
 		event.preventDefault();
+		// Commit a pending task ID edit before saving from the text field.
+		if (document.activeElement instanceof HTMLInputElement) { document.activeElement.blur(); }
 		if (!event.repeat) { void props.save(); }
 	}
 }
+
+function onPrimaryChange(event: Event) {
+	const selected = props.state.selectedNode;
+	if (selected) {
+		props.updateNode(selected.id, { primary: (event.target as HTMLInputElement).checked });
+	}
+}
+
+function onTaskIdChange(event: Event) {
+	const selected = props.state.selectedNode;
+	if (selected) {
+		props.updateNode(selected.id, { taskId: (event.target as HTMLInputElement).value });
+	}
+}
+
+function updateNodeDetails() {
+	if (!props.state.selectedNode) { return; }
+	if (nodeDetails.value) { nodeDetails.value.open = true; }
+	if (element.value) { element.value.open = true; }
+}
+
+watch(() => props.state.selectedNode?.id, updateNodeDetails, { flush: "post" });
 
 function onOutsidePointerDown(event: PointerEvent) {
 	const panel = element.value;
@@ -41,20 +68,60 @@ function onOutsidePointerDown(event: PointerEvent) {
 	}
 }
 
-onMounted(() => window.addEventListener("pointerdown", onOutsidePointerDown));
+onMounted(() => {
+	updateNodeDetails();
+	window.addEventListener("pointerdown", onOutsidePointerDown);
+});
 onBeforeUnmount(() => window.removeEventListener("pointerdown", onOutsidePointerDown));
 </script>
 
 <template>
-	<details ref="element" class="map-editor-panel" :hidden="!state.visible" @pointerdown.stop @mousedown.stop
-		@touchstart.stop @wheel.stop @click.stop @keyup.stop @keydown.stop="onKeyDown">
+	<details ref="element" class="panel" :hidden="!state.visible" @pointerdown.stop @mousedown.stop @touchstart.stop
+		@wheel.stop @click.stop @keyup.stop @keydown.stop="onKeyDown" open>
 		<summary>Map editor</summary>
-		<div class="map-editor-panel-body">
-			<button type="button" :disabled="state.saving" @click="save">
-				Save to paths.json
-			</button>
-			<p role="status" aria-live="polite" aria-atomic="true">{{ status }}</p>
-			<details class="map-editor-instructions">
+		<div class="content">
+			<div class="row">
+				<div class="row-text">
+					<div id="map-editor-save-title" class="title">Save to paths.json</div>
+					<p id="map-editor-save-status" class="description" role="status" aria-live="polite"
+						aria-atomic="true">{{ status }}</p>
+				</div>
+				<button type="button" :disabled="state.saving" aria-labelledby="map-editor-save-title"
+					aria-describedby="map-editor-save-status" @click="save">Save</button>
+			</div>
+			<hr>
+			<details ref="node-details" open>
+				<summary>PathNode <span v-if="state.selectedNode">#{{ state.selectedNode.id }}</span></summary>
+				<template v-if="state.selectedNode">
+					<div class="row">
+						<div class="row-text">
+							<label for="map-editor-primary" class="title">Primary</label>
+							<p id="map-editor-primary-description" class="description">
+								Visible stop on the path.
+							</p>
+						</div>
+						<input id="map-editor-primary" type="checkbox" :checked="state.selectedNode.primary !== false"
+							aria-describedby="map-editor-primary-description" @change="onPrimaryChange">
+					</div>
+					<div class="row">
+						<div class="row-text">
+							<label for="map-editor-task-id" class="title">Task ID</label>
+							<p id="map-editor-task-description" class="description">
+								Optional task for this node.
+							</p>
+						</div>
+						<input id="map-editor-task-id" type="text" list="map-editor-task-ids"
+							:value="state.selectedNode.taskId ?? ''" placeholder="None"
+							aria-describedby="map-editor-task-description" @change="onTaskIdChange">
+					</div>
+					<datalist id="map-editor-task-ids">
+						<option v-for="taskId in state.taskIds" :key="taskId" :value="taskId" />
+					</datalist>
+				</template>
+				<p v-else>Select a node to edit its properties.</p>
+			</details>
+			<hr>
+			<details>
 				<summary>How to use</summary>
 				<table aria-label="Map editor controls">
 					<thead>
@@ -75,8 +142,9 @@ onBeforeUnmount(() => window.removeEventListener("pointerdown", onOutsidePointer
 	</details>
 </template>
 
-<style>
-.map-editor-panel {
+<style scoped>
+.panel {
+	--border-color: rgba(255, 255, 255, 0.2);
 	position: fixed;
 	top: 12px;
 	left: 12px;
@@ -93,60 +161,119 @@ onBeforeUnmount(() => window.removeEventListener("pointerdown", onOutsidePointer
 	scrollbar-width: thin;
 }
 
-.map-editor-panel>summary {
-	padding: 12px 14px;
-	font-size: 16px;
-	font-weight: bold;
+summary {
 	cursor: pointer;
 	user-select: none;
 }
 
-.map-editor-panel-body {
+.panel>summary {
+	padding: 12px 14px;
+	font-size: 16px;
+	font-weight: bold;
+}
+
+.content {
+	display: grid;
+	gap: 12px;
 	padding: 0 14px 14px;
 }
 
-.map-editor-panel-body p[role="status"] {
-	text-align: right;
+.content summary {
+	padding: 4px 0;
+	font-weight: 600;
 }
 
-.map-editor-panel button {
-	width: 100%;
+.row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 12px;
+	padding: 12px;
+	border: 1px solid var(--border-color);
+	border-radius: 4px;
+	background: #00000077;
+}
+
+.content details>.row {
+	margin-top: 8px;
+}
+
+hr {
+	margin: 0;
+	border: 0;
+	border-top: 1px solid var(--border-color);
+}
+
+.row-text {
+	min-width: 0;
+}
+
+.title {
+	display: block;
+	font-weight: 600;
+}
+
+.description {
+	margin: 4px 0 0;
+	color: rgba(255, 255, 255, 0.65);
+}
+
+button {
+	min-width: 64px;
 	min-height: 36px;
 	padding: 8px 12px;
 	border: 1px solid rgba(255, 255, 255, 0.3);
 	border-radius: 6px;
-	background: rgba(255, 255, 255, 0.15);
+	background: rgba(255, 255, 255, 0.2);
 	color: inherit;
 	font: inherit;
 	cursor: pointer;
 }
 
-.map-editor-panel button:hover:not(:disabled) {
+button:hover:not(:disabled) {
 	background: rgba(255, 255, 255, 0.25);
 }
 
-.map-editor-panel button:disabled {
+button:disabled {
 	opacity: 0.6;
 	cursor: wait;
 }
 
-.map-editor-panel :is(button, summary):focus-visible {
+input[type="text"] {
+	box-sizing: border-box;
+	width: 108px;
+	min-width: 0;
+	padding: 8px;
+	border: 1px solid rgba(255, 255, 255, 0.3);
+	border-radius: 6px;
+	background: rgba(255, 255, 255, 0.1);
+	color: inherit;
+	font: inherit;
+}
+
+input[type="text"]::placeholder {
+	color: rgba(255, 255, 255, 0.5);
+}
+
+input[type="checkbox"] {
+	width: 18px;
+	height: 18px;
+	accent-color: #fff;
+	cursor: pointer;
+}
+
+:is(button, input, summary):focus-visible {
 	outline: 2px solid #fff;
 	outline-offset: -2px;
 }
 
-.map-editor-panel p {
+p {
 	margin: 8px 0 12px;
 	font-size: 12px;
 	overflow-wrap: anywhere;
 }
 
-.map-editor-instructions>summary {
-	cursor: pointer;
-	user-select: none;
-}
-
-.map-editor-panel table {
+table {
 	width: 100%;
 	margin-top: 8px;
 	border-collapse: collapse;
@@ -154,9 +281,9 @@ onBeforeUnmount(() => window.removeEventListener("pointerdown", onOutsidePointer
 	text-align: left;
 }
 
-.map-editor-panel :is(th, td) {
+:is(th, td) {
 	padding: 6px 4px;
-	border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+	border-bottom: 1px solid var(--border-color);
 	vertical-align: top;
 }
 </style>
