@@ -43,6 +43,7 @@ class PathNode extends Phaser.GameObjects.Image {
 	public primary: boolean = true;
 	public degree: number = 0; // Number of connected edges
 	public taskId: string | undefined;
+	public revealed = false;
 
 	// transform params used to map between world and screen during drag
 	private cameraLeft = 0;
@@ -185,7 +186,7 @@ class PathNode extends Phaser.GameObjects.Image {
 		const scale = this.primary ? 1.0 : junction ? 0.5 : 0.75;
 		this.setDisplaySize(size * scale, size * scale);
 		this.setAlpha(this.primary || junction ? 1.0 : 0.5);
-		this.setVisible(this.primary || junction || editing);
+		this.setVisible(editing || (this.revealed && (this.primary || junction)));
 		this.setSelected(this.selected);
 		if (this.input) { this.input.enabled = editing; }
 	}
@@ -230,6 +231,12 @@ export class MapPaths extends Phaser.GameObjects.Container {
 
 		this.taskBubbleLayer = scene.add.container();
 		this.add(this.taskBubbleLayer);
+
+		const taskManager = scene.task;
+		taskManager.on("newTask", this.draw, this);
+		this.once(Phaser.GameObjects.Events.DESTROY, () => {
+			taskManager.off("newTask", this.draw, this);
+		});
 
 		this.loadState(pathData);
 		this.savedState = JSON.stringify(this.lastState);
@@ -347,13 +354,17 @@ export class MapPaths extends Phaser.GameObjects.Container {
 		const selected = this.nodes.find((node) => node.selected && node.id === id);
 		if (!selected) return;
 
-		const primaryChanged = properties.primary !== undefined && properties.primary !== selected.primary;
+		const primary = selected === this.nodes[0] ? true : properties.primary;
+		const primaryChanged = primary !== undefined && primary !== selected.primary;
 		const taskId = properties.taskId?.trim() || undefined;
 		const taskChanged = "taskId" in properties && taskId !== selected.taskId;
-		if (!primaryChanged && !taskChanged) return;
+		if (!primaryChanged && !taskChanged) {
+			this.updateSelectedNode();
+			return;
+		}
 
 		if (primaryChanged) {
-			selected.primary = properties.primary!;
+			selected.primary = primary!;
 			selected.setTileSize(this.cameraTileSize);
 			this.rebuildChains();
 		}
@@ -475,6 +486,7 @@ export class MapPaths extends Phaser.GameObjects.Container {
 	draw() {
 		// update each node's screen position from its world coords
 		for (const node of this.nodes) {
+			node.revealed = this.scene.task.isNodeVisible(node.id);
 			node.updateTransform(
 				this.cameraLeft,
 				this.cameraTop,
@@ -487,17 +499,18 @@ export class MapPaths extends Phaser.GameObjects.Container {
 	}
 
 	private drawTaskBubbles() {
-		this.taskBubbleLayer.setVisible(this.isEditing);
-		if (!this.isEditing) { return; }
 		let visibleCount = 0;
 		const bubbleHeight = 100;
 		const height = bubbleHeight * gameState.qualityScale;
 		for (const node of this.nodes) {
-			if (node.taskId === undefined ||
+			const showTask = this.isEditing ? node.taskId !== undefined : this.scene.task.isNodeTaskActive(node.id);
+			if (!showTask ||
 				node.x + node.displayWidth / 2 < 0 || node.x - node.displayWidth / 2 > this.scene.W ||
 				node.y + node.displayHeight / 2 < 0 || node.y - node.displayHeight / 2 > this.scene.H) {
 				continue;
 			}
+			const task = this.scene.task.getNodeTask(node.id);
+			if (!task) { continue; }
 			// Pool only enough bubbles for visible nodes, reusing them while panning.
 			if (!this.taskBubbles[visibleCount]) {
 				const bubble = new MapTaskBubble(this.scene);
@@ -505,7 +518,7 @@ export class MapPaths extends Phaser.GameObjects.Container {
 				this.taskBubbleLayer.add(bubble);
 			}
 			const bubble = this.taskBubbles[visibleCount++];
-			bubble.setTask(node.taskId);
+			bubble.setTask(task.id);
 			bubble.resize(height);
 			bubble.placeAbove(node.x, node.y - node.displayHeight / 2);
 			bubble.setVisible(true);
@@ -530,6 +543,10 @@ export class MapPaths extends Phaser.GameObjects.Container {
 
 		this.graphics.clear();
 		this.chains.forEach((chain) => {
+			if (!this.isEditing && chain.some((nodeId, index) =>
+				index > 0 && !this.scene.task.isEdgeVisible(chain[index - 1], nodeId))) {
+				return;
+			}
 			const points: Phaser.Math.Vector2[] = [];
 
 			for (const nodeId of chain) {
@@ -575,7 +592,7 @@ export class MapPaths extends Phaser.GameObjects.Container {
 		this.graphics.lineStyle(3 * gameState.qualityScale, COLOR.DANGER, 1);
 		for (const [taskId, targetNodes] of nodesByTask) {
 			if (!validTaskIds.has(taskId)) continue;
-			for (const requiredId of this.scene.task.getTask(taskId).requires ?? []) {
+			for (const requiredId of this.scene.task.getTask(taskId)?.requires ?? []) {
 				const sourceNodes = nodesByTask.get(requiredId);
 				if (!sourceNodes) continue;
 				for (const source of sourceNodes) {
@@ -601,6 +618,7 @@ export class MapPaths extends Phaser.GameObjects.Container {
 			this.history.shift();
 		}
 		this.lastState = this.serialize();
+		this.scene.task.setMapPaths(this.lastState);
 		this.updateDirtyStatus();
 		this.updateSelectedNode();
 	}
@@ -631,8 +649,8 @@ export class MapPaths extends Phaser.GameObjects.Container {
 		this.edges = [];
 
 		// Recreate nodes
-		state.nodes.forEach((node) =>
-			this.addNode(node.id, node.x, node.y, node.primary != false, node.taskId)
+		state.nodes.forEach((node, index) =>
+			this.addNode(node.id, node.x, node.y, index === 0 || node.primary != false, node.taskId)
 		);
 		this.edges = state.edges.map((edge) => ({ ...edge }));
 
@@ -640,6 +658,7 @@ export class MapPaths extends Phaser.GameObjects.Container {
 		this.rebuildChains();
 		this.draw();
 		this.lastState = this.serialize();
+		this.scene.task.setMapPaths(this.lastState);
 		this.selectNode(this.nodes.find((node) => node.id === selectedId));
 	}
 
@@ -749,6 +768,7 @@ export class MapPaths extends Phaser.GameObjects.Container {
 			if (parentNode) {
 				if (removingRoot) {
 					this.nodes = [parentNode, ...this.nodes.filter((node) => node !== parentNode)];
+					parentNode.primary = true;
 				}
 				this.selectNode(parentNode);
 			}

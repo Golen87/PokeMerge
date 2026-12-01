@@ -3,6 +3,7 @@ import { COLOR } from "../constants";
 import { itemData } from "../items";
 import { colorToString } from "../utils";
 import { TaskBoxImage } from "./TaskBoxImage";
+import type { Task } from "./TaskManager";
 
 export class MapTaskBubble extends Phaser.GameObjects.Container {
 	public scene: GameScene;
@@ -11,6 +12,7 @@ export class MapTaskBubble extends Phaser.GameObjects.Container {
 	private title: Phaser.GameObjects.Text;
 	private taskBoxImages: TaskBoxImage[] = [];
 	private taskId?: string;
+	private task?: Task;
 	private itemCount = 0;
 	private needsLayout = true;
 
@@ -27,11 +29,12 @@ export class MapTaskBubble extends Phaser.GameObjects.Container {
 	}
 
 	setTask(taskId: string) {
-		if (this.taskId === taskId) return;
+		const task = this.scene.task.getTask(taskId);
+		if (this.taskId === taskId && this.task === task) return;
 		this.taskId = taskId;
+		this.task = task;
 		this.title.setText(taskId);
 
-		const task = this.scene.task.getTask(taskId);
 		// Check the ID as well so arbitrary strings such as "constructor" stay unknown.
 		const items = task?.id === taskId ? task.items : [undefined];
 		this.itemCount = items.length;

@@ -78,13 +78,61 @@ export class MainGrid extends Grid {
 			}
 		}
 
-		this.createItem(0, 0, "tree", 4);
-		this.createItem(1, 0, "mart", 4);
-		this.createItem(2, 0, "ruin", 4);
-		this.createItem(3, 0, "construction", 4);
-		this.createItem(4, 0, "boat", 5);
-		this.createItem(5, 0, "center", 4);
-		this.createItem(6, 0, "nintendo", 4);
+		this.createItem(0, 0, "tree", 8);
+		this.createItem(1, 0, "mart", 10);
+		this.createItem(2, 0, "ruin", 10);
+		this.createItem(3, 0, "construction", 10);
+		this.createItem(4, 0, "boat", 10);
+		this.createItem(5, 0, "center", 9);
+		this.createItem(6, 0, "nintendo", 6);
+
+		// this.createItem(0, 2, "coinChest", 1);
+		// this.createItem(1, 2, "coinChest", 2);
+		// this.createItem(2, 2, "coinChest", 3);
+		// this.createItem(3, 2, "coinChest", 4);
+
+		// this.createItem(0, 3, "coin", 1);
+		// this.createItem(1, 3, "coin", 2);
+		// this.createItem(2, 3, "coin", 3);
+		// this.createItem(3, 3, "coin", 4);
+		// this.createItem(4, 3, "coin", 5);
+
+		// this.createItem(0, 4, "experience", 1);
+		// this.createItem(1, 4, "experience", 2);
+		// this.createItem(2, 4, "experience", 3);
+		// this.createItem(3, 4, "experience", 4);
+		// this.createItem(4, 4, "experience", 5);
+
+		// this.createItem(0, 2, "pokeball", 1);
+		// this.createItem(1, 2, "pokeball", 2);
+		// this.createItem(2, 2, "pokeball", 3);
+		// this.createItem(3, 2, "pokeball", 4);
+		// this.createItem(4, 2, "pokeball", 5);
+		// this.createItem(5, 2, "pokeball", 6);
+		// this.createItem(0, 3, "pokeball", 7);
+		// this.createItem(1, 3, "pokeball", 8);
+		// this.createItem(2, 3, "pokeball", 9);
+		// this.createItem(3, 3, "pokeball", 10);
+		// this.createItem(4, 3, "pokeball", 11);
+		// this.createItem(5, 3, "pokeball", 12);
+
+		// this.createItem(0, 5, "stone", 1);
+		// this.createItem(1, 5, "stone", 2);
+		// this.createItem(2, 5, "stone", 3);
+		// this.createItem(3, 5, "stone", 4);
+		// this.createItem(4, 5, "stone", 5);
+		// this.createItem(0, 6, "stone", 6);
+		// this.createItem(1, 6, "stone", 7);
+		// this.createItem(2, 6, "stone", 8);
+		// this.createItem(3, 6, "stone", 9);
+		// this.createItem(4, 6, "stone", 10);
+
+		// let i = 1;
+		// for (let y = 2; y < 9; y++) {
+		// 	for (let x = 0; x < 4; x++) {
+		// 		this.createItem(x, y, "pokeball", i++);
+		// 	}
+		// }
 
 		this.openAllSight();
 	}

@@ -14,41 +14,28 @@ export class TaskListModal extends Modal {
 		this.title.setText("Missions");
 
 		this.taskBoxes = [];
-		for (let i = 0; i < 5; i++) {
-			let taskBox = new TaskBox(this.scene, 0, 0, 100, 100);
-
-			taskBox.on(
-				"completeTask",
-				(taskId) => {
-					this.emit("completeTask", taskId, i);
-				},
-				this
-			);
-
-			this.taskBoxes.push(taskBox);
-			this.add(taskBox);
-		}
-
 		this.taskCount = 0;
 	}
 
 	onScreenResize(bounds: Phaser.Geom.Rectangle, unit: number) {
 		this.width = bounds.width - 4 * unit;
-		this.height = (12 + 22 * this.taskCount) * unit;
+		const taskUnit = Math.min(unit, (bounds.height - 4 * unit) / (12 + 22 * this.taskCount));
+		this.height = (12 + 22 * this.taskCount) * taskUnit;
 
 		const inner = new Phaser.Geom.Rectangle(
 			bounds.centerX - this.width / 2 + 4 * unit,
-			bounds.centerY - this.height / 2 + 9 * unit,
+			bounds.centerY - this.height / 2 + 9 * taskUnit,
 			this.width - 8 * unit,
-			this.height - 13 * unit
+			this.height - 13 * taskUnit
 		);
 
-		const separation = 4 * unit;
+		const separation = 4 * taskUnit;
 		const taskWidth = inner.width;
 		const taskHeight =
 			this.taskCount > 0 ? (inner.height - (this.taskCount - 1) * separation) / this.taskCount : 0;
 
 		this.taskBoxes.forEach((box, i) => {
+			if (i >= this.taskCount) { return; }
 			box.x = inner.centerX;
 			box.y = inner.top + i * taskHeight + i * separation + taskHeight / 2;
 			const boxBounds = new Phaser.Geom.Rectangle(
@@ -57,7 +44,7 @@ export class TaskListModal extends Modal {
 				taskWidth,
 				taskHeight
 			);
-			box.resize(boxBounds, unit);
+			box.resize(boxBounds, taskUnit);
 		});
 
 		super.onScreenResize(bounds, unit);
@@ -81,6 +68,13 @@ export class TaskListModal extends Modal {
 
 	updateTasks(tasks: Task[]) {
 		this.taskCount = tasks.length;
+		while (this.taskBoxes.length < tasks.length) {
+			const index = this.taskBoxes.length;
+			const box = new TaskBox(this.scene, 0, 0, 100, 100);
+			box.on("completeTask", taskId => this.emit("completeTask", taskId, index));
+			this.taskBoxes.push(box);
+			this.add(box);
+		}
 
 		this.taskBoxes.forEach((box, index) => {
 			box.setVisible(false);

@@ -1,6 +1,8 @@
 import { ItemCategory, itemData } from "../items";
 import { GameScene } from "../scenes/GameScene";
 import { gameState } from "../GameState";
+import type { NodeData, SaveState } from "./MapPaths";
+import pathData from "../assets/paths.json";
 
 export type TaskId = string;
 
@@ -37,9 +39,7 @@ const taskList: { [key in TaskId]: Task } = {
 		name: "Route 1 test",
 		location: "Route 1 description",
 		items: [{ category: "pokeball", tier: 5 }],
-		reward: [
-			{ category: "coinChest", tier: 1 },
-		],
+		reward: [{ category: "coinChest", tier: 1 }],
 		requires: ["pallet_3"],
 	},
 	"route21_1": {
@@ -1656,11 +1656,46 @@ const taskList: { [key in TaskId]: Task } = {
 	// 		260 XP
 };
 
+export function generateRandomTask(id: TaskId): Task {
+	const categories: ItemCategory[] = [
+		"pokeball", "pokeball", "potion",
+		"pokeball", "pokeball", "potion",
+		"fossil", "fossil", "stone",
+		"fossil", "fossil", "stone",
+		"tech", "tech", "metal",
+		"berry", "berry", "edible", "edible", "herb",
+		"shell", "shell", "drink", "drink", "pearl"
+	];
+	const tiers = [3, 3, 4, 4, 5, 5, 6, 7];
+	const choices = categories.flatMap(category => tiers.map(tier => ({ category, tier })));
+	const amount = Phaser.Math.RND.pick([1, 1, 1, 2, 2, 3]);
+
+	const items: TaskItem[] = [];
+	for (let i = 0; i < amount; i++) {
+		items.push(...choices.splice(Math.floor(Math.random() * choices.length), 1));
+	}
+	return {
+		id,
+		name: "Explore the world",
+		location: "Somewhere",
+		items,
+		reward: [{ category: "coinChest", tier: 1 }],
+	};
+}
+
 export class TaskManager extends Phaser.GameObjects.Container {
 	public scene: GameScene;
 
-	private currentTasks: string[];
+	private currentTasks: TaskId[] = [];
 	private completedTasks: Set<TaskId>;
+	private generatedTasks = new Map<TaskId, Task>();
+	private nodes = new Map<number, NodeData>();
+	private children = new Map<number, number[]>();
+	private mapTaskIds = new Set<TaskId>();
+	private rootId?: number;
+	private activeNodes = new Set<number>();
+	private visibleNodes = new Set<number>();
+	private visibleEdges = new Map<number, Set<number>>();
 
 	constructor(scene: GameScene) {
 		super(scene, 0, 0);
@@ -1668,21 +1703,67 @@ export class TaskManager extends Phaser.GameObjects.Container {
 		scene.add.existing(this);
 
 		this.verifyTaskList();
+		this.completedTasks = new Set(gameState.completedTasks);
+		this.setMapPaths(pathData);
 
 		gameState.on("completedTasksChanged", this.restoreTasks, this);
-		this.restoreTasks();
+		this.once(Phaser.GameObjects.Events.DESTROY, () => {
+			gameState.off("completedTasksChanged", this.restoreTasks, this);
+		});
 	}
 
 	getCurrentTasks(): Task[] {
-		return this.currentTasks.map((taskName) => taskList[taskName]);
+		return this.currentTasks.map(taskId => this.getTask(taskId)!);
 	}
 
-	getTask(taskId: TaskId): Task {
-		return taskList[taskId];
+	getTask(taskId: TaskId): Task | undefined {
+		return this.generatedTasks.get(taskId) ?? (Object.hasOwn(taskList, taskId) ? taskList[taskId] : undefined);
+	}
+
+	getNodeTask(nodeId: number): Task | undefined {
+		const node = this.nodes.get(nodeId);
+		if (!node) { return; }
+		const taskId = node.taskId || String(node.id);
+		if (node.taskId && Object.hasOwn(taskList, node.taskId)) {
+			return taskList[node.taskId];
+		}
+		let task = this.generatedTasks.get(taskId);
+		if (!task) {
+			task = generateRandomTask(taskId);
+			this.generatedTasks.set(taskId, task);
+		}
+		return task;
 	}
 
 	getTaskIds(): TaskId[] {
 		return Object.keys(taskList);
+	}
+
+	setMapPaths(state: SaveState) {
+		this.rootId = state.nodes[0]?.id;
+		this.nodes = new Map(state.nodes.map(node => [node.id, { ...node }]));
+		this.mapTaskIds = new Set(state.nodes.flatMap(node => node.taskId ? [node.taskId] : []));
+		this.children.clear();
+		for (const { source, target } of state.edges) {
+			if (!this.nodes.has(source) || !this.nodes.has(target)) { continue; }
+			const children = this.children.get(source) ?? [];
+			children.push(target);
+			this.children.set(source, children);
+		}
+		this.rebuildCurrentTasks();
+		this.emit("newTask");
+	}
+
+	isNodeVisible(nodeId: number): boolean {
+		return this.visibleNodes.has(nodeId);
+	}
+
+	isEdgeVisible(source: number, target: number): boolean {
+		return this.visibleEdges.get(source)?.has(target) ?? false;
+	}
+
+	isNodeTaskActive(nodeId: number): boolean {
+		return this.activeNodes.has(nodeId);
 	}
 
 	completeTask(taskId: TaskId): boolean {
@@ -1693,21 +1774,57 @@ export class TaskManager extends Phaser.GameObjects.Container {
 	}
 
 	private restoreTasks() {
-		// Keep retired IDs in the save, but only resolve definitions that still exist.
+		// Preserve retired IDs, including generated tasks identified by their node ID.
 		this.completedTasks = new Set(gameState.completedTasks);
 		this.rebuildCurrentTasks();
 		this.emit("newTask");
 	}
 
 	private rebuildCurrentTasks() {
-		// Preserve the prototype's current starting point.
-		const available = new Set<TaskId>(["1a1"]);
-		for (const id of this.completedTasks) {
-			for (const next of taskList[id]?.unlocks || []) {
-				if (Object.hasOwn(taskList, next)) { available.add(next); }
+		const available = new Set<TaskId>();
+		const visited = new Set<number>();
+		this.activeNodes.clear();
+		this.visibleNodes.clear();
+		this.visibleEdges.clear();
+
+		// Stop at the next primary tasks. Rebuilding also retries blocked branches
+		// after any completion, without walking the still-unexplored map beyond them.
+		const visit = (nodeId: number): boolean => {
+			if (visited.has(nodeId)) { return this.visibleNodes.has(nodeId); }
+			const node = this.nodes.get(nodeId);
+			if (!node) { return false; }
+			visited.add(nodeId);
+
+			if (nodeId === this.rootId || node.primary !== false) {
+				const task = this.getNodeTask(nodeId)!;
+				const completed = this.completedTasks.has(task.id);
+				if (nodeId !== this.rootId && !completed && task.requires?.some(requiredId =>
+					this.mapTaskIds.has(requiredId) && !this.completedTasks.has(requiredId))) {
+					return false;
+				}
+				this.visibleNodes.add(nodeId);
+				if (!completed) {
+					available.add(task.id);
+					this.activeNodes.add(nodeId);
+					return true;
+				}
 			}
+
+			for (const childId of this.children.get(nodeId) ?? []) {
+				if (!visit(childId)) { continue; }
+				// Reveal connectors only when they lead to an available/completed task.
+				this.visibleNodes.add(nodeId);
+				const targets = this.visibleEdges.get(nodeId) ?? new Set<number>();
+				targets.add(childId);
+				this.visibleEdges.set(nodeId, targets);
+			}
+			return this.visibleNodes.has(nodeId);
+		};
+
+		if (this.rootId !== undefined) {
+			visit(this.rootId);
 		}
-		this.currentTasks = [...available].filter(id => !this.completedTasks.has(id));
+		this.currentTasks = [...available];
 	}
 
 	// Verify that tasks are correctly defined

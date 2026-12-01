@@ -1,8 +1,8 @@
 // If false, prevent loading from save state.
-export const LOAD_SAVED_GAME = false;
+export const LOAD_SAVED_GAME = true;
 
 // Enable the map editor and start in map view during development.
-export const MAP_EDIT_MODE = true;
+export const MAP_EDIT_MODE = false;
 
 export const MAP_PATHS_SAVE_URL = "/__map-editor/paths";
 

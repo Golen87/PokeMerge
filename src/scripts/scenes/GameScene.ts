@@ -227,9 +227,10 @@ export class GameScene extends BaseScene {
 		this.taskListModal = new TaskListModal(this);
 		this.taskListModal.on("completeTask", (taskId: TaskId, index: number) => {
 			if (this.resetting || this.task.getCurrentTasks()[index]?.id !== taskId) { return; }
+			const task = this.task.getTask(taskId);
+			if (!task) { return; }
 			if (!this.mainGrid.completeTask(index) || !this.task.completeTask(taskId)) { return; }
 
-			const task = this.task.getTask(taskId);
 			task.reward.forEach(({ category, tier, amount }) => {
 				if (!tier) {
 					console.warn("Non-item reward:", category, amount);
