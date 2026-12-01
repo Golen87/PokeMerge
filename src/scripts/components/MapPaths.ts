@@ -1,6 +1,7 @@
 import { GameScene } from "../scenes/GameScene";
 import { gameState } from "../GameState";
-import { MAP_EDIT_MODE, MAP_PATHS_SAVE_URL } from "../constants";
+import { COLOR, MAP_EDIT_MODE, MAP_PATHS_SAVE_URL } from "../constants";
+import { MapTaskBubble } from "./MapTaskBubble";
 import type { MapEditorPanel } from "./MapEditorPanel";
 import pathData from "../assets/paths.json";
 
@@ -59,7 +60,7 @@ class PathNode extends Phaser.GameObjects.Image {
 		worldX: number,
 		worldY: number,
 		primary: boolean,
-		canEdit: () => boolean,
+		private readonly canEdit: () => boolean,
 		taskId?: string
 	) {
 		// create image at (0,0) initially; MapPaths will position it each frame
@@ -164,7 +165,7 @@ class PathNode extends Phaser.GameObjects.Image {
 
 	public setSelected(selected: boolean) {
 		this.selected = selected;
-		this.setTint(selected ? 0xffff00 : 0xffffff);
+		this.setTint(selected && this.canEdit() ? 0xffff00 : 0xffffff);
 	}
 
 	public serialize(): NodeData {
@@ -178,9 +179,13 @@ class PathNode extends Phaser.GameObjects.Image {
 	}
 
 	public setTileSize(size: number) {
+		const editing = this.canEdit();
 		const scale = this.primary ? 1.0 : 0.75;
 		this.setDisplaySize(size * scale, size * scale);
-		this.setAlpha(this.primary ? 1.0 : (DEBUG ? 0.5 : 0.0));
+		this.setAlpha(this.primary ? 1.0 : 0.5);
+		this.setVisible(this.primary || editing);
+		this.setSelected(this.selected);
+		if (this.input) { this.input.enabled = editing; }
 	}
 }
 
@@ -201,6 +206,8 @@ export class MapPaths extends Phaser.GameObjects.Container {
 	// Curve graphics element for smooth spline rendering
 	private graphics: Phaser.GameObjects.Graphics;
 	private chains: number[][] = [];
+	private taskBubbleLayer: Phaser.GameObjects.Container;
+	private taskBubbles: MapTaskBubble[] = [];
 
 	// Keep undo snapshots independent of the imported JSON and live edges.
 	private history: SaveState[] = [];
@@ -208,6 +215,7 @@ export class MapPaths extends Phaser.GameObjects.Container {
 	private lastState: SaveState;
 	private savedState: string;
 	private editingEnabled = false;
+	private editingActive = false;
 	private editor?: MapEditorPanel;
 	private editorDisposed = false;
 
@@ -217,6 +225,9 @@ export class MapPaths extends Phaser.GameObjects.Container {
 
 		this.graphics = scene.add.graphics();
 		this.add(this.graphics);
+
+		this.taskBubbleLayer = scene.add.container();
+		this.add(this.taskBubbleLayer);
 
 		this.loadState(pathData);
 		this.savedState = JSON.stringify(this.lastState);
@@ -228,7 +239,8 @@ export class MapPaths extends Phaser.GameObjects.Container {
 				this.editor = new MapEditorPanel(
 					() => this.saveToRepo(),
 					(id, properties) => this.updateSelectedNodeProperties(id, properties),
-					scene.task.getTaskIds()
+					scene.task.getTaskIds(),
+					() => this.updateEditor()
 				);
 				this.updateDirtyStatus();
 				this.updateSelectedNode();
@@ -260,6 +272,10 @@ export class MapPaths extends Phaser.GameObjects.Container {
 	}
 
 	get isEditing() {
+		return this.isEditorAvailable && this.editor?.isExpanded === true;
+	}
+
+	private get isEditorAvailable() {
 		return DEBUG && !this.editorDisposed && this.editingEnabled && this.scene.input.enabled && !this.scene.anyModalOpen;
 	}
 
@@ -269,7 +285,12 @@ export class MapPaths extends Phaser.GameObjects.Container {
 	}
 
 	private updateEditor() {
-		this.editor?.setVisible(this.isEditing);
+		if (this.editorDisposed) { return; }
+		this.editor?.setVisible(this.isEditorAvailable);
+		const editing = this.isEditing;
+		if (editing === this.editingActive) { return; }
+		this.editingActive = editing;
+		this.draw();
 	}
 
 	private canHandleKeyboard(event: KeyboardEvent) {
@@ -334,17 +355,22 @@ export class MapPaths extends Phaser.GameObjects.Container {
 			selected.setTileSize(this.cameraTileSize);
 			this.rebuildChains();
 		}
-		if (taskChanged) { selected.taskId = taskId; }
+		if (taskChanged) {
+			selected.taskId = taskId;
+			this.drawEdges();
+		}
+		this.drawTaskBubbles();
 		this.recordState();
 	}
 
 	private addNode(id: number, x: number, y: number, primary: boolean, taskId?: string) {
 		const node = new PathNode(this.scene, id, x, y, primary, () => this.isEditing, taskId);
-		node.on("moved", this.drawEdges, this);
+		node.on("moved", this.draw, this);
 		node.on("save", this.recordState, this);
 		node.on("select", () => this.selectNode(node));
 		node.on("toggle", this.onToggleNodePrimary, this);
 		this.add(node);
+		this.bringToTop(this.taskBubbleLayer);
 		this.nodes.push(node);
 		return node;
 	}
@@ -445,6 +471,36 @@ export class MapPaths extends Phaser.GameObjects.Container {
 		}
 
 		this.drawEdges();
+		this.drawTaskBubbles();														
+	}
+
+	private drawTaskBubbles() {
+		this.taskBubbleLayer.setVisible(this.isEditing);
+		if (!this.isEditing) { return; }
+		let visibleCount = 0;
+		const bubbleHeight = 100;
+		const height = bubbleHeight * gameState.qualityScale;
+		for (const node of this.nodes) {
+			if (node.taskId === undefined ||
+				node.x + node.displayWidth / 2 < 0 || node.x - node.displayWidth / 2 > this.scene.W ||
+				node.y + node.displayHeight / 2 < 0 || node.y - node.displayHeight / 2 > this.scene.H) {
+				continue;
+			}
+			// Pool only enough bubbles for visible nodes, reusing them while panning.
+			if (!this.taskBubbles[visibleCount]) {
+				const bubble = new MapTaskBubble(this.scene);
+				this.taskBubbles.push(bubble);
+				this.taskBubbleLayer.add(bubble);
+			}
+			const bubble = this.taskBubbles[visibleCount++];
+			bubble.setTask(node.taskId);
+			bubble.resize(height);
+			bubble.placeAbove(node.x, node.y - node.displayHeight / 2);
+			bubble.setVisible(true);
+		}
+		for (let i = visibleCount; i < this.taskBubbles.length; i++) {
+			this.taskBubbles[i].setVisible(false);
+		}
 	}
 
 	private isInView(x: number, y: number): boolean {
@@ -483,21 +539,40 @@ export class MapPaths extends Phaser.GameObjects.Container {
 				this.graphics.lineStyle(8 * gameState.qualityScale, 0xffffff, 1.0);
 
 				curve.draw(this.graphics);
-
-				/* Draw curve dots */
-
-				// this.graphics.fillStyle(0xffffff, 1.0);
-				// const dotGap = 0.8 * this.cameraTileSize;
-				// const dotSize = 0.13 * this.cameraTileSize;
-
-				// const dots = curve.getDistancePoints(dotGap);
-				// dots.slice(1, dots.length - 1).forEach((point) => {
-				// 	this.graphics.fillCircle(point.x, point.y, dotSize);
-				// });
 			}
 		});
 
-		// this.bringToTop(this.graphics);
+		this.drawTaskLinks();
+	}
+
+	private drawTaskLinks() {
+		if (!this.isEditing) return;
+
+		const validTaskIds = new Set(this.scene.task.getTaskIds());
+		const nodesByTask = new Map<string, PathNode[]>();
+		for (const node of this.nodes) {
+			if (node.taskId === undefined || !validTaskIds.has(node.taskId)) continue;
+			const taskNodes = nodesByTask.get(node.taskId);
+			if (taskNodes) {
+				taskNodes.push(node);
+			} else {
+				nodesByTask.set(node.taskId, [node]);
+			}
+		}
+
+		this.graphics.lineStyle(3 * gameState.qualityScale, COLOR.DANGER, 1);
+		for (const [taskId, sourceNodes] of nodesByTask) {
+			for (const unlockedId of this.scene.task.getTask(taskId).unlocks ?? []) {
+				const targetNodes = nodesByTask.get(unlockedId);
+				if (!targetNodes) continue;
+				for (const source of sourceNodes) {
+					for (const target of targetNodes) {
+						// Draw even when both endpoints are off-screen: the line may cross the viewport.
+						this.graphics.lineBetween(source.x, source.y, target.x, target.y);
+					}
+				}
+			}
+		}
 	}
 
 	private serialize(): SaveState {

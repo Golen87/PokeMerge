@@ -4,6 +4,7 @@ import type { NodeData, NodeProperties } from "./MapPaths";
 
 export interface MapEditorPanelState {
 	visible: boolean;
+	expanded: boolean;
 	dirty: boolean;
 	saving: boolean;
 	error: string;
@@ -17,6 +18,7 @@ export class MapEditorPanel {
 	private readonly app: App;
 	private readonly state = reactive<MapEditorPanelState>({
 		visible: false,
+		expanded: false,
 		dirty: false,
 		saving: false,
 		error: "",
@@ -28,7 +30,8 @@ export class MapEditorPanel {
 	constructor(
 		private readonly onSave: () => Promise<void>,
 		updateNode: (id: number, properties: NodeProperties) => void,
-		taskIds: string[]
+		taskIds: string[],
+		onExpandedChange: () => void
 	) {
 		this.state.taskIds = taskIds;
 		this.element = document.createElement("div");
@@ -37,12 +40,21 @@ export class MapEditorPanel {
 			state: this.state,
 			save: () => this.save(),
 			updateNode,
+			setExpanded: (expanded: boolean) => {
+				if (this.destroyed || this.state.expanded === expanded) { return; }
+				this.state.expanded = expanded;
+				onExpandedChange();
+			},
 		});
 		this.app.mount(this.element);
 	}
 
 	setVisible(visible: boolean) {
 		this.state.visible = visible;
+	}
+
+	get isExpanded() {
+		return this.state.expanded;
 	}
 
 	setDirty(dirty: boolean) {
@@ -55,7 +67,7 @@ export class MapEditorPanel {
 	}
 
 	async save() {
-		if (this.state.saving || this.destroyed || !this.state.visible) { return; }
+		if (this.state.saving || this.destroyed || !this.state.visible || !this.state.expanded) { return; }
 		this.state.saving = true;
 		this.state.error = "";
 		try {

@@ -7,10 +7,12 @@ const props = defineProps<{
 	state: MapEditorPanelState;
 	save: () => Promise<void>;
 	updateNode: (id: number, properties: NodeProperties) => void;
+	setExpanded: (expanded: boolean) => void;
 }>();
 
 const element = ref<HTMLDetailsElement | null>(null);
 const nodeDetails = ref<HTMLDetailsElement | null>(null);
+const taskIdInput = ref<HTMLInputElement | null>(null);
 const status = computed(() => {
 	if (props.state.saving) { return "Saving…"; }
 	return props.state.error || (props.state.dirty ? "Unsaved changes" : "Up to date");
@@ -29,12 +31,18 @@ const controls = [
 ];
 
 function onKeyDown(event: KeyboardEvent) {
+	if (!props.state.expanded) { return; }
 	if ((event.ctrlKey || event.metaKey) && event.code === "KeyS") {
 		event.preventDefault();
 		// Commit a pending task ID edit before saving from the text field.
 		if (document.activeElement instanceof HTMLInputElement) { document.activeElement.blur(); }
 		if (!event.repeat) { void props.save(); }
 	}
+}
+
+function onToggle(event: Event) {
+	if (event.target !== event.currentTarget) { return; }
+	props.setExpanded((event.currentTarget as HTMLDetailsElement).open);
 }
 
 function onPrimaryChange(event: Event) {
@@ -55,6 +63,7 @@ function updateNodeDetails() {
 	if (!props.state.selectedNode) { return; }
 	if (nodeDetails.value) { nodeDetails.value.open = true; }
 	if (element.value) { element.value.open = true; }
+	// taskIdInput.value?.focus();
 }
 
 watch(() => props.state.selectedNode?.id, updateNodeDetails, { flush: "post" });
@@ -77,7 +86,7 @@ onBeforeUnmount(() => window.removeEventListener("pointerdown", onOutsidePointer
 
 <template>
 	<details ref="element" class="panel" :hidden="!state.visible" @pointerdown.stop @mousedown.stop @touchstart.stop
-		@wheel.stop @click.stop @keyup.stop @keydown.stop="onKeyDown" open>
+		@wheel.stop @click.stop @keyup.stop @keydown.stop="onKeyDown" @toggle="onToggle" :open="state.expanded">
 		<summary>Map editor</summary>
 		<div class="content">
 			<div class="row">
@@ -110,7 +119,7 @@ onBeforeUnmount(() => window.removeEventListener("pointerdown", onOutsidePointer
 								Optional task for this node.
 							</p>
 						</div>
-						<input id="map-editor-task-id" type="text" list="map-editor-task-ids"
+						<input ref="taskIdInput" id="map-editor-task-id" type="text" list="map-editor-task-ids"
 							:value="state.selectedNode.taskId ?? ''" placeholder="None"
 							aria-describedby="map-editor-task-description" @change="onTaskIdChange">
 					</div>

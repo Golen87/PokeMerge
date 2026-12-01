@@ -2,24 +2,28 @@ import { GameScene } from "../scenes/GameScene";
 import { RoundRectangle } from "./RoundRectangle";
 import { Button } from "./Button";
 import type ItemData from "../items/ItemData";
+import { COLOR } from "../constants";
 
 export class TaskBoxImage extends Button {
 	public scene: GameScene;
 
 	public size: number;
-	private background: RoundRectangle;
+	private background: Phaser.GameObjects.Image;
 	private image: Phaser.GameObjects.Image;
 	private countText: Phaser.GameObjects.Text;
 	private tierText: Phaser.GameObjects.Text;
 	private itemData?: ItemData;
 	private maxCount: number;
+	private cellColor: number;
 
-	constructor(scene: GameScene, x: number, y: number, size: number) {
+	constructor(scene: GameScene, x: number, y: number, size: number, cellColor = COLOR.BUTTON) {
 		super(scene, x, y);
 		this.scene = scene;
 		this.size = size;
+		this.cellColor = cellColor;
 
-		this.background = new RoundRectangle(scene, 0, 0, size, size, 25, 0xAAAAAA);
+		this.background = scene.add.image(0, 0, "cell");
+		this.background.setTint(0xAAAAAA);
 		this.background.setAlpha(0.5);
 		this.add(this.background);
 
@@ -40,9 +44,7 @@ export class TaskBoxImage extends Button {
 	resize(size: number, unit: number) {
 		this.size = size;
 
-		this.background.setRadius(size/3);
-		this.background.setWidth(size);
-		this.background.setHeight(size);
+		this.background.setScale(size / this.background.width);
 
 		this.tierText.x = -size/2;
 		this.tierText.y = -size/2;
@@ -61,18 +63,36 @@ export class TaskBoxImage extends Button {
 		this.itemData = itemData;
 		this.updateImage();
 
+		this.tierText.setVisible(true);
+		this.countText.setVisible(true);
 		this.tierText.setText(`lvl. ${tier}`);
 		this.maxCount = maxCount;
 		this.setCount(0);
 	}
 
+	setUnknown() {
+		this.itemData = undefined;
+		this.updateImage();
+		this.tierText.setVisible(false);
+		this.countText.setVisible(false);
+		this.background.setTint(this.cellColor);
+	}
+
 	updateImage() {
 		if (this.itemData) {
 			this.image.setTexture(this.itemData.key);
+			this.image.clearTint();
+			this.image.setAlpha(1);
 			this.image.setScale((this.itemData.scale || 1.0) * this.size / this.image.width);
 			let h = Math.max(this.image.width, this.image.height);
 			let origY = 1 - this.image.width / h / 2;
 			this.image.setOrigin(0.5, origY);
+		} else {
+			this.image.setTexture("question");
+			this.image.setTint(0x000000);
+			this.image.setAlpha(0.5);
+			this.image.setOrigin(0.5);
+			this.image.setScale(this.size / Math.max(this.image.width, this.image.height));
 		}
 	}
 
@@ -81,6 +101,6 @@ export class TaskBoxImage extends Button {
 		amount = Math.min(amount, this.maxCount);
 
 		this.countText.setText(`${amount}/${this.maxCount}`);
-		this.background.setColor(success ? 0x4CAF50 : 0xC9AC7F);
+		this.background.setTint(success ? COLOR.SUCCESS : this.cellColor);
 	}
 }
