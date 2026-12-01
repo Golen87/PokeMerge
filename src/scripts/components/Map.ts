@@ -1,6 +1,7 @@
 import { GameScene } from "../scenes/GameScene";
 import tilemap from "../tilemap";
 import { MapPaths } from "./MapPaths";
+import type { TaskCheckResult } from "./TaskManager";
 
 // https://github.com/huderlem/porymap
 // https://github.com/pret/pokefirered/blob/master/data/maps/ViridianForest/map.json
@@ -80,6 +81,10 @@ export class Map extends Phaser.GameObjects.Container {
 
 		// Enable multi-touch pointers and listen for pointerup to track active touches
 		this.scene.input.on("pointerup", this.onPointerUp, this);
+	}
+
+	visualizeTasks(result: TaskCheckResult[]) {
+		this.paths.visualizeTasks(result);
 	}
 
 	private newTile() {

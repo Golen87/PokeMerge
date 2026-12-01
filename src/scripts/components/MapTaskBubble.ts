@@ -3,7 +3,7 @@ import { COLOR } from "../constants";
 import { itemData } from "../items";
 import { colorToString } from "../utils";
 import { TaskBoxImage } from "./TaskBoxImage";
-import type { Task } from "./TaskManager";
+import type { Task, TaskCheckResult } from "./TaskManager";
 
 export class MapTaskBubble extends Phaser.GameObjects.Container {
 	public scene: GameScene;
@@ -58,6 +58,12 @@ export class MapTaskBubble extends Phaser.GameObjects.Container {
 			this.taskBoxImages[i].setVisible(false);
 		}
 		this.needsLayout = true;
+	}
+
+	updateTask(result?: TaskCheckResult) {
+		for (let i = 0; i < this.itemCount; i++) {
+			this.taskBoxImages[i].setCount(result?.count[i] ?? 0);
+		}
 	}
 
 	resize(height: number) {

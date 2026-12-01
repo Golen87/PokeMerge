@@ -552,6 +552,7 @@ export class GameScene extends BaseScene {
 	visualizeTasks(result: TaskCheckResult[]) {
 		this.navigationPanel.visualizeTasks(result);
 		this.taskListModal.visualizeTasks(result);
+		this.map?.visualizeTasks(result);
 	}
 
 	get anyModalOpen() {

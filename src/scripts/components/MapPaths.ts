@@ -3,6 +3,7 @@ import { gameState } from "../GameState";
 import { COLOR, MAP_EDIT_MODE, MAP_PATHS_SAVE_URL } from "../constants";
 import { MapTaskBubble } from "./MapTaskBubble";
 import type { MapEditorPanel } from "./MapEditorPanel";
+import type { TaskCheckResult, TaskId } from "./TaskManager";
 import pathData from "../assets/paths.json";
 
 export interface NodeData {
@@ -211,6 +212,7 @@ export class MapPaths extends Phaser.GameObjects.Container {
 	private chains: number[][] = [];
 	private taskBubbleLayer: Phaser.GameObjects.Container;
 	private taskBubbles: MapTaskBubble[] = [];
+	private taskResults = new Map<TaskId, TaskCheckResult>();
 
 	// Keep undo snapshots independent of the imported JSON and live edges.
 	private history: SaveState[] = [];
@@ -498,6 +500,14 @@ export class MapPaths extends Phaser.GameObjects.Container {
 		this.drawTaskBubbles();														
 	}
 
+	visualizeTasks(result: TaskCheckResult[]) {
+		this.taskResults.clear();
+		this.scene.task.getCurrentTasks().forEach((task, index) => {
+			if (result[index]) { this.taskResults.set(task.id, result[index]); }
+		});
+		this.drawTaskBubbles();
+	}
+
 	private drawTaskBubbles() {
 		let visibleCount = 0;
 		const bubbleHeight = 100;
@@ -519,6 +529,7 @@ export class MapPaths extends Phaser.GameObjects.Container {
 			}
 			const bubble = this.taskBubbles[visibleCount++];
 			bubble.setTask(task.id);
+			bubble.updateTask(this.taskResults.get(task.id));
 			bubble.resize(height);
 			bubble.placeAbove(node.x, node.y - node.displayHeight / 2);
 			bubble.setVisible(true);
