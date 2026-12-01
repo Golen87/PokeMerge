@@ -24,6 +24,7 @@ export interface TaskCheckResult {
 export interface Task {
 	id: TaskId;
 	unlocks?: TaskId[];
+	requires?: TaskId[];
 	name: string;
 	location: string;
 	items: TaskItem[];
@@ -31,6 +32,27 @@ export interface Task {
 }
 
 const taskList: { [key in TaskId]: Task } = {
+	"route1_1": {
+		id: "route1_1",
+		name: "Route 1 test",
+		location: "Route 1 description",
+		items: [{ category: "pokeball", tier: 5 }],
+		reward: [
+			{ category: "coinChest", tier: 1 },
+		],
+		requires: ["pallet_3"],
+	},
+	"route21_1": {
+		id: "route21_1",
+		name: "Route 21 test",
+		location: "Route 1 description",
+		items: [{ category: "pokeball", tier: 6 }],
+		reward: [
+			{ category: "coinChest", tier: 1 },
+		],
+		requires: ["route1_1"],
+	},
+
 	"0a": {
 		id: "0a",
 		name: "Collect rope",

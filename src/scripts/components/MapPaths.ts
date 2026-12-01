@@ -563,7 +563,7 @@ export class MapPaths extends Phaser.GameObjects.Container {
 		const validTaskIds = new Set(this.scene.task.getTaskIds());
 		const nodesByTask = new Map<string, PathNode[]>();
 		for (const node of this.nodes) {
-			if (node.taskId === undefined || !validTaskIds.has(node.taskId)) continue;
+			if (node.taskId === undefined) continue;
 			const taskNodes = nodesByTask.get(node.taskId);
 			if (taskNodes) {
 				taskNodes.push(node);
@@ -573,10 +573,11 @@ export class MapPaths extends Phaser.GameObjects.Container {
 		}
 
 		this.graphics.lineStyle(3 * gameState.qualityScale, COLOR.DANGER, 1);
-		for (const [taskId, sourceNodes] of nodesByTask) {
-			for (const unlockedId of this.scene.task.getTask(taskId).unlocks ?? []) {
-				const targetNodes = nodesByTask.get(unlockedId);
-				if (!targetNodes) continue;
+		for (const [taskId, targetNodes] of nodesByTask) {
+			if (!validTaskIds.has(taskId)) continue;
+			for (const requiredId of this.scene.task.getTask(taskId).requires ?? []) {
+				const sourceNodes = nodesByTask.get(requiredId);
+				if (!sourceNodes) continue;
 				for (const source of sourceNodes) {
 					for (const target of targetNodes) {
 						// Draw even when both endpoints are off-screen: the line may cross the viewport.
