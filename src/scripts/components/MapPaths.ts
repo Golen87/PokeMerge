@@ -41,6 +41,7 @@ class PathNode extends Phaser.GameObjects.Image {
 
 	public selected: boolean = false;
 	public primary: boolean = true;
+	public degree: number = 0; // Number of connected edges
 	public taskId: string | undefined;
 
 	// transform params used to map between world and screen during drag
@@ -180,10 +181,11 @@ class PathNode extends Phaser.GameObjects.Image {
 
 	public setTileSize(size: number) {
 		const editing = this.canEdit();
-		const scale = this.primary ? 1.0 : 0.75;
+		const junction = this.degree > 2;
+		const scale = this.primary ? 1.0 : junction ? 0.5 : 0.75;
 		this.setDisplaySize(size * scale, size * scale);
-		this.setAlpha(this.primary ? 1.0 : 0.5);
-		this.setVisible(this.primary || editing);
+		this.setAlpha(this.primary || junction ? 1.0 : 0.5);
+		this.setVisible(this.primary || junction || editing);
 		this.setSelected(this.selected);
 		if (this.input) { this.input.enabled = editing; }
 	}
@@ -376,6 +378,16 @@ export class MapPaths extends Phaser.GameObjects.Container {
 	}
 
 	private rebuildChains() {
+		const connections = new Map<number, number>();
+		for (const edge of this.edges) {
+			connections.set(edge.source, (connections.get(edge.source) ?? 0) + 1);
+			connections.set(edge.target, (connections.get(edge.target) ?? 0) + 1);
+		}
+		for (const node of this.nodes) {
+			node.degree = connections.get(node.id) ?? 0;
+			node.setTileSize(this.cameraTileSize);
+		}
+
 		this.chains = [];
 		const visited = new Set<number>();
 		if (this.nodes.length > 0) {
