@@ -32,6 +32,7 @@ export class Map extends Phaser.GameObjects.Container {
 	private dragStartX: number;
 	private dragStartY: number;
 	private navigationEnabled = true;
+	private panKeys?: Record<"W" | "A" | "S" | "D", Phaser.Input.Keyboard.Key>;
 
 	// Multi-touch / pinch state (we only track up to 2 pointers)
 	private activePointers: { [id: number]: Phaser.Input.Pointer } = {};
@@ -81,6 +82,9 @@ export class Map extends Phaser.GameObjects.Container {
 
 		// Enable multi-touch pointers and listen for pointerup to track active touches
 		this.scene.input.on("pointerup", this.onPointerUp, this);
+
+		// Temporary WASD map navigation; leave browser/editor shortcuts uncaptured.
+		this.panKeys = scene.input.keyboard?.addKeys("W,A,S,D", false) as typeof this.panKeys;
 	}
 
 	visualizeTasks(result: TaskCheckResult[]) {
@@ -122,7 +126,7 @@ export class Map extends Phaser.GameObjects.Container {
 		const tileCount = 25 * 25;
 		const baseTileSize = Math.sqrt((width * height) / tileCount);
 
-		this.minTileSize = baseTileSize * 0.75; // Allow zooming out 75%
+		this.minTileSize = baseTileSize * 0.05; // Allow zooming out 75%
 		this.maxTileSize = baseTileSize * 3.0; // Allow zooming in 300%
 		this.targetTileSize = Math.min(
 			Math.max(baseTileSize, this.minTileSize),
@@ -141,6 +145,7 @@ export class Map extends Phaser.GameObjects.Container {
 	}
 
 	update(time: number, delta: number) {
+		this.updateKeyboardPan(delta);
 		let needsRedraw = false;
 
 		const distance = Phaser.Math.Distance.Between(
@@ -168,6 +173,32 @@ export class Map extends Phaser.GameObjects.Container {
 		if (needsRedraw) {
 			this.drawMap();
 		}
+	}
+
+	private updateKeyboardPan(delta: number) {
+		const keys = this.panKeys;
+		if (!keys) return;
+
+		const focused = document.activeElement;
+		if (!this.navigationEnabled || !this.visible || this.scene.anyModalOpen ||
+			!this.scene.input.keyboard?.isActive() || Object.keys(this.activePointers).length > 0 ||
+			(focused instanceof HTMLElement &&
+				focused.closest("input, textarea, select, button, summary, [contenteditable]"))) {
+			Object.values(keys).forEach((key) => key.reset());
+			return;
+		}
+
+		const isDown = (key: Phaser.Input.Keyboard.Key) =>
+			key.isDown && !key.ctrlKey && !key.altKey && !key.metaKey;
+		const x = Number(isDown(keys.D)) - Number(isDown(keys.A));
+		const y = Number(isDown(keys.S)) - Number(isDown(keys.W));
+		const length = Math.hypot(x, y);
+		if (length === 0) return;
+
+		// Pan at 500 screen pixels per second, including diagonal movement.
+		const distance = (2000 * delta) / (1000 * this.tileSize * length);
+		this.cameraTargetX += x * distance;
+		this.cameraTargetY += y * distance;
 	}
 
 	setNavigationEnabled(enabled: boolean) {
