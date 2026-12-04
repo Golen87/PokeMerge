@@ -1,23 +1,29 @@
 import { GameScene } from "../scenes/GameScene";
 import { gameState } from "../GameState";
 import { Modal } from "./Modal";
-import { InfoItemPreview } from "./InfoItemPreview";
+import { ItemCell } from "./ItemCell";
 import { itemData } from "../items";
 import type { ItemCategory } from "../items";
 import { itemCategoryDetails } from "../items/categoryDetails";
 import { COLOR } from "../constants";
+import { colorToString } from "../utils";
 
 const COLUMNS = 4;
+
+interface ChainItem {
+	box: ItemCell;
+	tierLabel: Phaser.GameObjects.Text;
+}
 
 interface DetailsSection {
 	container: Phaser.GameObjects.Container;
 	title: Phaser.GameObjects.Text;
-	boxes: InfoItemPreview[];
+	boxes: ItemCell[];
 }
 
 export class ItemDetailsModal extends Modal {
 	private content: Phaser.GameObjects.Container;
-	private chainBoxes: InfoItemPreview[] = [];
+	private chainItems: ChainItem[] = [];
 	private chainLength = 0;
 	private sections: DetailsSection[] = [];
 	private layoutBounds?: Phaser.Geom.Rectangle;
@@ -44,7 +50,11 @@ export class ItemDetailsModal extends Modal {
 			return rows * size + Math.max(0, rows - 1) * gap;
 		};
 
-		this.resizeGrid(this.chainBoxes, padding, size, gap, unit);
+		this.resizeGrid(this.chainItems.map(({ box }) => box), padding, size, gap);
+		this.chainItems.forEach(({ box, tierLabel }) => {
+			tierLabel.setPosition(box.x, box.y + 0.52 * size);
+			tierLabel.setFontSize(size / 5);
+		});
 		let top = padding + gridHeight(this.chainLength);
 
 		for (const section of this.sections) {
@@ -54,7 +64,7 @@ export class ItemDetailsModal extends Modal {
 			section.title.setWordWrapWidth(innerWidth);
 
 			const gridTop = section.title.y + section.title.height + 3 * unit;
-			this.resizeGrid(section.boxes, gridTop, size, gap, unit, true);
+			this.resizeGrid(section.boxes, gridTop, size, gap, true);
 			top += gridTop + gridHeight(section.boxes.length);
 		}
 
@@ -71,21 +81,31 @@ export class ItemDetailsModal extends Modal {
 	}
 
 	setCategory(category: ItemCategory) {
-		this.chainBoxes.forEach((box) => {
+		this.chainItems.forEach(({ box, tierLabel }) => {
 			box.setVisible(false);
+			tierLabel.setVisible(false);
 		});
 
 		this.chainLength = itemData[category].length;
 		itemData[category].forEach((item, index) => {
-			if (!this.chainBoxes[index]) {
-				const box = this.createPreview(true);
-				this.chainBoxes.push(box);
-				this.content.add(box);
+			if (!this.chainItems[index]) {
+				const box = this.createPreview();
+				const tierLabel = this.scene.createText(
+					0,
+					0,
+					1,
+					this.scene.weights.bold,
+					colorToString(COLOR.BORDER),
+					(index + 1).toString(),
+				);
+				tierLabel.setOrigin(0.5, 0).setAlpha(0.6);
+				this.chainItems.push({ box, tierLabel });
+				this.content.add([box, tierLabel]);
 			}
-			const box = this.chainBoxes[index];
-			box.setImage(item);
-			box.setTier(index + 1);
+			const { box, tierLabel } = this.chainItems[index];
+			box.setItem(item).setVisible(true);
 			box.setExplored(gameState.isDiscovered(category, index + 1));
+			tierLabel.setVisible(true);
 		});
 
 		this.sections.forEach((section) => section.container.destroy());
@@ -117,8 +137,7 @@ export class ItemDetailsModal extends Modal {
 				}
 
 				const box = this.createPreview();
-				box.setImage(items[tier - 1]);
-				box.setTier(tier);
+				box.setItem(items[tier - 1]);
 				box.setExplored(gameState.isDiscovered(relatedCategory, tier));
 				box.on("click", () => {
 					if (this.isOpen) {
@@ -137,24 +156,21 @@ export class ItemDetailsModal extends Modal {
 		}
 	}
 
-	private createPreview(showTier = false): InfoItemPreview {
-		return new InfoItemPreview(
+	private createPreview(): ItemCell {
+		return new ItemCell(
 			this.scene,
 			0,
 			0,
 			100,
-			6,
-			COLOR.BUTTON,
-			showTier,
+			{ color: COLOR.BUTTON, clickEvent: "pointerdown" },
 		);
 	}
 
 	private resizeGrid(
-		boxes: InfoItemPreview[],
+		boxes: ItemCell[],
 		top: number,
 		size: number,
 		gap: number,
-		unit: number,
 		centerRows = false,
 	) {
 		boxes.forEach((box, i) => {
@@ -166,7 +182,7 @@ export class ItemDetailsModal extends Modal {
 			const rowWidth = columns * size + (columns - 1) * gap;
 			box.x = -rowWidth / 2 + (col + 0.5) * size + col * gap;
 			box.y = top + (row + 0.5) * size + row * gap;
-			box.resize(size, unit);
+			box.resize(size);
 		});
 	}
 }

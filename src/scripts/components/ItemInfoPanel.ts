@@ -2,7 +2,7 @@ import { GameScene } from "../scenes/GameScene";
 import { gameState } from "../GameState";
 import { Item } from "./Item";
 import { RoundRectangle } from "./RoundRectangle";
-import { InfoItemPreview } from "./InfoItemPreview";
+import { ItemCell } from "./ItemCell";
 import { WideButton } from "./WideButton";
 import { COLOR } from "../constants";
 
@@ -16,9 +16,9 @@ export class ItemInfoPanel extends Phaser.GameObjects.Container {
 	private itemDesc: Phaser.GameObjects.Text;
 	private emptyText: Phaser.GameObjects.Text;
 
-	private preview_left: InfoItemPreview;
-	private preview_center: InfoItemPreview;
-	private preview_right: InfoItemPreview;
+	private preview_left: ItemCell;
+	private preview_center: ItemCell;
+	private preview_right: ItemCell;
 	private arrow: Phaser.GameObjects.Image;
 
 	private sellButton: WideButton;
@@ -49,9 +49,9 @@ export class ItemInfoPanel extends Phaser.GameObjects.Container {
 
 		// Preview for item -> item
 
-		this.preview_left = new InfoItemPreview(this.scene, 0, 0, 100, 25, COLOR.BUTTON);
-		this.preview_center = new InfoItemPreview(this.scene, 0, 0, 100, 25, COLOR.BUTTON);
-		this.preview_right = new InfoItemPreview(this.scene, 0, 0, 100, 25, COLOR.BUTTON);
+		this.preview_left = new ItemCell(this.scene, 0, 0, 100, { clickEvent: "pointerdown" });
+		this.preview_center = new ItemCell(this.scene, 0, 0, 100, { clickEvent: "pointerdown" });
+		this.preview_right = new ItemCell(this.scene, 0, 0, 100, { clickEvent: "pointerdown" });
 		this.preview_left.setVisible(false);
 		this.preview_center.setVisible(false);
 		this.preview_right.setVisible(false);
@@ -167,15 +167,15 @@ export class ItemInfoPanel extends Phaser.GameObjects.Container {
 
 		this.preview_left.x = preview.left + preview.height/2;
 		this.preview_left.y = preview.centerY;
-		this.preview_left.resize(preview.height, unit);
+		this.preview_left.resize(preview.height);
 
 		this.preview_center.x = preview.centerX;
 		this.preview_center.y = preview.centerY;
-		this.preview_center.resize(preview.height, unit);
+		this.preview_center.resize(preview.height);
 
 		this.preview_right.x = preview.right - preview.height/2;
 		this.preview_right.y = preview.centerY;
-		this.preview_right.resize(preview.height, unit);
+		this.preview_right.resize(preview.height);
 
 		this.arrow.x = preview.centerX;
 		this.arrow.y = preview.centerY;
@@ -220,18 +220,15 @@ export class ItemInfoPanel extends Phaser.GameObjects.Container {
 			let next = this.selected.nextTier;
 			if (next) {
 				this.preview_left.setVisible(true);
-				this.preview_left.setImage(this.selected.itemData);
-				this.preview_left.setTier(this.selected.tier);
+				this.preview_left.setItem(this.selected.itemData, { tier: this.selected.tier });
 				this.preview_right.setVisible(true);
-				this.preview_right.setImage(next);
-				this.preview_right.setTier(this.selected.tier + 1);
+				this.preview_right.setItem(next, { tier: this.selected.tier + 1 });
 				this.preview_right.setExplored(gameState.isDiscovered(this.selected.category, this.selected.tier + 1));
 				this.arrow.setVisible(true);
 			}
 			else {
 				this.preview_center.setVisible(true);
-				this.preview_center.setImage(this.selected.itemData);
-				this.preview_center.setTier(this.selected.tier);
+				this.preview_center.setItem(this.selected.itemData, { tier: this.selected.tier });
 			}
 
 			if (this.selected.category == "experience") {

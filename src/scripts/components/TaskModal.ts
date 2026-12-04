@@ -4,7 +4,7 @@ import { itemData } from "../items";
 import { Modal } from "./Modal";
 import { RoundRectangle } from "./RoundRectangle";
 import { TaskActionButton } from "./TaskActionButton";
-import { TaskBoxImage } from "./TaskBoxImage";
+import { ItemCell } from "./ItemCell";
 import type { Task, TaskCheckResult, TaskId, TaskReward } from "./TaskManager";
 import { colorToString } from "../utils";
 
@@ -19,8 +19,8 @@ export class TaskModal extends Modal {
 	private rewardsBackground: RoundRectangle;
 	private itemsLabel: Phaser.GameObjects.Text;
 	private rewardsLabel: Phaser.GameObjects.Text;
-	private itemBoxes: TaskBoxImage[] = [];
-	private rewardBoxes: TaskBoxImage[] = [];
+	private itemBoxes: ItemCell[] = [];
+	private rewardBoxes: ItemCell[] = [];
 	private actionButton: TaskActionButton;
 	private taskReady = false;
 	private layoutBounds?: Phaser.Geom.Rectangle;
@@ -192,16 +192,22 @@ export class TaskModal extends Modal {
 		this.actionButton.update(time, delta);
 	}
 
-	private createItemBox(item: TaskReward, reward = false): TaskBoxImage {
-		const box = new TaskBoxImage(this.scene, 0, 0, 100);
+	private createItemBox(item: TaskReward, reward = false): ItemCell {
+		const box = new ItemCell(this.scene, 0, 0, 100, {
+			backgroundAlpha: 0.5,
+			labels: { tier: true, count: true },
+		});
 		const tier = item.tier ?? 1;
 		const data = itemData[item.category]?.[tier - 1];
 		if (!data) {
 			box.setUnknown();
-		} else if (reward) {
-			box.setReward(data, item.tier, item.amount ?? 1, item.category);
 		} else {
-			box.setItem(data, tier, item.amount ?? 1, item.category);
+			box.setItem(data, {
+				tier: reward ? item.tier : tier,
+				category: item.category,
+				count: reward ? item.amount ?? 1 : 0,
+				maxCount: reward ? undefined : item.amount ?? 1,
+			});
 		}
 		box.on("showDetails", (category) => {
 			if (this.isOpen && !this.scene.itemDetailsModal.isOpen) {
@@ -215,7 +221,7 @@ export class TaskModal extends Modal {
 	private resizeSection(
 		background: RoundRectangle,
 		label: Phaser.GameObjects.Text,
-		boxes: TaskBoxImage[],
+		boxes: ItemCell[],
 		top: number,
 		width: number,
 		unit: number,
@@ -239,7 +245,7 @@ export class TaskModal extends Modal {
 	}
 
 	private resizeItems(
-		boxes: TaskBoxImage[],
+		boxes: ItemCell[],
 		top: number,
 		width: number,
 		unit: number,
@@ -255,7 +261,7 @@ export class TaskModal extends Modal {
 				-rowWidth / 2 + size / 2 + column * (size + gap),
 				top + size / 2 + row * (size + gap),
 			);
-			box.resize(size, unit);
+			box.resize(size);
 		});
 		const rows = Math.ceil(boxes.length / COLUMNS);
 		return top + rows * size + Math.max(0, rows - 1) * gap;

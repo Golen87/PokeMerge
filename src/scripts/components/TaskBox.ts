@@ -1,7 +1,7 @@
 import { GameScene } from "../scenes/GameScene";
 import { Button } from "./Button";
 import { RoundRectangle } from "./RoundRectangle";
-import { TaskBoxImage } from "./TaskBoxImage";
+import { ItemCell } from "./ItemCell";
 import { itemData } from "../items";
 import { colorToString } from "../utils";
 import { COLOR } from "../constants";
@@ -13,7 +13,7 @@ export class TaskBox extends Button {
 	private background: RoundRectangle;
 	private title: Phaser.GameObjects.Text;
 
-	private taskBoxImages: TaskBoxImage[];
+	private taskBoxImages: ItemCell[];
 
 	private taskId: TaskId;
 	private taskItemCount: number;
@@ -28,7 +28,10 @@ export class TaskBox extends Button {
 		this.taskItemCount = 0;
 		this.taskBoxImages = [];
 		for (let i = 0; i < 5; i++) {
-			let image = new TaskBoxImage(scene, 0, 0.1*height, 100);
+			let image = new ItemCell(scene, 0, 0.1*height, 100, {
+				backgroundAlpha: 0.5,
+				labels: { tier: true, count: true },
+			});
 			image.setVisible(false);
 			image.on("showDetails", category => this.emit("showDetails", category));
 			this.add(image);
@@ -73,7 +76,7 @@ export class TaskBox extends Button {
 		this.taskBoxImages.forEach((boxImage, index) => {
 			boxImage.x = inner.centerX + (index-2)*boxSize/2 + (index-2)*boxSep;
 			boxImage.y = inner.centerY;
-			boxImage.resize(boxSize, unit);
+			boxImage.resize(boxSize);
 		});
 
 		this.title.x = inner.left;
@@ -116,7 +119,7 @@ export class TaskBox extends Button {
 			}
 
 			box.setVisible(true);
-			box.setItem(data, item.tier, item.amount || 1, item.category);
+			box.setItem(data, { tier: item.tier, maxCount: item.amount || 1, category: item.category });
 		});
 	}
 

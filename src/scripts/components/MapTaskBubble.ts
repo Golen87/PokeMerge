@@ -2,7 +2,7 @@ import { GameScene } from "../scenes/GameScene";
 import { COLOR } from "../constants";
 import { itemData } from "../items";
 import { colorToString } from "../utils";
-import { TaskBoxImage } from "./TaskBoxImage";
+import { ItemCell } from "./ItemCell";
 import type { Task, TaskCheckResult } from "./TaskManager";
 
 export class MapTaskBubble extends Phaser.GameObjects.Container {
@@ -10,7 +10,7 @@ export class MapTaskBubble extends Phaser.GameObjects.Container {
 
 	private background: Phaser.GameObjects.Graphics;
 	private title: Phaser.GameObjects.Text;
-	private taskBoxImages: TaskBoxImage[] = [];
+	private taskBoxImages: ItemCell[] = [];
 	private taskId?: string;
 	private task?: Task;
 	private itemCount = 0;
@@ -41,14 +41,19 @@ export class MapTaskBubble extends Phaser.GameObjects.Container {
 
 		items.forEach((item, index) => {
 			if (!this.taskBoxImages[index]) {
-				const box = new TaskBoxImage(this.scene, 0, 0, 100, COLOR.CELL);
+				const box = new ItemCell(this.scene, 0, 0, 100, {
+					color: COLOR.CELL,
+					backgroundAlpha: 0.5,
+					labels: { tier: true, count: true },
+					interactive: false,
+				});
 				this.taskBoxImages.push(box);
 				this.add(box);
 			}
 			const box = this.taskBoxImages[index];
 			const data = item && itemData[item.category]?.[item.tier - 1];
 			if (item && data) {
-				box.setItem(data, item.tier, item.amount ?? 1);
+				box.setItem(data, { tier: item.tier, maxCount: item.amount ?? 1 });
 			} else {
 				box.setUnknown();
 			}
@@ -83,7 +88,7 @@ export class MapTaskBubble extends Phaser.GameObjects.Container {
 		this.taskBoxImages.slice(0, this.itemCount).forEach((box, index) => {
 			box.setPosition(-rowWidth / 2 + size / 2 + index * (size + gap),
 				-height / 2 + padding + titleHeight + size / 2);
-			box.resize(size, height / 100);
+			box.resize(size);
 		});
 
 		const border = 0.02 * height;
