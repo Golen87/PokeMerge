@@ -9,10 +9,8 @@ export type ItemCellLabel = "tier" | "count";
 
 export interface ItemCellOptions {
 	color?: number;
-	backgroundAlpha?: number;
 	labels?: Partial<Record<ItemCellLabel, boolean>>;
 	interactive?: boolean;
-	clickEvent?: "pointerdown" | "pointerup";
 }
 
 export interface ItemCellContentOptions {
@@ -23,17 +21,17 @@ export interface ItemCellContentOptions {
 	maxCount?: number;
 }
 
-export class ItemCell extends Button {
+export class ItemCell extends Phaser.GameObjects.Container {
 	public scene: GameScene;
 	public size: number;
 
 	private background: Phaser.GameObjects.Image;
 	private image: ItemImage;
+	private infoButton: InfoButton;
 	private labels: Record<ItemCellLabel, Phaser.GameObjects.Text>;
 	private visibleLabels: Record<ItemCellLabel, boolean>;
 	private cellColor: number;
 	private interactive: boolean;
-	private clickEvent: "pointerdown" | "pointerup";
 	private known = false;
 	private tier?: number;
 	private detailsCategory?: ItemCategory;
@@ -51,13 +49,10 @@ export class ItemCell extends Button {
 		this.scene = scene;
 		this.cellColor = options.color ?? COLOR.BUTTON;
 		this.interactive = options.interactive ?? true;
-		this.clickEvent = options.clickEvent ?? "pointerup";
 		this.visibleLabels = { tier: false, count: false, ...options.labels };
 
 		this.background = scene.add.image(0, 0, "cell");
-		this.background.setAlpha(options.backgroundAlpha ?? 1);
 		this.add(this.background);
-		this.makeInteractive(this.background);
 
 		this.image = new ItemImage(scene, 0, 0, size);
 		this.add(this.image);
@@ -70,7 +65,9 @@ export class ItemCell extends Button {
 		this.labels.count.setOrigin(1);
 		this.add(Object.values(this.labels));
 
-		this.on("click", () => {
+		this.infoButton = new InfoButton(scene);
+		this.add(this.infoButton);
+		this.infoButton.on("click", () => {
 			if (this.detailsCategory) {
 				this.emit("showDetails", this.detailsCategory);
 			}
@@ -80,16 +77,27 @@ export class ItemCell extends Button {
 		this.resize(size);
 	}
 
-	resize(size: number) {
+	update(time: number, delta: number) {
+		this.infoButton.update(time, delta);
+	}
+
+	resize(size: number, unit: number = this.scene.layout.unit) {
 		this.size = size;
 		this.setSize(size, size);
 		this.background.setScale(size / this.background.width);
 		this.image.resize(size);
 
-		this.labels.tier.setPosition(-size / 2, -size / 2);
+		const offset = 0.55 * size;
+		this.labels.tier.setPosition(-offset, -offset);
 		this.labels.tier.setFontSize(size / 5).setStroke("#FFF", size / 20);
-		this.labels.count.setPosition(size / 2, size / 2);
+		this.labels.count.setPosition(offset, offset);
 		this.labels.count.setFontSize(size / 4).setStroke("#FFF", size / 16);
+
+		const radius = 0.12 * size;
+		const x = offset - radius;
+		const y = -offset + radius;
+		this.infoButton.setPosition(x, y).resize(radius, unit);
+
 		return this;
 	}
 
@@ -119,7 +127,7 @@ export class ItemCell extends Button {
 
 	setTier(tier?: number): this {
 		this.tier = tier;
-		this.labels.tier.setText(tier === undefined ? "" : `lvl. ${tier}`);
+		this.labels.tier.setText(tier === undefined ? "" : `lv. ${tier}`);
 		this.updateLabelVisibility();
 		return this;
 	}
@@ -149,11 +157,6 @@ export class ItemCell extends Button {
 		return this;
 	}
 
-	setBackgroundAlpha(alpha: number): this {
-		this.background.setAlpha(alpha);
-		return this;
-	}
-
 	setExplored(discovered: boolean): this {
 		this.image.setTint(discovered ? 0xffffff : 0);
 		this.image.setAlpha(discovered ? 1.0 : 0.5);
@@ -164,19 +167,6 @@ export class ItemCell extends Button {
 		this.interactive = enabled;
 		this.updateInteractivity();
 		return this;
-	}
-
-	override onDown(
-		pointer: Phaser.Input.Pointer,
-		localX: number,
-		localY: number,
-		event: Phaser.Types.Input.EventData,
-	) {
-		if (this.clickEvent === "pointerdown") {
-			this.emit("click");
-		} else {
-			super.onDown(pointer, localX, localY, event);
-		}
 	}
 
 	private updateLabelVisibility() {
@@ -195,9 +185,74 @@ export class ItemCell extends Button {
 	}
 
 	private updateInteractivity() {
-		this.background.input!.enabled = this.interactive && this.known;
-		if (!this.background.input!.enabled) {
+		const enabled =
+			this.interactive && this.known && this.detailsCategory !== undefined;
+		this.infoButton.setEnabled(enabled);
+	}
+}
+
+class InfoButton extends Button {
+	private image: Phaser.GameObjects.Image;
+	private outline: Phaser.GameObjects.Image;
+
+	constructor(scene: GameScene) {
+		super(scene, 0, 0);
+		this.outline = scene.add.image(0, 0, "circle").setTint(COLOR.MODAL);
+		this.image = scene.add.image(0, 0, "info");
+		this.add([this.outline, this.image]);
+
+		// Only the info icon accepts input; the rest of the cell lets clicks
+		// reach the parent's background (for example, the task button).
+		this.makeInteractive(this.image, {
+			hitArea: new Phaser.Geom.Circle(),
+			hitAreaCallback: Phaser.Geom.Circle.Contains,
+		});
+	}
+
+	resize(radius: number, unit: number): this {
+		const outlineRadius = radius + 0.5 * unit;
+		this.outline.setScale((2 * outlineRadius) / this.outline.width);
+		const imageScale = (2 * radius) / this.image.width;
+		this.image.setScale(imageScale);
+		// Hit areas use unscaled texture coordinates.
+		this.image.input!.hitArea.setTo(
+			this.image.width / 2,
+			this.image.height / 2,
+			(1.5 * outlineRadius) / imageScale,
+		);
+		return this;
+	}
+
+	override update(time: number, delta: number) {
+		this.setScale(1.0 - 0.2 * this.holdSmooth);
+	}
+
+	setEnabled(enabled: boolean): this {
+		this.setVisible(enabled);
+		this.image.input!.enabled = enabled;
+		if (!enabled) {
 			this.hold = false;
 		}
+		return this;
+	}
+
+	override onDown(
+		pointer: Phaser.Input.Pointer,
+		localX: number,
+		localY: number,
+		event: Phaser.Types.Input.EventData,
+	) {
+		event.stopPropagation();
+		super.onDown(pointer, localX, localY, event);
+	}
+
+	override onUp(
+		pointer: Phaser.Input.Pointer,
+		localX: number,
+		localY: number,
+		event: Phaser.Types.Input.EventData,
+	) {
+		event.stopPropagation();
+		super.onUp(pointer, localX, localY, event);
 	}
 }

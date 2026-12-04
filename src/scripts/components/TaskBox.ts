@@ -25,11 +25,15 @@ export class TaskBox extends Button {
 		this.background = new RoundRectangle(scene, 0, 0, width, height, 25, COLOR.PANEL);
 		this.add(this.background);
 
+		this.title = scene.createText(0, 0, 26, scene.weights.bold, "#000", "Title");
+		this.title.setOrigin(0, 0.5);
+		this.add(this.title);
+
 		this.taskItemCount = 0;
 		this.taskBoxImages = [];
 		for (let i = 0; i < 5; i++) {
 			let image = new ItemCell(scene, 0, 0.1*height, 100, {
-				backgroundAlpha: 0.5,
+				color: COLOR.BUTTON,
 				labels: { tier: true, count: true },
 			});
 			image.setVisible(false);
@@ -37,10 +41,6 @@ export class TaskBox extends Button {
 			this.add(image);
 			this.taskBoxImages.push(image);
 		}
-
-		this.title = scene.createText(0, 0, 26, scene.weights.bold, "#000", "Title");
-		this.title.setOrigin(0, 0.5);
-		this.add(this.title);
 
 		this.makeInteractive(this.background);
 		this.on("click", () => {
@@ -50,6 +50,7 @@ export class TaskBox extends Button {
 
 	update(time, delta) {
 		this.setScale(1.0 - 0.1 * this.holdSmooth);
+		this.taskBoxImages.forEach((box) => box.update(time, delta));
 	}
 
 
@@ -76,7 +77,7 @@ export class TaskBox extends Button {
 		this.taskBoxImages.forEach((boxImage, index) => {
 			boxImage.x = inner.centerX + (index-2)*boxSize/2 + (index-2)*boxSep;
 			boxImage.y = inner.centerY;
-			boxImage.resize(boxSize);
+			boxImage.resize(boxSize, unit);
 		});
 
 		this.title.x = inner.left;

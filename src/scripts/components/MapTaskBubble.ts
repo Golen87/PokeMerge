@@ -43,7 +43,6 @@ export class MapTaskBubble extends Phaser.GameObjects.Container {
 			if (!this.taskBoxImages[index]) {
 				const box = new ItemCell(this.scene, 0, 0, 100, {
 					color: COLOR.CELL,
-					backgroundAlpha: 0.5,
 					labels: { tier: true, count: true },
 					interactive: false,
 				});
@@ -88,7 +87,7 @@ export class MapTaskBubble extends Phaser.GameObjects.Container {
 		this.taskBoxImages.slice(0, this.itemCount).forEach((box, index) => {
 			box.setPosition(-rowWidth / 2 + size / 2 + index * (size + gap),
 				-height / 2 + padding + titleHeight + size / 2);
-			box.resize(size);
+			box.resize(size, height / 100);
 		});
 
 		const border = 0.02 * height;

@@ -190,11 +190,12 @@ export class TaskModal extends Modal {
 	update(time: number, delta: number) {
 		super.update(time, delta);
 		this.actionButton.update(time, delta);
+		this.itemBoxes.forEach((box) => box.update(time, delta));
+		this.rewardBoxes.forEach((box) => box.update(time, delta));
 	}
 
 	private createItemBox(item: TaskReward, reward = false): ItemCell {
 		const box = new ItemCell(this.scene, 0, 0, 100, {
-			backgroundAlpha: 0.5,
 			labels: { tier: true, count: true },
 		});
 		const tier = item.tier ?? 1;
@@ -261,7 +262,7 @@ export class TaskModal extends Modal {
 				-rowWidth / 2 + size / 2 + column * (size + gap),
 				top + size / 2 + row * (size + gap),
 			);
-			box.resize(size);
+			box.resize(size, unit);
 		});
 		const rows = Math.ceil(boxes.length / COLUMNS);
 		return top + rows * size + Math.max(0, rows - 1) * gap;

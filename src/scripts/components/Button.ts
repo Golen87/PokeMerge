@@ -20,9 +20,9 @@ export class Button extends Phaser.GameObjects.Container {
 		this.holdSmooth = 0;
 	}
 
-	makeInteractive(gameObject: Phaser.GameObjects.GameObject) {
+	makeInteractive(gameObject: Phaser.GameObjects.GameObject, config: Phaser.Types.Input.InputConfiguration = {}) {
 		gameObject.removeInteractive();
-		gameObject.setInteractive({ useHandCursor: true })
+		gameObject.setInteractive({ useHandCursor: true, ...config })
 			.on('pointerout', this.onOut, this)
 			.on('pointerover', this.onOver, this)
 			.on('pointerdown', this.onDown, this)
