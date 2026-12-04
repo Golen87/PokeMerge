@@ -18,6 +18,7 @@ import town_map2 from "../../assets/misc/town_map2.png";
 import sun from "../../assets/misc/sun.png";
 import cross from "../../assets/misc/cross.png";
 import question from "../../assets/misc/question.png";
+import round_rectangle from "../../assets/misc/round_rectangle.png";
 import timer from "../../assets/misc/timer/timer.png";
 
 const misc: Asset[] = [
@@ -39,6 +40,7 @@ const misc: Asset[] = [
 	{ key: "sun",			path: sun },
 	{ key: "cross",			path: cross },
 	{ key: "question",		path: question },
+	{ key: "round_rectangle", path: round_rectangle },
 	{ key: "timer",			path: timer },
 ];
 

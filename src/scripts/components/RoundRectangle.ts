@@ -1,83 +1,63 @@
 import { BaseScene } from "../scenes/BaseScene";
 
-export class RoundRectangle extends Phaser.GameObjects.Container {
-	public scene: BaseScene;
+const TEXTURE_KEY = "round_rectangle";
+const TEXTURE_RADIUS = 128;
+const TEXTURE_SIZE = 512;
+const UV_CUTS = [0, TEXTURE_RADIUS / TEXTURE_SIZE, 1 - TEXTURE_RADIUS / TEXTURE_SIZE, 1];
 
-	private context: Phaser.GameObjects.Graphics;
-	private polygon: Phaser.GameObjects.Polygon;
-	private radius: number;
-	private color: number;
-	private origin: Phaser.Math.Vector2;
-
+export class RoundRectangle extends Phaser.GameObjects.NineSlice {
 	constructor(scene: BaseScene, x: number, y: number, width: number, height: number, radius: number, color: number, alpha: number=1.0) {
-		super(scene, x, y);
+		// Nonzero initial cuts select nine-slice mode, including when the requested radius is zero.
+		super(scene, x, y, TEXTURE_KEY, undefined, Math.max(width, 2 * radius), Math.max(height, 2 * radius),
+			TEXTURE_RADIUS, TEXTURE_RADIUS, TEXTURE_RADIUS, TEXTURE_RADIUS);
 		scene.add.existing(this);
-
-		this.scene = scene;
-		this.radius = radius;
-		this.width = Math.max(width, 2*radius);
-		this.height = Math.max(height, 2*radius);
-		this.color = color;
-		this.origin = new Phaser.Math.Vector2(0.5, 0.5);
+		this.setRadius(radius);
+		this.setColor(color);
 		this.setAlpha(alpha);
-
-		this.context = this.scene.add.graphics({x: 0, y: 0});
-		this.add(this.context);
-
-		this.updatePolygon();
 	}
 
 	setWidth(value: number) {
-		this.width = Math.max(value, 2*this.radius);
-		this.updatePolygon();
+		this.width = value;
+		this.updateHitArea();
+		return this;
 	}
 
 	setHeight(value: number) {
-		this.height = Math.max(value, 2*this.radius);
-		this.updatePolygon();
+		this.height = value;
+		this.updateHitArea();
+		return this;
 	}
 
 	setRadius(value: number) {
-		this.radius = value;
-		this.updatePolygon();
+		// Geometry cuts are in local pixels; UV cuts always address the full source corners.
+		// Resizing therefore preserves the radius without consuming scaleX / scaleY.
+		this.setSlices(this.width, this.height, value, value, value, value);
+		this.updateHitArea();
+		return this;
 	}
 
 	setColor(value: number) {
-		this.color = value;
-		this.updatePolygon();
+		return this.setTint(value);
 	}
-
-	setOrigin(x: number, y?: number) {
-		if (y === undefined) {
-			y = x;
-		}
-		this.origin.x = x; // NOT WORKING ATM
-		this.origin.y = y;
-		this.updatePolygon();
-	}
-
-	updatePolygon() {
-		let points:any=[], t=8;
-		for (let j = 0; j < 4; j++) {
-			let sx = Math.sign(Math.cos(j*Math.PI/2+0.1));
-			let sy = Math.sign(Math.sin(j*Math.PI/2+0.1));
-			for (let i = 0; i < t; i++) {
-				let px = Math.cos(j*Math.PI/2 + i/(t-1)*Math.PI/2);
-				let py = Math.sin(j*Math.PI/2 + i/(t-1)*Math.PI/2);
-				points.push({
-					x: ((0.5 - this.origin.x) * this.width) + sx * (this.width/2-this.radius) + this.radius*px,
-					y: ((0.5 - this.origin.y) * this.height) + sy * (this.height/2-this.radius) + this.radius*py
-				});
-			}
-		}
-
-		this.context.clear();
-		this.context.fillStyle(this.color, 1.0);
-		this.context.fillPoints(points, true, true);
-	}
-
 
 	getColor() {
-		return this.color;
+		return this.tint;
+	}
+
+	override updateUVs() {
+		for (let row = 0; row < 3; row++) {
+			for (let column = 0; column < 3; column++) {
+				this.updateQuadUVs((row * 3 + column) * 6,
+					UV_CUTS[column], UV_CUTS[row], UV_CUTS[column + 1], UV_CUTS[row + 1]);
+			}
+		}
+	}
+
+	private updateHitArea() {
+		this.updateDisplayOrigin();
+		if (this.input && !this.input.customHitArea) {
+			this.input.hitArea.width = this.width;
+			this.input.hitArea.height = this.height;
+		}
 	}
 }
