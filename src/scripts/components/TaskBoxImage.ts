@@ -3,16 +3,16 @@ import { Button } from "./Button";
 import type ItemData from "../items/ItemData";
 import type { ItemCategory } from "../items";
 import { COLOR } from "../constants";
+import { ItemImage } from "./ItemImage";
 
 export class TaskBoxImage extends Button {
 	public scene: GameScene;
 
 	public size: number;
 	private background: Phaser.GameObjects.Image;
-	private image: Phaser.GameObjects.Image;
+	private image: ItemImage;
 	private countText: Phaser.GameObjects.Text;
 	private tierText: Phaser.GameObjects.Text;
-	private itemData?: ItemData;
 	private maxCount: number;
 	private cellColor: number;
 	private detailsCategory?: ItemCategory;
@@ -28,8 +28,7 @@ export class TaskBoxImage extends Button {
 		this.background.setAlpha(0.5);
 		this.add(this.background);
 
-		this.image = scene.add.image(0, 0, "selection");
-		this.image.setScale(size / this.image.width);
+		this.image = new ItemImage(scene, 0, 0, size);
 		this.add(this.image);
 
 		this.tierText = scene.createText(-size/2, -size/2, 0.2*size, scene.weights.bold, "#000", "lvl");
@@ -63,17 +62,18 @@ export class TaskBoxImage extends Button {
 		this.countText.setFontSize(size/4);
 		this.countText.setStroke("#FFF", size/4/4);
 
-		this.updateImage();
+		this.image.resize(size);
 	}
 
 	setItem(itemData: ItemData, tier: number, maxCount: number, category?: ItemCategory) {
-		this.itemData = itemData;
+		this.image.setItemData(itemData);
+		this.image.clearTint();
+		this.image.setAlpha(1);
 		this.detailsCategory = category;
 		if (category && !this.background.input) {
 			this.makeInteractive(this.background);
 		}
 		if (this.background.input) { this.background.input.enabled = !!category; }
-		this.updateImage();
 
 		this.tierText.setVisible(true);
 		this.countText.setVisible(true);
@@ -89,31 +89,14 @@ export class TaskBoxImage extends Button {
 	}
 
 	setUnknown() {
-		this.itemData = undefined;
+		this.image.setItemData();
+		this.image.setTint(0x000000);
+		this.image.setAlpha(0.5);
 		this.detailsCategory = undefined;
 		if (this.background.input) { this.background.input.enabled = false; }
-		this.updateImage();
 		this.tierText.setVisible(false);
 		this.countText.setVisible(false);
 		this.background.setTint(this.cellColor);
-	}
-
-	updateImage() {
-		if (this.itemData) {
-			this.image.setTexture(this.itemData.key);
-			this.image.clearTint();
-			this.image.setAlpha(1);
-			this.image.setScale((this.itemData.scale || 1.0) * this.size / this.image.width);
-			let h = Math.max(this.image.width, this.image.height);
-			let origY = 1 - this.image.width / h / 2;
-			this.image.setOrigin(0.5, origY);
-		} else {
-			this.image.setTexture("question");
-			this.image.setTint(0x000000);
-			this.image.setAlpha(0.5);
-			this.image.setOrigin(0.5);
-			this.image.setScale(this.size / Math.max(this.image.width, this.image.height));
-		}
 	}
 
 	setCount(amount: number) {

@@ -4,10 +4,11 @@ import type { ItemCategory } from "../items";
 import type { ItemState } from "../save";
 import { COLOR, DEPTH } from "../constants";
 import ItemData from "../items/ItemData";
+import { ItemImage } from "./ItemImage";
 
 export class Item extends Phaser.GameObjects.Container {
 	public scene: GameScene;
-	private image: Phaser.GameObjects.Image;
+	private image: ItemImage;
 	private grass: Phaser.GameObjects.Image;
 	private bolt: Phaser.GameObjects.Image;
 	private checkmark: Phaser.GameObjects.Image;
@@ -30,7 +31,6 @@ export class Item extends Phaser.GameObjects.Container {
 	private stickPos: Phaser.Math.Vector2;
 	private isSticky: boolean;
 	private clickBlock: boolean;
-	private imageScale: number;
 	private hintAnimation: number;
 	private mergeAnimation: number;
 	private wobbleAnimation: number;
@@ -88,10 +88,9 @@ export class Item extends Phaser.GameObjects.Container {
 
 
 		// Image
-		this.image = scene.add.image(0, 0, "");
+		this.image = new ItemImage(scene, 0, 0, this.scene.GRID_SIZE);
 		this.add(this.image);
 
-		this.imageScale = 1;
 		this.hintAnimation = 1;
 		this.mergeAnimation = 1;
 		this.wobbleAnimation = 1;
@@ -190,7 +189,7 @@ export class Item extends Phaser.GameObjects.Container {
 		this.x += (this.goalPos.x - this.x) / (this.spawnBlocked ? 6.0 : this.hold ? 1.1 : 3.0);
 		this.y += (this.goalPos.y - this.y) / (this.spawnBlocked ? 6.0 : this.hold ? 1.1 : 3.0);
 
-		let scale = this.imageScale; // Image specific scale
+		let scale = this.image.baseScale; // Image specific scale
 		scale *= this.hintAnimation * this.mergeAnimation; // Animations
 		scale *= 1 - 0.08 * this.holdSmooth; // Holding animation
 		if (!this.blocked && generator && !this.chargeBlock) { // Generator animation
@@ -398,17 +397,12 @@ export class Item extends Phaser.GameObjects.Container {
 	}
 
 	updateImage() {
+		this.image.setItem(this.category, this.tier).resize(this.scene.GRID_SIZE);
 		this.image.setTint(0xFFFFFF);
 
 		this.grass.y = this.scene.CELL_SIZE/2;
 
 		if (this.sightBlocked) {
-			// let scale = 1.1;
-			// this.image.setTexture("boxes");
-			let scale = this.itemData.scale || 1.0;
-			this.image.setTexture(this.imageKey);
-
-			this.imageScale = scale * this.scene.GRID_SIZE / this.image.width;
 			this.grass.setVisible(true);
 			this.grass.setOrigin(0.5, 1.0);
 			this.grass.setScale(1.9 * this.scene.CELL_SIZE / this.grass.width);
@@ -416,10 +410,6 @@ export class Item extends Phaser.GameObjects.Container {
 			this.image.setTint(0xBBBBBB);
 		}
 		else {
-			let scale = this.itemData.scale || 1.0;
-			this.image.setTexture(this.imageKey);
-			this.imageScale = scale * this.scene.GRID_SIZE / this.image.width;
-
 			if (this.blocked) {
 				this.grass.setVisible(true);
 				this.grass.setOrigin(0.5, 1.0);
@@ -433,10 +423,6 @@ export class Item extends Phaser.GameObjects.Container {
 				this.grass.setVisible(false);
 			}
 		}
-
-		let h = Math.max(this.image.width, this.image.height);
-		let origY = 1 - this.image.width / h / 2;
-		this.image.setOrigin(0.5, origY);
 
 		if (this.input) {
 			this.input.hitArea.setTo(-this.scene.GRID_SIZE/2, -this.scene.GRID_SIZE/2, this.scene.GRID_SIZE, this.scene.GRID_SIZE);
@@ -682,10 +668,6 @@ export class Item extends Phaser.GameObjects.Container {
 			console.warn(`Item: Cannot find itemData for (${this.category}:${this.tier})`);
 		}
 		return d;
-	}
-
-	get imageKey(): string {
-		return this.itemData.key;
 	}
 
 	get drops() {
