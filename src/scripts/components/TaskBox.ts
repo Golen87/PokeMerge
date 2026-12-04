@@ -3,7 +3,6 @@ import { Button } from "./Button";
 import { RoundRectangle } from "./RoundRectangle";
 import { TaskBoxImage } from "./TaskBoxImage";
 import { itemData } from "../items";
-import type { ItemCategory } from "../items";
 import { colorToString } from "../utils";
 import { COLOR } from "../constants";
 import { Task, TaskId } from "./TaskManager";
@@ -31,6 +30,7 @@ export class TaskBox extends Button {
 		for (let i = 0; i < 5; i++) {
 			let image = new TaskBoxImage(scene, 0, 0.1*height, 100);
 			image.setVisible(false);
+			image.on("showDetails", category => this.emit("showDetails", category));
 			this.add(image);
 			this.taskBoxImages.push(image);
 		}
@@ -41,7 +41,7 @@ export class TaskBox extends Button {
 
 		this.makeInteractive(this.background);
 		this.on("click", () => {
-			this.emit("completeTask", this.taskId);
+			this.emit("selectTask", this.taskId);
 		});
 	}
 
@@ -110,13 +110,13 @@ export class TaskBox extends Button {
 			const box = this.taskBoxImages[boxIndex];
 			let item = task.items[itemIndex];
 
-			if (!itemData[item.category]) {
+			const data = itemData[item.category]?.[item.tier - 1];
+			if (!data) {
 				return console.error(`Item not found: ${item.category}:${item.tier}`);
 			}
-			const data = itemData[item.category][item.tier - 1];
 
 			box.setVisible(true);
-			box.setItem(data, item.tier, item.amount || 1);
+			box.setItem(data, item.tier, item.amount || 1, item.category);
 		});
 	}
 
@@ -129,7 +129,6 @@ export class TaskBox extends Button {
 			box.setCount(count[itemIndex]);
 		});
 
-		this.background.input!.enabled = success;
 		this.background.setColor(success ? COLOR.PANEL_SUCCESS : COLOR.PANEL);
 		this.title.setStroke(colorToString(this.background.getColor()), 2*this.scene.layout.unit);
 	}

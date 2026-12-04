@@ -64,10 +64,10 @@ export class NavigationPanel extends Phaser.GameObjects.Container {
 
 		this.taskCount = this.scene.createText(0, 0, 40, this.scene.weights.bold, "#000", "0");
 		this.taskCount.setOrigin(0.5);
-		this.taskCountPill.add(this.taskCount);
+		this.taskButton.add(this.taskCount);
 
 		this.taskCountCheckmark = this.scene.add.image(0, 0, "checkmark_inv");
-		this.taskCountPill.add(this.taskCountCheckmark);
+		this.taskButton.add(this.taskCountCheckmark);
 
 
 		/* Inventory button */
@@ -137,9 +137,9 @@ export class NavigationPanel extends Phaser.GameObjects.Container {
 		this.taskCountPill.setRadius(1.75*unit);
 		this.taskCountPill.setWidth(5.5*unit);
 		this.taskCountPill.setHeight(0); // Make radius determine height
-		this.taskCount.x = (this.taskCountCheckmark.visible ? -.4*unit : 0);
+		this.taskCount.setPosition(this.taskCountPill.x + (this.taskCountCheckmark.visible ? -.4*unit : 0), this.taskCountPill.y);
 		this.taskCount.setFontSize(2.5*unit);
-		this.taskCountCheckmark.x = 2.3*unit;
+		this.taskCountCheckmark.setPosition(this.taskCountPill.x + 2.3*unit, this.taskCountPill.y);
 		this.taskCountCheckmark.setScale(3.5*unit / this.taskCountCheckmark.width);
 
 

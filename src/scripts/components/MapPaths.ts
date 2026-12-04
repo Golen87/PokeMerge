@@ -508,6 +508,15 @@ export class MapPaths extends Phaser.GameObjects.Container {
 		this.drawTaskBubbles();
 	}
 
+	onClick(pointer: Phaser.Input.Pointer) {
+		if (this.isEditing || this.scene.anyModalOpen) { return; }
+		const node = this.nodes.find(node => node.visible && this.scene.task.isNodeTaskActive(node.id) &&
+			node.getBounds().contains(pointer.x, pointer.y));
+		if (!node) { return; }
+		const task = this.scene.task.getNodeTask(node.id);
+		if (task) { this.emit("showTask", task.id); }
+	}
+
 	private drawTaskBubbles() {
 		let visibleCount = 0;
 		const bubbleHeight = 100;

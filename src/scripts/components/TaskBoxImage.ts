@@ -1,7 +1,7 @@
 import { GameScene } from "../scenes/GameScene";
-import { RoundRectangle } from "./RoundRectangle";
 import { Button } from "./Button";
 import type ItemData from "../items/ItemData";
+import type { ItemCategory } from "../items";
 import { COLOR } from "../constants";
 
 export class TaskBoxImage extends Button {
@@ -15,6 +15,7 @@ export class TaskBoxImage extends Button {
 	private itemData?: ItemData;
 	private maxCount: number;
 	private cellColor: number;
+	private detailsCategory?: ItemCategory;
 
 	constructor(scene: GameScene, x: number, y: number, size: number, cellColor = COLOR.BUTTON) {
 		super(scene, x, y);
@@ -38,6 +39,12 @@ export class TaskBoxImage extends Button {
 		this.countText = scene.createText(size/2, size/2, 0.25*size, scene.weights.bold, "#000", "0/1");
 		this.countText.setOrigin(1);
 		this.add(this.countText);
+
+		this.on("click", () => {
+			if (this.detailsCategory) {
+				this.emit("showDetails", this.detailsCategory);
+			}
+		});
 	}
 
 
@@ -59,8 +66,13 @@ export class TaskBoxImage extends Button {
 		this.updateImage();
 	}
 
-	setItem(itemData: ItemData, tier: number, maxCount: number) {
+	setItem(itemData: ItemData, tier: number, maxCount: number, category?: ItemCategory) {
 		this.itemData = itemData;
+		this.detailsCategory = category;
+		if (category && !this.background.input) {
+			this.makeInteractive(this.background);
+		}
+		if (this.background.input) { this.background.input.enabled = !!category; }
 		this.updateImage();
 
 		this.tierText.setVisible(true);
@@ -70,8 +82,16 @@ export class TaskBoxImage extends Button {
 		this.setCount(0);
 	}
 
+	setReward(itemData: ItemData, tier: number | undefined, amount: number, category: ItemCategory) {
+		this.setItem(itemData, tier ?? 1, amount, category);
+		this.tierText.setVisible(tier !== undefined);
+		this.countText.setText(`×${amount}`);
+	}
+
 	setUnknown() {
 		this.itemData = undefined;
+		this.detailsCategory = undefined;
+		if (this.background.input) { this.background.input.enabled = false; }
 		this.updateImage();
 		this.tierText.setVisible(false);
 		this.countText.setVisible(false);

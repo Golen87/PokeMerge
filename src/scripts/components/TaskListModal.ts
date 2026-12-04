@@ -69,9 +69,17 @@ export class TaskListModal extends Modal {
 	updateTasks(tasks: Task[]) {
 		this.taskCount = tasks.length;
 		while (this.taskBoxes.length < tasks.length) {
-			const index = this.taskBoxes.length;
 			const box = new TaskBox(this.scene, 0, 0, 100, 100);
-			box.on("completeTask", taskId => this.emit("completeTask", taskId, index));
+			box.on("selectTask", taskId => {
+				if (this.isOpen && !this.scene.itemDetailsModal.isOpen) {
+					this.emit("selectTask", taskId);
+				}
+			});
+			box.on("showDetails", category => {
+				if (this.isOpen && !this.scene.itemDetailsModal.isOpen) {
+					this.emit("showDetails", category);
+				}
+			});
 			this.taskBoxes.push(box);
 			this.add(box);
 		}

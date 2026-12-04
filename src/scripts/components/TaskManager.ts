@@ -1739,6 +1739,12 @@ export class TaskManager extends Phaser.GameObjects.Container {
 		return Object.keys(taskList);
 	}
 
+	getTaskNode(taskId: TaskId): NodeData | undefined {
+		return [...this.nodes.values()].find(node =>
+			this.isNodeTaskActive(node.id) && this.getNodeTask(node.id)?.id === taskId
+		);
+	}
+
 	setMapPaths(state: SaveState) {
 		this.rootId = state.nodes[0]?.id;
 		this.nodes = new Map(state.nodes.map(node => [node.id, { ...node }]));

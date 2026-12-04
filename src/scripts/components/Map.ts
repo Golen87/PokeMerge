@@ -1,7 +1,7 @@
 import { GameScene } from "../scenes/GameScene";
 import tilemap from "../tilemap";
 import { MapPaths } from "./MapPaths";
-import type { TaskCheckResult } from "./TaskManager";
+import type { TaskCheckResult, TaskId } from "./TaskManager";
 
 // https://github.com/huderlem/porymap
 // https://github.com/pret/pokefirered/blob/master/data/maps/ViridianForest/map.json
@@ -36,6 +36,7 @@ export class Map extends Phaser.GameObjects.Container {
 
 	// Multi-touch / pinch state (we only track up to 2 pointers)
 	private activePointers: { [id: number]: Phaser.Input.Pointer } = {};
+	private clickStart?: Phaser.Math.Vector2;
 	private pinchStartDistance: number = 0;
 	private pinchStartTileSize: number = 0;
 	private pinchStartCameraX: number = 0;
@@ -73,6 +74,7 @@ export class Map extends Phaser.GameObjects.Container {
 		this.cameraSmoothY = 0;
 
 		this.paths = new MapPaths(scene);
+		this.paths.on("showTask", (taskId: TaskId) => this.emit("showTask", taskId));
 		this.add(this.paths);
 
 		this.overlay.setInteractive({ useHandCursor: true });
@@ -207,6 +209,7 @@ export class Map extends Phaser.GameObjects.Container {
 		this.paths.setEditingEnabled(enabled);
 		if (!enabled) {
 			this.activePointers = {};
+			this.clickStart = undefined;
 			this.pinchStartDistance = 0;
 		}
 	}
@@ -232,10 +235,12 @@ export class Map extends Phaser.GameObjects.Container {
 
 		if (pointers.length === 1) {
 			// Single-finger start: prepare for panning
+			this.clickStart = new Phaser.Math.Vector2(pointer.x, pointer.y);
 			this.dragStartX = this.cameraTargetX + pointer.x / this.tileSize;
 			this.dragStartY = this.cameraTargetY + pointer.y / this.tileSize;
 		} else if (pointers.length === 2) {
 			// Two-finger start: prepare for pinch-zoom + pan
+			this.clickStart = undefined;
 			const [p1, p2] = pointers;
 			this.pinchStartDistance = Phaser.Math.Distance.Between(
 				p1.x,
@@ -253,6 +258,10 @@ export class Map extends Phaser.GameObjects.Container {
 
 	onPointerMove(pointer: Phaser.Input.Pointer) {
 		if (!this.navigationEnabled || this.scene.anyModalOpen) return;
+		if (this.clickStart && Phaser.Math.Distance.Between(
+			pointer.x, pointer.y, this.clickStart.x, this.clickStart.y) >= 8) {
+			this.clickStart = undefined;
+		}
 
 		// Update tracked pointer position
 		if (this.activePointers[pointer.id])
@@ -309,6 +318,11 @@ export class Map extends Phaser.GameObjects.Container {
 	}
 
 	onPointerUp(pointer: Phaser.Input.Pointer) {
+		const clicked = this.navigationEnabled && this.visible && !this.scene.anyModalOpen &&
+			this.activePointers[pointer.id] && this.clickStart &&
+			Phaser.Math.Distance.Between(pointer.x, pointer.y, this.clickStart.x, this.clickStart.y) < 8;
+		this.clickStart = undefined;
+
 		// Remove from active pointers
 		delete this.activePointers[pointer.id];
 
@@ -322,6 +336,8 @@ export class Map extends Phaser.GameObjects.Container {
 			// clear pinch start
 			this.pinchStartDistance = 0;
 		}
+
+		if (clicked) { this.paths.onClick(pointer); }
 	}
 
 	panCameraTo(tileX: number, tileY: number, instantly = false) {

@@ -6,9 +6,9 @@ import { colorToString } from "../utils";
 export class WideButton extends Button {
 	public scene: BaseScene;
 
-	private bg: RoundRectangle;
-	private text: Phaser.GameObjects.Text;
-	private color: number;
+	protected bg: RoundRectangle;
+	protected text: Phaser.GameObjects.Text;
+	protected color: number;
 
 	constructor(scene: BaseScene, x: number, y: number, width: number, height: number, text: string, color: number) {
 		super(scene, x, y);
@@ -46,6 +46,13 @@ export class WideButton extends Button {
 
 	setText(text: string) {
 		this.text.setText(text);
+	}
+
+	setColor(color: number) {
+		this.color = color;
+		if (this.enabled) {
+			this.bg.setColor(color);
+		}
 	}
 
 	get enabled() {

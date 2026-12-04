@@ -13,6 +13,7 @@ import { NavigationPanel } from "../components/NavigationPanel";
 
 import { SettingsModal } from "../components/SettingsModal";
 import { TaskListModal } from "../components/TaskListModal";
+import { TaskModal } from "../components/TaskModal";
 import { ItemDetailsModal } from "../components/ItemDetailsModal";
 
 import { LayoutManager } from "../components/LayoutManager";
@@ -48,6 +49,7 @@ export class GameScene extends BaseScene {
 
 	public settingsModal: SettingsModal;
 	public taskListModal: TaskListModal;
+	public taskModal: TaskModal;
 	public itemDetailsModal: ItemDetailsModal;
 
 	private hintTimer = 0;
@@ -127,10 +129,7 @@ export class GameScene extends BaseScene {
 		this.itemInfoPanel.on("recharge", () => {
 			this.activeGrid.rechargeSelected();
 		});
-		this.itemInfoPanel.on("showDetails", (category: ItemCategory) => {
-			this.itemDetailsModal.setCategory(category);
-			this.itemDetailsModal.open();
-		});
+		this.itemInfoPanel.on("showDetails", this.showItemDetails, this);
 
 		for (const grid of this.grids.values()) {
 			grid.on("gold", (amount: number, slot: Phaser.Math.Vector2) => {
@@ -172,6 +171,7 @@ export class GameScene extends BaseScene {
 		this.navigationPanel.setDepth(DEPTH.NAVIGATION);
 
 		this.navigationPanel.on("tasks", () => {
+			if (this.anyModalOpen && !this.taskListModal.isOpen) { return; }
 			if (this.taskListModal.isOpen) {
 				this.taskListModal.close();
 			} else {
@@ -225,21 +225,32 @@ export class GameScene extends BaseScene {
 		this.settingsModal.on("reset", () => { void this.resetGame(); });
 
 		this.taskListModal = new TaskListModal(this);
-		this.taskListModal.on("completeTask", (taskId: TaskId, index: number) => {
-			if (this.resetting || this.task.getCurrentTasks()[index]?.id !== taskId) { return; }
-			const task = this.task.getTask(taskId);
-			if (!task) { return; }
-			if (!this.mainGrid.completeTask(index) || !this.task.completeTask(taskId)) { return; }
+		this.taskListModal.on("showDetails", this.showItemDetails, this);
+		this.taskListModal.on("selectTask", (taskId: TaskId) => {
+			if (this.resetting) { return; }
+			const node = this.task.getTaskNode(taskId);
+			if (!node) { return; }
+			this.taskListModal.close();
+			this.setState("map");
+			this.map.panCameraTo(node.x + 0.5, node.y + 0.5);
+			this.addEvent(600, () => this.showTask(taskId));
+		});
 
-			task.reward.forEach(({ category, tier, amount }) => {
-				if (!tier) {
-					console.warn("Non-item reward:", category, amount);
-				} else if (!itemData[category] || !itemData[category][tier - 1]) {
-					console.error(`Item not found: ${category}:${tier}`);
-				} else {
-					gameState.enqueueItem({ category, tier }, amount ?? 1);
+		this.taskModal = new TaskModal(this);
+		this.taskModal.on("showDetails", this.showItemDetails, this);
+		this.taskModal.on("play", () => {
+			this.taskModal.close();
+			this.setState("grid");
+		});
+		this.taskModal.on("completeTask", (taskId: TaskId) => {
+			this.taskModal.close();
+			if (!this.completeTask(taskId)) {
+				const task = this.task.getCurrentTasks().find(task => task.id === taskId);
+				if (task) {
+					this.taskModal.updateTask(this.mainGrid.checkTask(task));
+					this.taskModal.open();
 				}
-			});
+			}
 		});
 
 		this.itemDetailsModal = new ItemDetailsModal(this);
@@ -250,6 +261,7 @@ export class GameScene extends BaseScene {
 		this.task.on("newTask", this.updateTasks, this);
 
 		this.map = new Map(this);
+		this.map.on("showTask", this.showTask, this);
 		this.map.enableFilters();
 		this.mapBlur = new BlurPostFilter(this.map.filterCamera);
 		this.mapBlur.setActive(false);
@@ -356,6 +368,38 @@ export class GameScene extends BaseScene {
 		);
 	}
 
+	private showTask(taskId: TaskId) {
+		if (this.resetting || this.state != "map" || this.anyModalOpen) { return; }
+		const task = this.task.getCurrentTasks().find(task => task.id === taskId);
+		if (!task) { return; }
+		this.taskModal.setTask(task, this.mainGrid.checkTask(task));
+		this.taskModal.open();
+	}
+
+	private showItemDetails(category: ItemCategory) {
+		this.itemDetailsModal.setCategory(category);
+		this.itemDetailsModal.open();
+	}
+
+	private completeTask(taskId: TaskId): boolean {
+		if (this.resetting) { return false; }
+		const tasks = this.task.getCurrentTasks();
+		const index = tasks.findIndex(task => task.id === taskId);
+		const task = tasks[index];
+		if (!task || !this.mainGrid.completeTask(index) || !this.task.completeTask(taskId)) { return false; }
+
+		task.reward.forEach(({ category, tier, amount }) => {
+			if (!tier) {
+				console.warn("Non-item reward:", category, amount);
+			} else if (!itemData[category]?.[tier - 1]) {
+				console.error(`Item not found: ${category}:${tier}`);
+			} else {
+				gameState.enqueueItem({ category, tier }, amount ?? 1);
+			}
+		});
+		return true;
+	}
+
 	private async resetGame() {
 		if (this.resetting) { return; }
 		this.resetting = true;
@@ -371,6 +415,7 @@ export class GameScene extends BaseScene {
 				}
 				this.itemDetailsModal.close();
 				this.taskListModal.close();
+				this.taskModal.close();
 				this.settingsModal.close();
 				this.updateTasks();
 				this.setState("grid");
@@ -420,6 +465,7 @@ export class GameScene extends BaseScene {
 
 		this.settingsModal.onScreenResize(bounds.modal, bounds.unit);
 		this.taskListModal.onScreenResize(bounds.modal, bounds.unit);
+		this.taskModal.onScreenResize(bounds.modal, bounds.unit);
 		this.itemDetailsModal.onScreenResize(bounds.modal, bounds.unit);
 	}
 
@@ -517,6 +563,7 @@ export class GameScene extends BaseScene {
 
 		this.settingsModal.update(time, delta);
 		this.taskListModal.update(time, delta);
+		this.taskModal.update(time, delta);
 		this.itemDetailsModal.update(time, delta);
 
 		if (!this.anyModalOpen) {
@@ -541,6 +588,9 @@ export class GameScene extends BaseScene {
 
 	updateTasks() {
 		const tasks = this.task.getCurrentTasks();
+		if (this.taskModal.isOpen && !tasks.some(task => task.id === this.taskModal.taskId)) {
+			this.taskModal.close();
+		}
 		this.navigationPanel.updateTasks(tasks);
 		this.taskListModal.updateTasks(tasks);
 		this.mainGrid.updateTasks(tasks);
@@ -552,6 +602,8 @@ export class GameScene extends BaseScene {
 	visualizeTasks(result: TaskCheckResult[]) {
 		this.navigationPanel.visualizeTasks(result);
 		this.taskListModal.visualizeTasks(result);
+		const taskIndex = this.task.getCurrentTasks().findIndex(task => task.id === this.taskModal.taskId);
+		if (this.taskModal.isOpen && taskIndex >= 0) { this.taskModal.updateTask(result[taskIndex]); }
 		this.map?.visualizeTasks(result);
 	}
 
@@ -559,6 +611,7 @@ export class GameScene extends BaseScene {
 		return (
 			this.settingsModal.isOpen ||
 			this.taskListModal.isOpen ||
+			this.taskModal.isOpen ||
 			this.itemDetailsModal.isOpen
 		);
 	}
