@@ -128,7 +128,7 @@ export class Map extends Phaser.GameObjects.Container {
 		const tileCount = 25 * 25;
 		const baseTileSize = Math.sqrt((width * height) / tileCount);
 
-		this.minTileSize = baseTileSize * 0.05; // Allow zooming out 75%
+		this.minTileSize = baseTileSize * 0.5; // Allow zooming out 50%
 		this.maxTileSize = baseTileSize * 3.0; // Allow zooming in 300%
 		this.targetTileSize = Math.min(
 			Math.max(baseTileSize, this.minTileSize),
