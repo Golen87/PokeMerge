@@ -19,8 +19,10 @@ export class WideButton extends Button {
 
 		this.bg = new RoundRectangle(scene, 0, 0, width, height, height/2, color);
 		this.add(this.bg);
-		this.makeInteractive(this.bg);
-
+		this.makeInteractive(this.bg, {
+			hitArea: new Phaser.Geom.Rectangle(0, 0, this.bg.width, this.bg.height),
+			hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+		});
 		this.text = scene.createText(0, 0, 0.5*height, scene.weights.bold, "#000", text);
 		this.text.setOrigin(0.5);
 		this.add(this.text);
