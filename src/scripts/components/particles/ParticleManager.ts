@@ -3,6 +3,9 @@ import type { CollectionResource } from "../../GameState";
 import type { Grid } from "../Grid";
 import type { Item } from "../Item";
 import { SunEffect } from "../SunEffect";
+import type { AutoMergeEffect, ManagedAutoMergeEffect } from "./AutoMergeEffect";
+import { createAuraEffect } from "./AuraEffect";
+import { createConnectionEffect } from "./ConnectionEffect";
 
 const COLLECTION_TEXTURES: Record<CollectionResource, string> = {
 	gold: "coin_spin",
@@ -31,6 +34,7 @@ interface SunHighlight {
 export class ParticleManager extends Phaser.Events.EventEmitter {
 	private scene: Phaser.Scene;
 	private particles = new Set<CollectionParticle>();
+	private autoMergeEffects = new Map<ManagedAutoMergeEffect, { grid: Grid; targets: Item[] }>();
 	private gridRings = new Map<Grid, GridRings>();
 	private suns = new Set<SunHighlight>();
 	private disposed = false;
@@ -87,6 +91,10 @@ export class ParticleManager extends Phaser.Events.EventEmitter {
 				effects.graphics.destroy();
 				this.gridRings.delete(grid);
 			}
+		}
+		for (const [effect, { grid }] of this.autoMergeEffects) {
+			if (!grid.scene || !grid.visible) { effect.destroy(); }
+			else { effect.refresh(); }
 		}
 
 		for (const sun of this.suns) {
@@ -178,16 +186,46 @@ export class ParticleManager extends Phaser.Events.EventEmitter {
 		effects.rings.push({ x: (x - grid.x) / size, y: (y - grid.y) / size, time: this.scene.time.now });
 	}
 
+	createAura(grid: Grid, item: Item): AutoMergeEffect | undefined {
+		if (this.disposed || !grid.visible || !grid.ownsItem(item)) { return; }
+		const effect = createAuraEffect(this.scene, item, () => grid.scene.GRID_SIZE,
+			() => grid.visible && grid.ownsItem(item) && item.visible,
+			effect => this.autoMergeEffects.delete(effect));
+		this.autoMergeEffects.set(effect, { grid, targets: [item] });
+		effect.update(0, "recharging");
+		return effect;
+	}
+
+	createConnection(
+		grid: Grid,
+		first: Item,
+		second: Item,
+	): AutoMergeEffect | undefined {
+		if (this.disposed || !grid.visible || !grid.ownsItem(first) || !grid.ownsItem(second)) { return; }
+		const effect = createConnectionEffect(this.scene, first, second, () => grid.scene.GRID_SIZE,
+			() => grid.visible && grid.ownsItem(first) && grid.ownsItem(second) && first.visible && second.visible,
+			effect => this.autoMergeEffects.delete(effect));
+		this.autoMergeEffects.set(effect, { grid, targets: [first, second] });
+		effect.update(0);
+		return effect;
+	}
+
 	/** Quiet board cleanup must not affect effects or resource deliveries elsewhere. */
 	clearGrid(grid: Grid) {
 		this.clearSun(grid);
 		this.gridRings.get(grid)?.graphics.destroy();
 		this.gridRings.delete(grid);
+		for (const [effect, scope] of this.autoMergeEffects) {
+			if (scope.grid == grid) { effect.destroy(); }
+		}
 	}
 
 	clearItem(grid: Grid, item: Item) {
 		for (const sun of this.suns) {
 			if (sun.owner == grid && sun.target == item && sun.showing) { this.hideSun(grid); }
+		}
+		for (const [effect, scope] of this.autoMergeEffects) {
+			if (scope.grid == grid && scope.targets.includes(item)) { effect.destroy(); }
 		}
 	}
 
@@ -198,6 +236,7 @@ export class ParticleManager extends Phaser.Events.EventEmitter {
 		getTarget: () => Phaser.Types.Math.Vector2Like,
 		onArrival: () => void,
 	) {
+		if (this.disposed) { return; }
 		const texture = COLLECTION_TEXTURES[resource];
 		const originX = position.x / this.scene.scale.width;
 		const originY = position.y / this.scene.scale.height;
@@ -261,6 +300,7 @@ export class ParticleManager extends Phaser.Events.EventEmitter {
 			if (!sun.effect.isDestroyed) { sun.effect.destroy(); }
 		}
 		this.suns.clear();
+		for (const effect of this.autoMergeEffects.keys()) { effect.destroy(); }
 		for (const effects of this.gridRings.values()) { effects.graphics.destroy(); }
 		this.gridRings.clear();
 		for (const particle of this.particles) {
