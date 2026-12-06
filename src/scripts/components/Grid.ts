@@ -42,8 +42,6 @@ export class Grid extends Phaser.GameObjects.Container {
 	private _selected?: Item;
 	private selection: Phaser.GameObjects.Image;
 
-	private effects: Phaser.GameObjects.Graphics;
-	private effectsQueue: { x: number; y: number; time: number; }[];
 	private sunEffect: SunEffect;
 
 	private tasks: Task[];
@@ -77,10 +75,6 @@ export class Grid extends Phaser.GameObjects.Container {
 		this.selection.setAlpha(0.8);
 		this.selection.setDepth(DEPTH.SELECTION);
 		// this.add(this.selection);
-
-		this.effects = scene.add.graphics();
-		this.effects.setDepth(DEPTH.EFFECTS);
-		this.effectsQueue = [];
 
 		this.tasks = [];
 
@@ -210,7 +204,6 @@ export class Grid extends Phaser.GameObjects.Container {
 		});
 
 		this.autoMerges.update();
-		this.updateEffects(time);
 		this.sunEffect.update(time, delta);
 	}
 
@@ -224,35 +217,6 @@ export class Grid extends Phaser.GameObjects.Container {
 	}
 
 
-	/* Effects */
-
-	createEffect(x: number, y: number) {
-		const time = this.scene.time.now;
-		this.effectsQueue.push({ x, y, time });
-	}
-
-	updateEffects(time: number) {
-		const duration = 300;
-
-		this.effects.clear();
-		for (let i = this.effectsQueue.length-1; i >= 0; i--) {
-
-			let effect = this.effectsQueue[i];
-			let t = (time - effect.time) / duration;
-			let r = 0.9 * this.scene.GRID_SIZE * Phaser.Math.Easing.Cubic.Out(t);
-			let w = 0.15 * this.scene.GRID_SIZE * (1 - Phaser.Math.Easing.Sine.In(t));
-
-			if (t > 1) {
-				this.effectsQueue.splice(i, 1);
-				break;
-			}
-
-			this.effects.lineStyle(w, 0xFFFFFF);
-			this.effects.strokeCircle(effect.x, effect.y, r+w);
-		}
-	}
-
-
 	/* Board and items */
 
 	generateNewBoard() {
@@ -262,6 +226,7 @@ export class Grid extends Phaser.GameObjects.Container {
 
 	private clearBoard() {
 		this.autoMerges.clear("reset");
+		this.scene.particles.clearGrid(this);
 		if (this.audioTimer) { clearTimeout(this.audioTimer); }
 		this.audioTimer = null;
 		this.audioSlot = null;
@@ -269,8 +234,6 @@ export class Grid extends Phaser.GameObjects.Container {
 		this.selected = undefined;
 		this.items.forEach(item => item.destroy());
 		this.items.clear();
-		this.effectsQueue = [];
-		this.effects.clear();
 		this.sunEffect.setVisible(false);
 	}
 
@@ -455,7 +418,7 @@ export class Grid extends Phaser.GameObjects.Container {
 					let tier = item.tier;
 					const slot = item.slot.clone();
 
-					this.createEffect(item.x, item.y);
+					this.scene.particles.spawnRing(this, item.x, item.y);
 					this.items.delete(this.toKey(item.slot));
 					item.destroy();
 					this.dirty();
@@ -468,7 +431,7 @@ export class Grid extends Phaser.GameObjects.Container {
 					let tier = item.tier;
 					const slot = item.slot.clone();
 
-					this.createEffect(item.x, item.y);
+					this.scene.particles.spawnRing(this, item.x, item.y);
 					this.items.delete(this.toKey(item.slot));
 					item.destroy();
 					this.dirty();
@@ -594,6 +557,7 @@ export class Grid extends Phaser.GameObjects.Container {
 		super.setVisible(visible);
 		if (!visible) {
 			this.autoMerges.clear("hidden");
+			this.scene.particles.clearGrid(this);
 		}
 		this.cells.forEach(cell => cell.setVisible(visible));
 		this.items.forEach(item => {
@@ -606,7 +570,6 @@ export class Grid extends Phaser.GameObjects.Container {
 			}
 			item.setVisible(visible);
 		});
-		this.effects.setVisible(visible);
 		if (!visible) {
 			this.selected = undefined;
 			this.sunEffect.setVisible(false);
@@ -617,13 +580,13 @@ export class Grid extends Phaser.GameObjects.Container {
 	destroy(fromScene?: boolean) {
 		if (!this.scene) { return; }
 		this.autoMerges.destroy();
+		this.scene.particles.clearGrid(this);
 		if (this.audioTimer) { clearTimeout(this.audioTimer); }
 		this.items.forEach(item => item.destroy(fromScene));
 		this.items.clear();
 		this.cells.forEach(cell => cell.destroy(fromScene));
 		this.cells.clear();
 		this.selection.destroy(fromScene);
-		this.effects.destroy(fromScene);
 		this.sunEffect.destroy(fromScene);
 		super.destroy(fromScene);
 	}
@@ -646,7 +609,7 @@ export class Grid extends Phaser.GameObjects.Container {
 	rechargeSelected() {
 		if (this.selected?.itemData.generator) {
 			this.selected.forceRecharge();
-			this.createEffect(this.selected.x, this.selected.y);
+			this.scene.particles.spawnRing(this, this.selected.x, this.selected.y);
 			this.dirty();
 		}
 	}
@@ -851,7 +814,7 @@ export class Grid extends Phaser.GameObjects.Container {
 		}
 		occupant.destroy();
 		item.startMergeAnimation();
-		this.createEffect(manual ? item.x : effectX, manual ? item.y : effectY);
+		this.scene.particles.spawnRing(this, manual ? item.x : effectX, manual ? item.y : effectY);
 		this.openSight(newSlot);
 
 		const audioRate = 1.0 + (item.tier - 2) / (itemData[item.category].length - 2);
@@ -1061,7 +1024,7 @@ export class Grid extends Phaser.GameObjects.Container {
 			for (let j = 0; j < (task.items[i].amount || 1); j++) {
 				let item = items[i][j];
 
-				this.createEffect(item.x, item.y);
+				this.scene.particles.spawnRing(this, item.x, item.y);
 				this.items.delete(this.toKey(item.slot));
 				item.destroy();
 				if (this.selected == item) {

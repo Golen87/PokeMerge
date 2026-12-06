@@ -1,5 +1,6 @@
 import { DEPTH } from "../../constants";
 import type { CollectionResource } from "../../GameState";
+import type { Grid } from "../Grid";
 
 const COLLECTION_TEXTURES: Record<CollectionResource, string> = {
 	gold: "coin_spin",
@@ -12,9 +13,16 @@ interface CollectionParticle {
 	size: number;
 }
 
+interface GridRings {
+	graphics: Phaser.GameObjects.Graphics;
+	rings: { x: number; y: number; time: number }[];
+}
+
 export class ParticleManager extends Phaser.Events.EventEmitter {
 	private scene: Phaser.Scene;
 	private particles = new Set<CollectionParticle>();
+	private gridRings = new Map<Grid, GridRings>();
+	private disposed = false;
 	private particleSize;
 	private burstRadius;
 
@@ -41,6 +49,53 @@ export class ParticleManager extends Phaser.Events.EventEmitter {
 			const size = this.particleSize * particle.size;
 			particle.sprite.setDisplaySize(size, size);
 		}
+		this.update(this.scene.time.now);
+	}
+
+	update(time: number) {
+		for (const [grid, effects] of this.gridRings) {
+			if (!grid.scene || !grid.visible) {
+				this.clearGrid(grid);
+				continue;
+			}
+			const size = grid.scene.GRID_SIZE;
+			effects.graphics.clear();
+			for (let i = effects.rings.length - 1; i >= 0; i--) {
+				const ring = effects.rings[i];
+				const t = Math.max(0, (time - ring.time) / 300);
+				if (t > 1) {
+					effects.rings.splice(i, 1);
+					continue;
+				}
+				const radius = 0.9 * size * Phaser.Math.Easing.Cubic.Out(t);
+				const width = 0.15 * size * (1 - Phaser.Math.Easing.Sine.In(t));
+				effects.graphics.lineStyle(width, 0xFFFFFF);
+				effects.graphics.strokeCircle(grid.x + ring.x * size, grid.y + ring.y * size, radius + width);
+			}
+			if (!effects.rings.length) {
+				effects.graphics.destroy();
+				this.gridRings.delete(grid);
+			}
+		}
+	}
+
+	spawnRing(grid: Grid, x: number, y: number) {
+		if (this.disposed || !grid.scene || !grid.visible) { return; }
+		let effects = this.gridRings.get(grid);
+		if (!effects) {
+			effects = { graphics: this.scene.add.graphics().setDepth(DEPTH.EFFECTS), rings: [] };
+			this.gridRings.set(grid, effects);
+		}
+		// Store offsets in cell units so a resize follows the board, even after
+		// the item that triggered the ring has already been consumed.
+		const size = grid.scene.GRID_SIZE;
+		effects.rings.push({ x: (x - grid.x) / size, y: (y - grid.y) / size, time: this.scene.time.now });
+	}
+
+	/** Quiet board cleanup must not affect effects or resource deliveries elsewhere. */
+	clearGrid(grid: Grid) {
+		this.gridRings.get(grid)?.graphics.destroy();
+		this.gridRings.delete(grid);
 	}
 
 	spawnCollectParticles(
@@ -109,6 +164,8 @@ export class ParticleManager extends Phaser.Events.EventEmitter {
 	}
 
 	clear() {
+		for (const effects of this.gridRings.values()) { effects.graphics.destroy(); }
+		this.gridRings.clear();
 		for (const particle of this.particles) {
 			particle.tween.remove();
 			particle.sprite.destroy();
@@ -117,6 +174,8 @@ export class ParticleManager extends Phaser.Events.EventEmitter {
 	}
 
 	destroy() {
+		if (this.disposed) { return; }
+		this.disposed = true;
 		this.clear();
 		super.destroy();
 	}

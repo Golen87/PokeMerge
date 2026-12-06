@@ -554,6 +554,8 @@ export class GameScene extends BaseScene {
 			this.map.update(time, delta);
 		}
 
+		this.particles.update(time);
+
 		this.statusPanel.update(time, delta);
 		this.itemInfoPanel.update(time, delta);
 		this.navigationPanel.update(time, delta);
