@@ -5,6 +5,7 @@ import type { ItemState } from "../save";
 import { COLOR, DEPTH } from "../constants";
 import ItemData from "../items/ItemData";
 import { ItemImage } from "./ItemImage";
+import { TimerIndicator } from "./TimerIndicator";
 
 export class Item extends Phaser.GameObjects.Container {
 	public scene: GameScene;
@@ -12,10 +13,8 @@ export class Item extends Phaser.GameObjects.Container {
 	private grass: Phaser.GameObjects.Image;
 	private bolt: Phaser.GameObjects.Image;
 	private checkmark: Phaser.GameObjects.Image;
-	private timer: Phaser.GameObjects.Image;
-	private timer2: Phaser.GameObjects.Image;
-	private timerFill: Phaser.GameObjects.Image;
-	private timerFill2: Phaser.GameObjects.Image;
+	private generatorTimer: TimerIndicator;
+	private dispenserTimer: TimerIndicator;
 	private debugText: Phaser.GameObjects.Text;
 
 	private _hold: boolean;
@@ -114,24 +113,22 @@ export class Item extends Phaser.GameObjects.Container {
 		this.checkmark.setVisible(false);
 		this.add(this.checkmark);
 
-		// Timer
-		this.timer = scene.add.image(0, 0, "timer");
-		this.timer.setVisible(false);
-		this.add(this.timer);
+		// Timers
+		this.generatorTimer = new TimerIndicator(scene, {
+			tint: 0xFA9425,
+			radiusRatio: 0.18,
+			borderRatio: 0.045,
+			verticalDirection: -1,
+		});
+		this.add(this.generatorTimer);
 
-		this.timer2 = scene.add.image(0, 0, "timer");
-		this.timer2.setVisible(false);
-		this.add(this.timer2);
-
-		this.timerFill = scene.add.image(0, 0, "timer_arc", 0);
-		this.timerFill.setTint(0xFA9425);
-		this.timerFill.setVisible(false);
-		this.add(this.timerFill);
-
-		this.timerFill2 = scene.add.image(0, 0, "timer_arc", 0);
-		this.timerFill2.setTint(0xED51A4);
-		this.timerFill2.setVisible(false);
-		this.add(this.timerFill2);
+		this.dispenserTimer = new TimerIndicator(scene, {
+			tint: 0xED51A4,
+			radiusRatio: 0.12,
+			borderRatio: 0.03,
+			verticalDirection: 1,
+		});
+		this.add(this.dispenserTimer);
 
 		// Debug
 		this.debugText = scene.createText(0, 0, 10, scene.weights.bold, "white");
@@ -158,31 +155,11 @@ export class Item extends Phaser.GameObjects.Container {
 		this.debugText.setFontSize(this.scene.GRID_SIZE/4);
 		this.debugText.setStroke("black", this.scene.GRID_SIZE/20);
 
-		this.resizeTimer(this.timer, this.timerFill, 0.18, 0.045, -1);
-		this.resizeTimer(this.timer2, this.timerFill2, 0.12, 0.03, 1);
+		this.generatorTimer.resize(this.scene.GRID_SIZE);
+		this.dispenserTimer.resize(this.scene.GRID_SIZE);
 		this.redrawTimer();
 		this.updateImage();
 	}
-
-	private resizeTimer(
-		timer: Phaser.GameObjects.Image,
-		fill: Phaser.GameObjects.Image,
-		radiusRatio: number,
-		borderRatio: number,
-		verticalDirection: number,
-	) {
-		const radius = radiusRatio * this.scene.GRID_SIZE;
-		const border = borderRatio * this.scene.GRID_SIZE;
-		const x = 0.5*this.scene.GRID_SIZE - radius;
-		const y = verticalDirection * (0.5*this.scene.GRID_SIZE - radius);
-		const arcSize = 30;
-
-		timer.setPosition(x, y);
-		timer.setScale((4*radius) / timer.width);
-		fill.setPosition(x, y);
-		fill.setScale((2*(radius - border)) / arcSize);
-	}
-
 
 	update(time: number, delta: number) {
 		const { generator, dispenser } = this.itemData;
@@ -232,14 +209,12 @@ export class Item extends Phaser.GameObjects.Container {
 		}
 		if (generator) {
 			this.image.setTint(this.chargeBlock ? 0x777777 : 0xFFFFFF);
-			this.timer.setVisible(this.chargeBlock);
-			this.timerFill.setVisible(this.chargeBlock);
+			this.generatorTimer.setVisible(this.chargeBlock);
 		}
 
 		// Automatic dispensers
 		if (dispenser) {
-			this.timer2.setVisible(this.dispenserCharges == 0);
-			this.timerFill2.setVisible(this.dispenserCharges == 0);
+			this.dispenserTimer.setVisible(this.dispenserCharges == 0);
 		}
 
 		// All generators
@@ -262,7 +237,7 @@ export class Item extends Phaser.GameObjects.Container {
 		}
 
 		// Timer
-		if ((generator && this.timer.visible) || (dispenser && this.timer2.visible)) {
+		if ((generator && this.generatorTimer.visible) || (dispenser && this.dispenserTimer.visible)) {
 			this.redrawTimer();
 		}
 
@@ -348,22 +323,16 @@ export class Item extends Phaser.GameObjects.Container {
 	}
 
 	redrawTimer(now: number = Date.now()) {
-		const lastFrame = 255; // 8x8 timer spritesheet
-
-		if (this.itemData.generator && this.timer.visible) {
+		if (this.itemData.generator && this.generatorTimer.visible) {
 			const end = this.rechargeTimestamp;
 			const start = end - this.itemData.generator.rechargeTime;
-			const progress = Phaser.Math.Clamp((now - start) / (end - start) || 0, 0, 1);
-			const frame = Math.round(progress * lastFrame);
-			this.timerFill.setFrame(frame);
+			this.generatorTimer.setProgress((now - start) / (end - start));
 		}
 
-		if (this.itemData.dispenser && this.timer2.visible) {
+		if (this.itemData.dispenser && this.dispenserTimer.visible) {
 			const end = this.dispenserTimestamp;
 			const start = end - this.itemData.dispenser.rechargeTime;
-			const progress = Phaser.Math.Clamp((now - start) / (end - start) || 0, 0, 1);
-			const frame = Math.round(progress * lastFrame);
-			this.timerFill2.setFrame(frame);
+			this.dispenserTimer.setProgress((now - start) / (end - start));
 		}
 	}
 
@@ -372,10 +341,8 @@ export class Item extends Phaser.GameObjects.Container {
 
 		this.bolt.setVisible(false);
 		this.image.setTint(0xFFFFFF);
-		this.timer.setVisible(false);
-		this.timerFill.setVisible(false);
-		this.timer2.setVisible(false);
-		this.timerFill2.setVisible(false);
+		this.generatorTimer.setVisible(false);
+		this.dispenserTimer.setVisible(false);
 
 		if (this.itemData.generator) {
 			// this.charges + other.charges
