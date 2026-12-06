@@ -218,7 +218,7 @@ class InfoButton extends Button {
 		this.image.input!.hitArea.setTo(
 			this.image.width / 2,
 			this.image.height / 2,
-			(1.5 * outlineRadius) / imageScale,
+			(2 * outlineRadius) / imageScale,
 		);
 		return this;
 	}
