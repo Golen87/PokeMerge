@@ -13,6 +13,7 @@ import { canMergePair, findMergePair } from "./MergeSearch";
 import type { MergePair, MergeSearchContext, MergeSearchOptions } from "./MergeSearch";
 import { getMergeRewards } from "./MergeRewards";
 import type { Item as ItemReference } from "../items/ItemData";
+import { AutoMergeController } from "./AutoMergeController";
 
 
 export interface GridItemDrop {
@@ -23,11 +24,12 @@ export interface GridItemDrop {
 
 export type GridMergeOptions =
 	| { mode: "manual" }
-	| { mode: "auto"; maxTier?: number };
+	| { mode: "auto"; maxTier?: number; jobId?: number };
 
 export class Grid extends Phaser.GameObjects.Container {
 	public scene: GameScene;
 	public readonly id: string;
+	public readonly autoMerges: AutoMergeController;
 
 	private gridBorder: RoundRectangle;
 	private gridBackground: RoundRectangle;
@@ -89,6 +91,8 @@ export class Grid extends Phaser.GameObjects.Container {
 		this.sunEffect = new SunEffect(scene);
 		this.sunEffect.setVisible(false);
 		this.sunEffect.setDepth(DEPTH.GRID);
+
+		this.autoMerges = new AutoMergeController(this);
 	}
 
 	initGridBackground() {
@@ -205,6 +209,7 @@ export class Grid extends Phaser.GameObjects.Container {
 
 		});
 
+		this.autoMerges.update();
 		this.updateEffects(time);
 		this.sunEffect.update(time, delta);
 	}
@@ -256,6 +261,7 @@ export class Grid extends Phaser.GameObjects.Container {
 	}
 
 	private clearBoard() {
+		this.autoMerges.clear("reset");
 		if (this.audioTimer) { clearTimeout(this.audioTimer); }
 		this.audioTimer = null;
 		this.audioSlot = null;
@@ -313,7 +319,11 @@ export class Grid extends Phaser.GameObjects.Container {
 			item.on(event, handler, this);
 			listeners.push(() => item.off(event, handler, this));
 		};
-		listen("destroy", () => this.unbindItem(item));
+		listen("destroy", () => {
+			this.autoMerges.removeItem(item);
+			this.unbindItem(item);
+		});
+		listen("holdChanged", () => this.emit("holdChanged", item));
 
 		listen("move", (pos: Phaser.Math.Vector2) => {
 			const occupant = this.findClosestMerge(item);
@@ -355,6 +365,7 @@ export class Grid extends Phaser.GameObjects.Container {
 				}
 				// Swap
 				else if (!occupant.blocked) {
+					this.autoMerges.interruptFor(occupant);
 					this.items.delete(this.toKey(oldSlot));
 					let randomSlot = this.getClosestFreeSlot(newSlot);
 					this.items.set(this.toKey(randomSlot), occupant);
@@ -561,6 +572,7 @@ export class Grid extends Phaser.GameObjects.Container {
 		}
 
 		const slot = target.getClosestFreeSlot({ x: 0, y: 0 });
+		this.autoMerges.removeItem(item);
 		this.items.delete(this.toKey(item.slot));
 		this.unbindItem(item);
 		if (this.selected == item) {
@@ -580,6 +592,9 @@ export class Grid extends Phaser.GameObjects.Container {
 	setVisible(visible: boolean): this {
 		const wasVisible = this.visible;
 		super.setVisible(visible);
+		if (!visible) {
+			this.autoMerges.clear("hidden");
+		}
 		this.cells.forEach(cell => cell.setVisible(visible));
 		this.items.forEach(item => {
 			if (!visible) {
@@ -601,6 +616,7 @@ export class Grid extends Phaser.GameObjects.Container {
 
 	destroy(fromScene?: boolean) {
 		if (!this.scene) { return; }
+		this.autoMerges.destroy();
 		if (this.audioTimer) { clearTimeout(this.audioTimer); }
 		this.items.forEach(item => item.destroy(fromScene));
 		this.items.clear();
@@ -742,17 +758,19 @@ export class Grid extends Phaser.GameObjects.Container {
 		options: MergeSearchOptions & {
 			purpose?: "reserve" | "merge"
 		} = {},
+		exceptJob?: number,
 	): MergePair | undefined {
-		return findMergePair(this.createMergeSearchContext(options), {
+		return findMergePair(this.createMergeSearchContext(options, exceptJob), {
 			mode: "auto",
 			maxTier,
 			purpose: options.purpose ?? "merge",
 		});
 	}
 
-	private createMergeSearchContext(options: MergeSearchOptions = {}): MergeSearchContext {
+	private createMergeSearchContext(options: MergeSearchOptions = {}, exceptJob?: number): MergeSearchContext {
 		return {
 			...options,
+			isReserved: item => this.autoMerges.isReserved(item, exceptJob) || !!options.isReserved?.(item),
 			items: [...this.items.values()],
 			origin: options.source?.slot ?? { x: (GRID_COLUMNS - 1) / 2, y: (GRID_ROWS - 1) / 2 },
 			selected: this.selected,
@@ -760,16 +778,38 @@ export class Grid extends Phaser.GameObjects.Container {
 		};
 	}
 
+	get canRunAutoMerges(): boolean {
+		return !!this.scene && this.visible && this.scene.input.enabled;
+	}
+
+	ownsItem(item: Item): boolean {
+		return !!this.scene && item.scene == this.scene && this.items.get(this.toKey(item.slot)) == item;
+	}
+
+	canAutoMergePair(
+		pair: MergePair,
+		maxTier: number,
+		options: MergeSearchOptions = {},
+		purpose: "reserve" | "merge" = "merge",
+		exceptJob?: number,
+	): boolean {
+		return this.ownsItem(pair.first) && this.ownsItem(pair.second) &&
+			canMergePair(pair.first, pair.second, this.createMergeSearchContext(options, exceptJob), {
+				mode: "auto", maxTier, purpose,
+			});
+	}
+
 	// Perform one immediate automatic merge, respecting the same eligibility rules.
 	autoMerge(maxTier: number = Infinity): boolean {
-		if (!this.scene || !this.visible || !this.scene.input.enabled || this.scene.anyModalOpen) { return false; }
+		if (!this.canRunAutoMerges) { return false; }
 		const pair = this.findAutoMerge(maxTier);
 		return !!pair && this.mergePair(pair, { mode: "auto", maxTier });
 	}
 
 	/** Revalidates and commits a pair. Failure leaves board state unchanged. */
 	mergePair(pair: MergePair, options: GridMergeOptions): boolean {
-		if (!this.scene || !this.visible || !this.scene.input.enabled || this.scene.anyModalOpen) { return false; }
+		if (!this.scene || !this.visible || !this.scene.input.enabled) { return false; }
+		if (options.mode == "manual" && this.scene.anyModalOpen) { return false; }
 
 		const { first: item, second: occupant } = pair;
 		if (
@@ -784,14 +824,22 @@ export class Grid extends Phaser.GameObjects.Container {
 		const oldKey = this.toKey(oldSlot);
 		const newKey = this.toKey(newSlot);
 		if (this.items.get(oldKey) != item || this.items.get(newKey) != occupant) { return false; }
-		if (options.mode == "auto" && !canMergePair(item, occupant, this.createMergeSearchContext(), {
-			mode: "auto", maxTier: options.maxTier ?? Infinity, purpose: "merge",
-		})) { return false; }
+		if (options.mode == "auto") {
+			if (!this.canRunAutoMerges) { return false; }
+			const job = options.jobId === undefined ? undefined : this.autoMerges.getCommittingJob(options.jobId, pair);
+			if (options.jobId !== undefined && !job) { return false; }
+			if (!this.canAutoMergePair(pair, job?.maxTier ?? options.maxTier ?? Infinity,
+				{ source: job?.source }, "merge", job?.id)) { return false; }
+		}
 
 		const manual = options.mode == "manual";
 		const effectX = occupant.x;
 		const effectY = occupant.y;
 		const mergeInput = { category: item.category, tier: item.tier };
+		if (manual) {
+			this.autoMerges.interruptFor(item);
+			this.autoMerges.interruptFor(occupant);
+		}
 
 		this.items.delete(oldKey);
 		this.items.set(newKey, item);
@@ -806,12 +854,9 @@ export class Grid extends Phaser.GameObjects.Container {
 		this.createEffect(manual ? item.x : effectX, manual ? item.y : effectY);
 		this.openSight(newSlot);
 
-		if (manual) {
-			const audioRate =
-				1.0 + (item.tier - 2) / (itemData[item.category].length - 2);
-			this.scene.sound.play("Merge_01", { volume: 0.2, rate: audioRate });
-			this.scene.sound.play("Merge_02", { volume: 0.2 });
-		}
+		const audioRate = 1.0 + (item.tier - 2) / (itemData[item.category].length - 2);
+		this.scene.sound.play("Merge_01", { volume: 0.2, rate: audioRate });
+		this.scene.sound.play("Merge_02", { volume: 0.2 });
 
 		this.dirty();
 		this.spawnMergeRewards(mergeInput, newSlot);
@@ -1031,6 +1076,7 @@ export class Grid extends Phaser.GameObjects.Container {
 
 	updateTasks(tasks: Task[]) {
 		this.tasks = tasks;
+		this.emit("tasksChanged");
 		this.checkTasks();
 	}
 

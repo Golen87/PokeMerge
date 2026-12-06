@@ -280,6 +280,7 @@ export class GameScene extends BaseScene {
 			this.events.off(Phaser.Scenes.Events.DESTROY, cleanup);
 			void gameState.dispose();
 			this.ready = false;
+			for (const grid of this.grids.values()) { grid.autoMerges.destroy(); }
 			this.particles.destroy();
 			removeEventListener("resize", resize);
 			this.renderer.off(Phaser.Renderer.Events.RESTORE_WEBGL, this.updateMapAppearance, this);
@@ -399,6 +400,7 @@ export class GameScene extends BaseScene {
 		if (this.resetting) { return; }
 		this.resetting = true;
 		this.input.enabled = false;
+		for (const grid of this.grids.values()) { grid.autoMerges.clear("reset"); }
 		try {
 			await gameState.reset(() => {
 				this.particles.clear();

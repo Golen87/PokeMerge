@@ -592,6 +592,7 @@ export class Item extends Phaser.GameObjects.Container {
 
 	destroy(fromScene?: boolean) {
 		if (!this.scene) { return; }
+		this.scene.tweens.killTweensOf(this);
 		this.bolt.destroy(fromScene);
 		super.destroy(fromScene);
 	}
@@ -682,6 +683,7 @@ export class Item extends Phaser.GameObjects.Container {
 	}
 
 	set hold(value: boolean) {
+		const changed = value != this._hold;
 		if (value != this._hold) {
 			if (this.holdTween) {
 				this.holdTween.stop();
@@ -707,6 +709,7 @@ export class Item extends Phaser.GameObjects.Container {
 		}
 
 		this._hold = value;
+		if (changed) { this.emit("holdChanged"); }
 	}
 
 	onOut(pointer: Phaser.Input.Pointer, event: Phaser.Types.Input.EventData) {
