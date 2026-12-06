@@ -11,7 +11,6 @@ export interface AutoMergeOptions {
 }
 
 export type AutoMergePhase =
-	| "waiting"
 	| "recharging"
 	| "merging"
 	| "completed"
@@ -24,32 +23,31 @@ interface JobState {
 	rechargeTime: number;
 	mergeTime: number;
 	phase: AutoMergePhase;
-	pair?: Readonly<MergePair>;
-	startTime?: number;
-	endTime?: number;
+	pair: Readonly<MergePair>;
+	startTime: number;
+	endTime: number;
 	progress: number;
 	reason?: string;
 }
 
 /** Read-only runtime snapshot. Jobs and reservations are never serialized.
- * Events: "job" (phase/progress), "interrupted" (released attempt),
+ * Events: "job" (phase/progress), "interrupted" (cancelled job, before "ended"),
  * "ended" (completed/cancelled), and "availability" (boolean). */
 export type AutoMergeJob = Readonly<JobState>;
 
 interface ActiveJob extends JobState {
 	sourceCategory?: Item["category"];
 	sourceTier?: number;
-	inputTier?: number;
-	inputCategory?: Item["category"];
+	inputTier: number;
+	inputCategory: Item["category"];
 }
 
-/** Owns one board's pending searches, phase timing, and shared reservations. */
+/** Owns one board's active merge attempts, timing, and shared reservations. */
 export class AutoMergeController extends Phaser.Events.EventEmitter {
 	private grid: Grid;
 	private jobs = new Map<number, ActiveJob>();
 	private reservations = new Map<Item, number>();
 	private nextId = 1;
-	private searchPending = false;
 	private available = false;
 	private clearing = false;
 	private disposed = false;
@@ -73,22 +71,23 @@ export class AutoMergeController extends Phaser.Events.EventEmitter {
 		return job && this.snapshot(job);
 	}
 
-	isReserved(item: Item, exceptJob?: number): boolean {
+	isReserved(item: Item, exceptJob?: number, source?: Item): boolean {
 		const owner = this.reservations.get(item);
 		if (owner !== undefined && owner != exceptJob) {
 			return true;
 		}
 		// Sources can power multiple jobs; only their merge inputs are exclusive.
-		if (exceptJob !== undefined && this.jobs.get(exceptJob)?.source == item) {
+		// A prospective request can share a source before its job has been created.
+		if (item == source || (exceptJob !== undefined && this.jobs.get(exceptJob)?.source == item)) {
 			return false;
 		}
 		return [...this.jobs.values()].some(
-			(job) => job.id != exceptJob && job.source == item && !!job.pair,
+			(job) => job.id != exceptJob && job.source == item,
 		);
 	}
 
-	/** Queues one merge. Interrupted attempts wait for replacement inputs;
-	 * explicit cancellation, source removal/change, and board hiding end the job. */
+	/** Reserves a pair and starts one attempt, or returns undefined without a job.
+	 * Charging and merging share the same reservation and cancellation lifetime. */
 	request(options: AutoMergeOptions = {}): number | undefined {
 		if (this.disposed || this.clearing || !this.grid.canRunAutoMerges) {
 			return;
@@ -107,24 +106,41 @@ export class AutoMergeController extends Phaser.Events.EventEmitter {
 			return;
 		}
 		const source = options.source;
-		if (source && !this.grid.ownsItem(source)) {
+		if (source && (!this.grid.ownsItem(source) || this.isSourceInterrupted(source) || this.reservations.has(source))) {
 			return;
 		}
+		const pair = this.grid.findAutoMerge(maxTier, { source, purpose: "reserve" });
+		if (!pair || this.disposed || this.clearing || !this.grid.canRunAutoMerges) {
+			return;
+		}
+		const now = performance.now();
 		const job: ActiveJob = {
-			id: this.nextId++,
+			id: this.nextId,
 			source,
 			maxTier,
 			rechargeTime,
 			mergeTime,
-			phase: "waiting",
+			phase: "recharging",
+			pair: Object.freeze({ ...pair }),
+			startTime: now,
+			endTime: now + rechargeTime,
 			progress: 0,
 			sourceCategory: source?.category,
 			sourceTier: source?.tier,
+			inputTier: pair.first.tier,
+			inputCategory: pair.first.category,
 		};
+		// Recheck after searching, before exposing a job or claiming either input.
+		if (!this.isValid(job, "reserve")) {
+			return;
+		}
+		this.nextId++;
 		this.jobs.set(job.id, job);
-		this.searchPending = true;
+		for (const item of [pair.first, pair.second]) {
+			this.reservations.set(item, job.id);
+		}
 		this.emit("job", this.snapshot(job));
-		return job.id;
+		return this.isCurrent(job) ? job.id : undefined;
 	}
 
 	cancel(id: number, reason: string = "cancelled") {
@@ -139,7 +155,6 @@ export class AutoMergeController extends Phaser.Events.EventEmitter {
 		for (const job of [...this.jobs.values()]) {
 			if (
 				job.id != this.committing &&
-				job.pair &&
 				(job.source == item ||
 					job.pair.first == item ||
 					job.pair.second == item)
@@ -147,7 +162,6 @@ export class AutoMergeController extends Phaser.Events.EventEmitter {
 				this.interrupt(job, reason);
 			}
 		}
-		this.searchPending = true;
 	}
 
 	removeItem(item: Item) {
@@ -157,14 +171,13 @@ export class AutoMergeController extends Phaser.Events.EventEmitter {
 			}
 			if (job.source == item) {
 				this.finish(job, "cancelled", "sourceRemoved");
-			} else if (job.pair?.first == item || job.pair?.second == item) {
+			} else if (job.pair.first == item || job.pair.second == item) {
 				this.interrupt(job, "itemRemoved");
 			}
 		}
-		this.searchPending = true;
 	}
 
-	/** Refreshes eligibility immediately; replacement searches run next update. */
+	/** Revalidates active attempts without searching for or scheduling new work. */
 	refresh() {
 		if (this.disposed) {
 			return;
@@ -179,11 +192,10 @@ export class AutoMergeController extends Phaser.Events.EventEmitter {
 			}
 			if (!this.hasSource(job)) {
 				this.finish(job, "cancelled", "sourceChanged");
-			} else if (job.pair && !this.isValid(job, "reserve")) {
+			} else if (!this.isValid(job, "reserve")) {
 				this.interrupt(job, "invalidated");
 			}
 		}
-		this.searchPending = true;
 	}
 
 	update(now: number = performance.now()) {
@@ -202,64 +214,27 @@ export class AutoMergeController extends Phaser.Events.EventEmitter {
 			return;
 		}
 
-		// Validate every active attempt, including changes outside board events.
+		// Also catches changes made outside board events; never requests new work.
+		this.refresh();
 		for (const job of [...this.jobs.values()]) {
-			if (!this.hasSource(job)) {
-				this.finish(job, "cancelled", "sourceChanged");
-			} else if (job.pair && !this.isValid(job, "reserve")) {
-				this.interrupt(job, "invalidated");
-			}
-		}
-		if (this.searchPending) {
-			this.searchPending = false;
-			for (const job of [...this.jobs.values()]) {
-				if (!this.grid.canRunAutoMerges) {
-					this.clear("unavailable");
-					return;
-				}
-				if (
-					!this.isCurrent(job) ||
-					job.phase != "waiting" ||
-					!this.canUseSource(job)
-				) {
-					continue;
-				}
-				const pair = this.grid.findAutoMerge(
-					job.maxTier,
-					{ source: job.source, purpose: "reserve" },
-					job.id,
-				);
-				if (!pair) {
-					continue;
-				}
-				job.pair = Object.freeze({ ...pair });
-				job.inputTier = pair.first.tier;
-				job.inputCategory = pair.first.category;
-				for (const item of [pair.first, pair.second]) {
-					this.reservations.set(item, job.id);
-				}
-				this.beginPhase(job, "recharging", now);
-			}
-		}
-		for (const job of [...this.jobs.values()]) {
-			if (!job.pair || !this.isCurrent(job)) {
+			if (!this.isCurrent(job)) {
 				continue;
 			}
 			if (!this.isValid(job, "reserve")) {
 				this.interrupt(job, "invalidated");
 				continue;
 			}
-			const duration = job.endTime! - job.startTime!;
+			const duration = job.endTime - job.startTime;
 			const progress =
 				duration > 0
-					? Math.min(1, Math.max(0, (now - job.startTime!) / duration))
+					? Math.min(1, Math.max(0, (now - job.startTime) / duration))
 					: 1;
 			if (progress != job.progress) {
 				job.progress = progress;
 				this.emit("job", this.snapshot(job));
 			}
 			// Observers may cancel jobs, hide the board, or interact with inputs.
-			if (!this.isCurrent(job) || !job.pair || job.progress < 1) {
+			if (!this.isCurrent(job) || job.progress < 1) {
 				continue;
 			}
 			if (!this.grid.canRunAutoMerges) {
@@ -272,7 +247,7 @@ export class AutoMergeController extends Phaser.Events.EventEmitter {
 			}
 			if (job.phase == "recharging") {
 				// Start from this frame, so a delayed frame never skips the merge warning.
-				this.beginPhase(job, "merging", now);
+				this.beginMerge(job, now);
 				continue;
 			}
 			this.committing = job.id;
@@ -297,7 +272,7 @@ export class AutoMergeController extends Phaser.Events.EventEmitter {
 		const job = this.jobs.get(id);
 		if (
 			id == this.committing &&
-			job?.pair?.first == pair.first &&
+			job?.pair.first == pair.first &&
 			job.pair.second == pair.second &&
 			this.isValid(job, "merge")
 		) {
@@ -316,7 +291,6 @@ export class AutoMergeController extends Phaser.Events.EventEmitter {
 					this.finish(job, "cancelled", reason);
 				}
 			}
-			this.searchPending = false;
 			if (this.available) {
 				this.available = false;
 				this.emit("availability", false);
@@ -348,24 +322,23 @@ export class AutoMergeController extends Phaser.Events.EventEmitter {
 		);
 	}
 
+	private isSourceInterrupted(source?: Item): boolean {
+		return !!source && (source.blocked || source.sightBlocked || source.hold ||
+			source.drag || source == this.grid.selected);
+	}
+
 	private canUseSource(job: ActiveJob): boolean {
 		const source = job.source;
 		return (
 			this.hasSource(job) &&
-			(!source ||
-				(!source.blocked &&
-					!source.sightBlocked &&
-					!source.hold &&
-					!source.drag &&
-					source != this.grid.selected &&
-					!this.isReserved(source, job.id)))
+			!this.isSourceInterrupted(source) &&
+			(!source || !this.isReserved(source, job.id, source))
 		);
 	}
 
 	private isValid(job: ActiveJob, purpose: "reserve" | "merge"): boolean {
 		return (
 			this.canUseSource(job) &&
-			!!job.pair &&
 			(purpose == "reserve" || !job.source?.spawnBlocked) &&
 			job.pair.first.tier == job.inputTier &&
 			job.pair.first.category == job.inputCategory &&
@@ -379,45 +352,27 @@ export class AutoMergeController extends Phaser.Events.EventEmitter {
 		);
 	}
 
-	private beginPhase(
-		job: ActiveJob,
-		phase: "recharging" | "merging",
-		now: number,
-	) {
-		if (!this.isCurrent(job) || !job.pair) {
+	private beginMerge(job: ActiveJob, now: number) {
+		if (!this.isCurrent(job)) {
 			return;
 		}
-		job.phase = phase;
+		job.phase = "merging";
 		job.startTime = now;
-		job.endTime =
-			now + (phase == "recharging" ? job.rechargeTime : job.mergeTime);
+		job.endTime = now + job.mergeTime;
 		job.progress = 0;
 		job.reason = undefined;
 		this.emit("job", this.snapshot(job));
 	}
 
 	private interrupt(job: ActiveJob, reason: string) {
-		if (!this.isCurrent(job)) {
-			return;
-		}
-		const attempt = this.snapshot({ ...job, reason });
-		this.release(job);
-		job.phase = "waiting";
-		job.pair = undefined;
-		job.startTime = job.endTime = undefined;
-		job.progress = 0;
-		job.reason = reason;
-		this.searchPending = true;
-		this.emit("interrupted", attempt);
-		if (this.isCurrent(job)) {
-			this.emit("job", this.snapshot(job));
-		}
+		this.finish(job, "cancelled", reason, true);
 	}
 
 	private finish(
 		job: ActiveJob,
 		phase: "completed" | "cancelled",
 		reason?: string,
+		interrupted: boolean = false,
 	) {
 		if (!this.isCurrent(job)) {
 			return;
@@ -429,13 +384,18 @@ export class AutoMergeController extends Phaser.Events.EventEmitter {
 		if (phase == "completed") {
 			job.progress = 1;
 		}
-		this.searchPending = true;
-		this.emit("ended", this.snapshot(job));
+		const snapshot = this.snapshot(job);
+		if (interrupted) {
+			// Observers see a terminal job with all reservations already released.
+			// They may fade its visuals without retaining or restarting the job.
+			this.emit("interrupted", snapshot);
+		}
+		this.emit("ended", snapshot);
 	}
 
 	private release(job: ActiveJob) {
-		for (const [item, id] of this.reservations) {
-			if (id == job.id) {
+		for (const item of [job.pair.first, job.pair.second]) {
+			if (this.reservations.get(item) == job.id) {
 				this.reservations.delete(item);
 			}
 		}

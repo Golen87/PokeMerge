@@ -717,7 +717,7 @@ export class Grid extends Phaser.GameObjects.Container {
 	private createMergeSearchContext(options: MergeSearchOptions = {}, exceptJob?: number): MergeSearchContext {
 		return {
 			...options,
-			isReserved: item => this.autoMerges.isReserved(item, exceptJob) || !!options.isReserved?.(item),
+			isReserved: item => this.autoMerges.isReserved(item, exceptJob, options.source) || !!options.isReserved?.(item),
 			items: [...this.items.values()],
 			origin: options.source?.slot ?? { x: (GRID_COLUMNS - 1) / 2, y: (GRID_ROWS - 1) / 2 },
 			selected: this.selected,
