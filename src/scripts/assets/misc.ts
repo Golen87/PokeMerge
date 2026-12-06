@@ -20,6 +20,8 @@ import cross from "../../assets/misc/cross.png";
 import question from "../../assets/misc/question.png";
 import round_rectangle from "../../assets/misc/round_rectangle.png";
 import info from "../../assets/misc/info.png";
+import squiggle1 from "../../assets/misc/squiggle1.png";
+import squiggle2 from "../../assets/misc/squiggle2.png";
 import timer from "../../assets/misc/timer/timer.png";
 
 const misc: Asset[] = [
@@ -43,6 +45,8 @@ const misc: Asset[] = [
 	{ key: "question",		path: question },
 	{ key: "round_rectangle", path: round_rectangle },
 	{ key: "info",			path: info },
+	{ key: "squiggle1",		path: squiggle1 },
+	{ key: "squiggle2",		path: squiggle2 },
 	{ key: "timer",			path: timer },
 ];
 
