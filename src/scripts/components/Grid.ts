@@ -8,7 +8,6 @@ import type { ItemCategory } from "../items";
 import { GRID_COLUMNS, GRID_ROWS, COLOR, DEPTH } from "../constants";
 import { Task } from "./TaskManager";
 import type { TaskCheckResult } from "./TaskManager";
-import { SunEffect } from "./SunEffect";
 import { canMergePair, findMergePair } from "./MergeSearch";
 import type { MergePair, MergeSearchContext, MergeSearchOptions } from "./MergeSearch";
 import { getMergeRewards } from "./MergeRewards";
@@ -41,8 +40,6 @@ export class Grid extends Phaser.GameObjects.Container {
 
 	private _selected?: Item;
 	private selection: Phaser.GameObjects.Image;
-
-	private sunEffect: SunEffect;
 
 	private tasks: Task[];
 
@@ -81,10 +78,6 @@ export class Grid extends Phaser.GameObjects.Container {
 		this.audioRate = 1.0;
 		this.audioSlot = new Phaser.Math.Vector2(-1, -1);
 		this.audioTimer = null;
-
-		this.sunEffect = new SunEffect(scene);
-		this.sunEffect.setVisible(false);
-		this.sunEffect.setDepth(DEPTH.GRID);
 
 		this.autoMerges = new AutoMergeController(this);
 	}
@@ -148,9 +141,6 @@ export class Grid extends Phaser.GameObjects.Container {
 			item.place(item.slot, this.toCoords(item.slot), true);
 			item.onScreenResize();
 		});
-
-		// Resize effects
-		this.sunEffect.setScale(2 * this.scene.GRID_SIZE / 256);
 	}
 
 
@@ -204,7 +194,6 @@ export class Grid extends Phaser.GameObjects.Container {
 		});
 
 		this.autoMerges.update();
-		this.sunEffect.update(time, delta);
 	}
 
 	// Update while grid is not visible
@@ -234,7 +223,6 @@ export class Grid extends Phaser.GameObjects.Container {
 		this.selected = undefined;
 		this.items.forEach(item => item.destroy());
 		this.items.clear();
-		this.sunEffect.setVisible(false);
 	}
 
 	createItem(
@@ -292,16 +280,15 @@ export class Grid extends Phaser.GameObjects.Container {
 			const occupant = this.findClosestMerge(item);
 
 			if (occupant) {
-				this.sunEffect.setVisible(true);
-				this.sunEffect.setPosition(occupant.x, occupant.y);
+				this.scene.particles.showSun(this, occupant, () => this.scene.GRID_SIZE);
 			}
 			else {
-				this.sunEffect.setVisible(false);
+				this.scene.particles.hideSun(this);
 			}
 		});
 
 		listen("drop", (pos: Phaser.Math.Vector2, pointerPosition: Phaser.Math.Vector2) => {
-			this.sunEffect.setVisible(false);
+			this.scene.particles.hideSun(this);
 			const drop: GridItemDrop = { item, position: pointerPosition, handled: false };
 			this.emit("itemDrop", drop);
 			if (drop.handled) {
@@ -359,8 +346,6 @@ export class Grid extends Phaser.GameObjects.Container {
 				item.place(oldSlot, this.toCoords(oldSlot));
 				this.updateCellColors();
 			}
-
-			this.sunEffect.setVisible(false);
 		});
 
 		listen("click", (pos: Phaser.Math.Vector2) => {
@@ -536,6 +521,7 @@ export class Grid extends Phaser.GameObjects.Container {
 
 		const slot = target.getClosestFreeSlot({ x: 0, y: 0 });
 		this.autoMerges.removeItem(item);
+		this.scene.particles.clearItem(this, item);
 		this.items.delete(this.toKey(item.slot));
 		this.unbindItem(item);
 		if (this.selected == item) {
@@ -572,7 +558,6 @@ export class Grid extends Phaser.GameObjects.Container {
 		});
 		if (!visible) {
 			this.selected = undefined;
-			this.sunEffect.setVisible(false);
 		}
 		return this;
 	}
@@ -587,7 +572,6 @@ export class Grid extends Phaser.GameObjects.Container {
 		this.cells.forEach(cell => cell.destroy(fromScene));
 		this.cells.clear();
 		this.selection.destroy(fromScene);
-		this.sunEffect.destroy(fromScene);
 		super.destroy(fromScene);
 	}
 

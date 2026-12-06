@@ -455,10 +455,10 @@ export class GameScene extends BaseScene {
 		this.updateMapAppearance();
 
 		this.statusPanel.onScreenResize(bounds.status, bounds.unit);
-		this.particles.onScreenResize(this.GRID_SIZE);
 		const infoIsVertical = this.layout.isSquare || this.layout.isPortrait;
 		this.itemInfoPanel.onScreenResize(bounds.info, bounds.unit, infoIsVertical);
 		this.resizeNavigationPanel(bounds);
+		this.particles.onScreenResize(this.GRID_SIZE);
 
 		this.settingsModal.onScreenResize(bounds.modal, bounds.unit);
 		this.taskListModal.onScreenResize(bounds.modal, bounds.unit);

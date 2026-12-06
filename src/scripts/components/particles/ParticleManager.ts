@@ -1,6 +1,8 @@
 import { DEPTH } from "../../constants";
 import type { CollectionResource } from "../../GameState";
 import type { Grid } from "../Grid";
+import type { Item } from "../Item";
+import { SunEffect } from "../SunEffect";
 
 const COLLECTION_TEXTURES: Record<CollectionResource, string> = {
 	gold: "coin_spin",
@@ -18,10 +20,19 @@ interface GridRings {
 	rings: { x: number; y: number; time: number }[];
 }
 
+interface SunHighlight {
+	owner: Phaser.GameObjects.Container;
+	target: Phaser.GameObjects.Container;
+	effect: SunEffect;
+	getSize: () => number;
+	showing: boolean;
+}
+
 export class ParticleManager extends Phaser.Events.EventEmitter {
 	private scene: Phaser.Scene;
 	private particles = new Set<CollectionParticle>();
 	private gridRings = new Map<Grid, GridRings>();
+	private suns = new Set<SunHighlight>();
 	private disposed = false;
 	private particleSize;
 	private burstRadius;
@@ -77,6 +88,81 @@ export class ParticleManager extends Phaser.Events.EventEmitter {
 				this.gridRings.delete(grid);
 			}
 		}
+
+		for (const sun of this.suns) {
+			if (!sun.owner.scene || sun.owner.isDestroyed || !sun.owner.visible || sun.effect.isDestroyed) {
+				if (!sun.effect.isDestroyed) { sun.effect.destroy(); }
+				this.suns.delete(sun);
+				continue;
+			}
+			// Outgoing highlights keep their last geometry, even if a merge has
+			// destroyed the target or a transfer has moved it to another board.
+			if (sun.showing) {
+				if (!sun.target.scene || sun.target.isDestroyed || !sun.target.visible) {
+					sun.showing = false;
+					sun.effect.setShown(false);
+				} else {
+					sun.effect.setPosition(sun.target.x, sun.target.y);
+					sun.effect.resize(sun.getSize());
+				}
+			}
+			sun.effect.update(time);
+			if (!sun.showing && sun.effect.alpha == 0) {
+				sun.effect.destroy();
+				this.suns.delete(sun);
+			}
+		}
+	}
+
+	/** The optional parent keeps navigation highlights behind their button. */
+	showSun(
+		owner: Phaser.GameObjects.Container,
+		target: Phaser.GameObjects.Container,
+		getSize: () => number,
+		parent?: Phaser.GameObjects.Container,
+	) {
+		if (this.disposed || !owner.scene || owner.isDestroyed || !owner.visible ||
+			!target.scene || target.isDestroyed || !target.visible) { return; }
+		let current: SunHighlight | undefined;
+		for (const sun of this.suns) {
+			if (sun.owner != owner) { continue; }
+			if (sun.target == target && !sun.effect.isDestroyed) {
+				current = sun;
+			} else if (sun.showing) {
+				sun.showing = false;
+				sun.effect.setShown(false);
+			}
+		}
+		if (!current) {
+			const effect = new SunEffect(this.scene);
+			if (parent) { parent.addAt(effect, Math.max(0, parent.getIndex(target))); }
+			else { effect.setDepth(DEPTH.GRID); }
+			current = { owner, target, effect, getSize, showing: true };
+			this.suns.add(current);
+		}
+		current.getSize = getSize;
+		current.showing = true;
+		current.effect.setPosition(target.x, target.y);
+		current.effect.resize(getSize());
+		current.effect.setShown(true);
+	}
+
+	hideSun(owner: Phaser.GameObjects.Container) {
+		for (const sun of this.suns) {
+			if (sun.owner == owner && sun.showing && !sun.effect.isDestroyed) {
+				sun.showing = false;
+				sun.effect.setShown(false);
+			}
+		}
+	}
+
+	clearSun(owner: Phaser.GameObjects.Container) {
+		for (const sun of this.suns) {
+			if (sun.owner == owner) {
+				if (!sun.effect.isDestroyed) { sun.effect.destroy(); }
+				this.suns.delete(sun);
+			}
+		}
 	}
 
 	spawnRing(grid: Grid, x: number, y: number) {
@@ -94,8 +180,15 @@ export class ParticleManager extends Phaser.Events.EventEmitter {
 
 	/** Quiet board cleanup must not affect effects or resource deliveries elsewhere. */
 	clearGrid(grid: Grid) {
+		this.clearSun(grid);
 		this.gridRings.get(grid)?.graphics.destroy();
 		this.gridRings.delete(grid);
+	}
+
+	clearItem(grid: Grid, item: Item) {
+		for (const sun of this.suns) {
+			if (sun.owner == grid && sun.target == item && sun.showing) { this.hideSun(grid); }
+		}
 	}
 
 	spawnCollectParticles(
@@ -164,6 +257,10 @@ export class ParticleManager extends Phaser.Events.EventEmitter {
 	}
 
 	clear() {
+		for (const sun of this.suns) {
+			if (!sun.effect.isDestroyed) { sun.effect.destroy(); }
+		}
+		this.suns.clear();
 		for (const effects of this.gridRings.values()) { effects.graphics.destroy(); }
 		this.gridRings.clear();
 		for (const particle of this.particles) {
