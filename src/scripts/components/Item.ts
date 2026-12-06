@@ -604,6 +604,11 @@ export class Item extends Phaser.GameObjects.Container {
 			&& !other.sightBlocked;
 	}
 
+	get canAutoMerge(): boolean {
+		const { generator, dispenser } = this.itemData;
+		return !generator && !dispenser;
+	}
+
 	get chargeBlock(): boolean {
 		return (this.charges == 0);
 	}

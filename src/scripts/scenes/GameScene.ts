@@ -99,11 +99,6 @@ export class GameScene extends BaseScene {
 		this.grids.set(this.inventoryGrid.id, this.inventoryGrid);
 		this.inventoryGrid.setVisible(false);
 		this.inventoryGrid.setDepth(DEPTH.GRID);
-		if (this.input.keyboard) {
-			this.input.keyboard.on("keyup-M", () => {
-				this.activeGrid.findMove();
-			});
-		}
 		this.mainGrid.setDepth(DEPTH.GRID);
 		this.mainGrid.on("checkTasks", this.visualizeTasks, this);
 		gameState.on("levelUp", (level: number) => this.mainGrid.spawnLevelUpReward(level - 1));
@@ -582,8 +577,6 @@ export class GameScene extends BaseScene {
 				this.navigationPanel.showHint();
 			}
 		}
-
-		// this.mainGrid.forceMerge();
 	}
 
 	updateTasks() {

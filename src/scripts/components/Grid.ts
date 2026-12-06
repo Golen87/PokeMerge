@@ -9,6 +9,10 @@ import { GRID_COLUMNS, GRID_ROWS, COLOR, DEPTH } from "../constants";
 import { Task } from "./TaskManager";
 import type { TaskCheckResult } from "./TaskManager";
 import { SunEffect } from "./SunEffect";
+import { canMergePair, findMergePair } from "./MergeSearch";
+import type { MergePair, MergeSearchContext, MergeSearchOptions } from "./MergeSearch";
+import { getMergeRewards } from "./MergeRewards";
+import type { Item as ItemReference } from "../items/ItemData";
 
 
 export interface GridItemDrop {
@@ -26,7 +30,7 @@ export class Grid extends Phaser.GameObjects.Container {
 
 	private cells: Map<string, Phaser.GameObjects.Image>;
 	private items: Map<string, Item>;
-	private hintCache: any;
+	private hintCache: { from: string; to: string } | null;
 	private itemListeners: Map<Item, (() => void)[]>;
 
 	private _selected?: Item;
@@ -341,6 +345,7 @@ export class Grid extends Phaser.GameObjects.Container {
 			if (occupant && item != occupant) {
 				// Merge
 				if (item.canMerge(occupant)) {
+					const mergeInput = { category: item.category, tier: item.tier };
 					this.items.delete(this.toKey(newSlot));
 					occupant.destroy();
 
@@ -363,16 +368,7 @@ export class Grid extends Phaser.GameObjects.Container {
 					this.scene.sound.play("Merge_01", { volume: 0.2, rate: audioRate });
 					this.scene.sound.play("Merge_02", { volume: 0.2 });
 
-					// Create experience if item level is high enough
-					if (item.tier >= 5 && item.category != "experience") {
-						let slot = this.getClosestFreeSlot(item.slot);
-						let newItem = this.createItem(slot.x, slot.y, "experience", 1);
-
-						if (newItem) {
-							let oldPos = this.toCoords(item.slot);
-							newItem.setSpawn(oldPos);
-						}
-					}
+					this.spawnMergeRewards(mergeInput, newSlot);
 				}
 				// Swap
 				else if (!occupant.blocked) {
@@ -689,7 +685,14 @@ export class Grid extends Phaser.GameObjects.Container {
 	}
 
 	showHint() {
-		let move = this.hintCache || this.findMove();
+		if (this.hintCache) {
+			const first = this.items.get(this.hintCache.from);
+			const second = this.items.get(this.hintCache.to);
+			if (!first || !second || !canMergePair(first, second, this.createMergeSearchContext(), { mode: "hint" })) {
+				this.hintCache = null;
+			}
+		}
+		let move = this.hintCache || this.findHintMove();
 		if (move) {
 			let item = this.items.get(move.from);
 			let occupant = this.items.get(move.to);
@@ -738,84 +741,81 @@ export class Grid extends Phaser.GameObjects.Container {
 		return closestNeighbor;
 	}
 
-	findMove() {
-		let free = {};
-		let blocked = {};
-
-		this.items.forEach((item: Item, slot: string) => {
-			let key = `${item.category},${item.tier}`;
-			if (!item.sightBlocked && !item.spawnBlocked && !item.isFinal) {
-				if (!item.blocked) {
-					if (!free[key]) {
-						free[key] = [];
-					}
-					free[key].push(slot);
-				}
-				else {
-					if (!blocked[key]) {
-						blocked[key] = [];
-					}
-					blocked[key].push(slot);
-				}
-			}
+	findHintMove(options: MergeSearchOptions = {}): { from: string; to: string } | undefined {
+		const pair = findMergePair(this.createMergeSearchContext(options), {
+			mode: "hint"
 		});
-
-		let blockedPairs = Object.keys(free).filter(function (key) { return blocked.hasOwnProperty(key); });
-		let freePairs = Object.keys(free).filter(function (key) { return free[key].length > 1; });
-
-		if (blockedPairs && blockedPairs.length > 0) {
-			let key: string = Phaser.Math.RND.pick(blockedPairs);
-			// TODO: Find closest one between all free-blocked
-			let first: string = Phaser.Math.RND.pick(free[key]);
-			let second: string = Phaser.Math.RND.pick(blocked[key]);
-			return { from: first, to: second };
-		}
-		else if (freePairs && freePairs.length > 0) {
-			let key: string = Phaser.Math.RND.pick(freePairs);
-			Phaser.Math.RND.shuffle(free[key]);
-			// TODO: Find closest one between all free-free
-			let first: string = free[key][0];
-			let second: string = free[key][1];
-			return { from: first, to: second };
-		}
-		else {
-			return null;
+		if (pair) {
+			return {
+				from: this.toKey(pair.first.slot),
+				to: this.toKey(pair.second.slot)
+			};
 		}
 	}
 
-	forceMerge() {
-		let move = this.findMove();
-		if (move) {
-			let item = this.items.get(move.from);
-			let occupant = this.items.get(move.to);
-			if (item && occupant) {
-				let oldSlot = item.slot;
-				let newSlot = occupant.slot;
-				if (
-					item.canMerge(occupant) &&
-					(this.isBoardFull() ||
-						(!(item.drops && item.charges > 1) &&
-							!(occupant.drops && occupant.charges > 1)))
-				) {
-					this.items.delete(this.toKey(newSlot));
-					occupant.destroy();
+	// Select candidates only; committing a merge belongs to the board operation.
+	findAutoMerge(
+		maxTier: number = Infinity,
+		options: MergeSearchOptions & {
+			purpose?: "reserve" | "merge"
+		} = {},
+	): MergePair | undefined {
+		return findMergePair(this.createMergeSearchContext(options), {
+			mode: "auto",
+			maxTier,
+			purpose: options.purpose ?? "merge",
+		});
+	}
 
-					this.items.delete(this.toKey(oldSlot));
-					this.items.set(this.toKey(newSlot), item);
-					item.place(newSlot, this.toCoords(newSlot));
-					item.upgrade(occupant);
+	private createMergeSearchContext(options: MergeSearchOptions = {}): MergeSearchContext {
+		return {
+			...options,
+			items: [...this.items.values()],
+			origin: options.source?.slot ?? { x: (GRID_COLUMNS - 1) / 2, y: (GRID_ROWS - 1) / 2 },
+			selected: this.selected,
+			tasks: this.tasks,
+		};
+	}
 
-					this.openSight(newSlot);
-					this.dirty();
-				}
-			}
-		} else if (this.isBoardFull()) {
-			let item = this.items.get(this.toKey({ x: 0, y: 0 }));
+	// Perform one immediate automatic merge, respecting the same eligibility rules.
+	autoMerge(maxTier: number = Infinity): boolean {
+		if (!this.scene || !this.visible || !this.scene.input.enabled || this.scene.anyModalOpen) { return false; }
+		const pair = this.findAutoMerge(maxTier);
+		if (!pair || !canMergePair(pair.first, pair.second, this.createMergeSearchContext(), {
+			mode: "auto", maxTier, purpose: "merge",
+		})) { return false; }
+
+		const { first: item, second: occupant } = pair;
+		const oldSlot = item.slot.clone();
+		const newSlot = occupant.slot.clone();
+		const oldKey = this.toKey(oldSlot);
+		const newKey = this.toKey(newSlot);
+		if (this.items.get(oldKey) != item || this.items.get(newKey) != occupant) { return false; }
+		const effectX = occupant.x;
+		const effectY = occupant.y;
+		const mergeInput = { category: item.category, tier: item.tier };
+
+		this.items.delete(oldKey);
+		this.items.set(newKey, item);
+		item.place(newSlot, this.toCoords(newSlot));
+		item.upgrade(occupant);
+		occupant.destroy();
+		item.startMergeAnimation();
+		this.createEffect(effectX, effectY);
+		this.openSight(newSlot);
+		this.dirty();
+		this.spawnMergeRewards(mergeInput, newSlot);
+		return true;
+	}
+
+	private spawnMergeRewards(input: ItemReference, origin: Phaser.Math.Vector2) {
+		for (const reward of getMergeRewards(input)) {
+			if (this.isBoardFull()) { break; }
+
+			const slot = this.getClosestFreeSlot(origin);
+			const item = this.createItem(slot.x, slot.y, reward.category, reward.tier);
 			if (item) {
-				this.items.delete(this.toKey({ x: 0, y: 0 }));
-				item.destroy();
-				if (this.selected == item) { this.selected = undefined; }
-				this.dirty();
+				item.setSpawn(this.toCoords(origin));
 			}
 		}
 	}
