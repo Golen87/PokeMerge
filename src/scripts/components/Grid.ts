@@ -21,6 +21,10 @@ export interface GridItemDrop {
 	handled: boolean;
 }
 
+export type GridMergeOptions =
+	| { mode: "manual" }
+	| { mode: "auto"; maxTier?: number };
+
 export class Grid extends Phaser.GameObjects.Container {
 	public scene: GameScene;
 	public readonly id: string;
@@ -345,30 +349,9 @@ export class Grid extends Phaser.GameObjects.Container {
 			if (occupant && item != occupant) {
 				// Merge
 				if (item.canMerge(occupant)) {
-					const mergeInput = { category: item.category, tier: item.tier };
-					this.items.delete(this.toKey(newSlot));
-					occupant.destroy();
-
-					this.items.delete(this.toKey(oldSlot));
-					this.items.set(this.toKey(newSlot), item);
-					item.place(newSlot, this.toCoords(newSlot), true);
-					item.upgrade(occupant);
-					item.startMergeAnimation();
-
-					this.openSight(newSlot);
-					this.dirty();
-
-					this.selected = item;
-
-					this.createEffect(item.x, item.y);
-
-					// const audioRate = 1.0 + 0.1 * (item.tier - 1);
-					const audioRate =
-						1.0 + (item.tier - 2) / (itemData[item.category].length - 2);
-					this.scene.sound.play("Merge_01", { volume: 0.2, rate: audioRate });
-					this.scene.sound.play("Merge_02", { volume: 0.2 });
-
-					this.spawnMergeRewards(mergeInput, newSlot);
+					if (!this.mergePair({ first: item, second: occupant }, { mode: "manual" })) {
+						item.place(oldSlot, this.toCoords(oldSlot));
+					}
 				}
 				// Swap
 				else if (!occupant.blocked) {
@@ -781,28 +764,55 @@ export class Grid extends Phaser.GameObjects.Container {
 	autoMerge(maxTier: number = Infinity): boolean {
 		if (!this.scene || !this.visible || !this.scene.input.enabled || this.scene.anyModalOpen) { return false; }
 		const pair = this.findAutoMerge(maxTier);
-		if (!pair || !canMergePair(pair.first, pair.second, this.createMergeSearchContext(), {
-			mode: "auto", maxTier, purpose: "merge",
-		})) { return false; }
+		return !!pair && this.mergePair(pair, { mode: "auto", maxTier });
+	}
+
+	/** Revalidates and commits a pair. Failure leaves board state unchanged. */
+	mergePair(pair: MergePair, options: GridMergeOptions): boolean {
+		if (!this.scene || !this.visible || !this.scene.input.enabled || this.scene.anyModalOpen) { return false; }
 
 		const { first: item, second: occupant } = pair;
+		if (
+			item == occupant ||
+			item.scene != this.scene || occupant.scene != this.scene ||
+			item.blocked || item.spawnBlocked || item.hold || occupant.hold ||
+			!item.canMerge(occupant)
+		) { return false; }
+
 		const oldSlot = item.slot.clone();
 		const newSlot = occupant.slot.clone();
 		const oldKey = this.toKey(oldSlot);
 		const newKey = this.toKey(newSlot);
 		if (this.items.get(oldKey) != item || this.items.get(newKey) != occupant) { return false; }
+		if (options.mode == "auto" && !canMergePair(item, occupant, this.createMergeSearchContext(), {
+			mode: "auto", maxTier: options.maxTier ?? Infinity, purpose: "merge",
+		})) { return false; }
+
+		const manual = options.mode == "manual";
 		const effectX = occupant.x;
 		const effectY = occupant.y;
 		const mergeInput = { category: item.category, tier: item.tier };
 
 		this.items.delete(oldKey);
 		this.items.set(newKey, item);
-		item.place(newSlot, this.toCoords(newSlot));
+		item.place(newSlot, this.toCoords(newSlot), manual);
+		// Upgrades may read dispenser charges from the consumed item.
 		item.upgrade(occupant);
+		if (manual) {
+			this.selected = item;
+		}
 		occupant.destroy();
 		item.startMergeAnimation();
-		this.createEffect(effectX, effectY);
+		this.createEffect(manual ? item.x : effectX, manual ? item.y : effectY);
 		this.openSight(newSlot);
+
+		if (manual) {
+			const audioRate =
+				1.0 + (item.tier - 2) / (itemData[item.category].length - 2);
+			this.scene.sound.play("Merge_01", { volume: 0.2, rate: audioRate });
+			this.scene.sound.play("Merge_02", { volume: 0.2 });
+		}
+
 		this.dirty();
 		this.spawnMergeRewards(mergeInput, newSlot);
 		return true;
