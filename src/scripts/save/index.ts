@@ -5,7 +5,7 @@ export const MAX_PENDING_ACTIONS = 10;
 
 export { SaveManager } from "./SaveManager";
 export { migrateSave } from "./migration";
-export { validateGameState, validateGameContent } from "./validation";
+export { validateGameState, sanitizeGameContent } from "./validation";
 export type {
 	ItemReferenceState,
 	ItemState,

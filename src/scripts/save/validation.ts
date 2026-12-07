@@ -51,17 +51,22 @@ export function validateGameState(value: unknown): asserts value is SavedGameSta
 	assertValid(value.options.hintToggle === 0 || value.options.hintToggle === 1, "options.hintToggle");
 }
 
-export function validateGameContent(state: SavedGameState) {
-	const validateItem = (item: ItemReferenceState) => {
-		if (!Object.hasOwn(itemData, item.category) || !itemData[item.category][item.tier - 1]) {
-			throw new Error(`Saved item is not registered: ${item.category}:${item.tier}`);
+// Clear removed items before restoring grids or displaying queued rewards.
+export function sanitizeGameContent(state: SavedGameState) {
+	const isRegisteredItem = (item: ItemReferenceState): boolean => {
+		if (Object.hasOwn(itemData, item.category) && itemData[item.category][item.tier - 1]) {
+			return true;
 		}
+		console.warn(`Skipping saved item that is not registered: ${item.category}:${item.tier}`);
+		return false;
 	};
 	for (const [id, rows] of Object.entries(state.grids)) {
 		if (["main", "inventory"].includes(id) && (rows.length > GRID_ROWS || rows.some(row => row.length > GRID_COLUMNS))) {
 			throw new Error(`Saved grid exceeds board dimensions: ${id}`);
 		}
-		rows.forEach(row => row.forEach(item => { if (item) { validateItem(item); } }));
+		rows.forEach(row => row.forEach((item, x) => {
+			if (item && !isRegisteredItem(item)) { row[x] = null; }
+		}));
 	}
-	state.itemQueue.forEach(validateItem);
+	state.itemQueue = state.itemQueue.filter(isRegisteredItem);
 }

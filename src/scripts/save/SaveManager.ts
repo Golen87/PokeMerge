@@ -2,7 +2,7 @@ import appStorage from "@/utils/storage";
 import { LOAD_SAVED_GAME } from "../constants";
 import { SAVE_KEY, SAVE_VERSION, SAVE_DELAY, MAX_PENDING_ACTIONS } from "./index";
 import { migrateSave } from "./migration";
-import { validateGameContent } from "./validation";
+import { sanitizeGameContent } from "./validation";
 import type { GameSnapshot, SavedGameState, GridState } from "./state";
 
 // All managers use the same save. Keep its latest operation outside the class so
@@ -30,7 +30,7 @@ export class SaveManager {
 		this.capture = capture;
 	}
 
-	/** Loads, migrates, and validates stored state, retaining unregistered grids for later saves.
+	/** Loads, migrates, validates, and cleans stored state, retaining unregistered grids for later saves.
 	 * GameState and GameScene restore the returned state. Returns null for a new game. */
 	async load(): Promise<SavedGameState | null> {
 		await pendingStorageOperation;
@@ -38,7 +38,7 @@ export class SaveManager {
 		const json = await appStorage.getItem(SAVE_KEY);
 		if (json === null) { return null; }
 		const state = migrateSave(JSON.parse(json));
-		validateGameContent(state);
+		sanitizeGameContent(state);
 		this.savedGrids = state.grids;
 		return state;
 	}
