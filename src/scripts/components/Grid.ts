@@ -270,10 +270,12 @@ export class Grid extends Phaser.GameObjects.Container {
 			item.on(event, handler, this);
 			listeners.push(() => item.off(event, handler, this));
 		};
+
 		listen("destroy", () => {
 			this.autoMerges.removeItem(item);
 			this.unbindItem(item);
 		});
+
 		listen("holdChanged", () => this.emit("holdChanged", item));
 
 		listen("move", (pos: Phaser.Math.Vector2) => {
@@ -507,9 +509,12 @@ export class Grid extends Phaser.GameObjects.Container {
 				}
 			}
 		});
+
+		item.attachToGrid(this);
 	}
 
 	private unbindItem(item: Item) {
+		item.attachToGrid(undefined);
 		this.itemListeners.get(item)?.forEach(removeListener => removeListener());
 		this.itemListeners.delete(item);
 	}

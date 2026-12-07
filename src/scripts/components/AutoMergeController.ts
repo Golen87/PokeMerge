@@ -323,7 +323,7 @@ export class AutoMergeController extends Phaser.Events.EventEmitter {
 	}
 
 	private isSourceInterrupted(source?: Item): boolean {
-		return !!source && (source.blocked || source.sightBlocked || source.hold ||
+		return !!source && (!source.visible || source.blocked || source.sightBlocked || source.hold ||
 			source.drag || source == this.grid.selected);
 	}
 

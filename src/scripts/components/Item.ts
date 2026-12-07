@@ -6,6 +6,9 @@ import { COLOR, DEPTH } from "../constants";
 import ItemData from "../items/ItemData";
 import { ItemImage } from "./ItemImage";
 import { TimerIndicator } from "./TimerIndicator";
+import type { Grid } from "./Grid";
+import { createAbilityBehavior } from "./abilities";
+import type { AbilityBehavior } from "./abilities";
 
 export class Item extends Phaser.GameObjects.Container {
 	public scene: GameScene;
@@ -16,6 +19,8 @@ export class Item extends Phaser.GameObjects.Container {
 	private generatorTimer: TimerIndicator;
 	private dispenserTimer: TimerIndicator;
 	private debugText: Phaser.GameObjects.Text;
+	private grid?: Grid;
+	private ability?: AbilityBehavior;
 
 	private _hold: boolean;
 	public liftSmooth: number;
@@ -250,6 +255,7 @@ export class Item extends Phaser.GameObjects.Container {
 		if (dispenser && this.dispenserCharges > 0) {
 			this.emit('dispense');
 		}
+		this.ability?.update();
 	}
 
 	updatePassive(now: number) {
@@ -361,6 +367,27 @@ export class Item extends Phaser.GameObjects.Container {
 		this.cycle = 0;
 		this.updateText();
 		this.updateImage();
+
+		this.ability?.destroy();
+		this.ability = undefined;
+		this.refreshAbility();
+	}
+
+	attachToGrid(grid?: Grid) {
+		if (this.grid == grid) { return; }
+		this.ability?.destroy();
+		this.ability = undefined;
+		this.grid = grid;
+		this.refreshAbility();
+	}
+
+	private refreshAbility() {
+		this.ability?.destroy();
+		this.ability = undefined;
+		const definition = this.itemData.ability;
+		if (this.grid && definition) {
+			this.ability = createAbilityBehavior(this, this.grid, definition);
+		}
 	}
 
 	updateImage() {
@@ -585,6 +612,8 @@ export class Item extends Phaser.GameObjects.Container {
 
 	setVisible(visible: boolean): this {
 		super.setVisible(visible);
+		if (!visible) { this.grid?.autoMerges.interruptFor(this, "hidden"); }
+		this.ability?.wake();
 		this.bolt.setVisible(visible && !!this.drops && !this.blocked && !this.chargeBlock);
 		// if (!visible) { this.showCheckmark(false); }
 		return this;
@@ -592,6 +621,7 @@ export class Item extends Phaser.GameObjects.Container {
 
 	destroy(fromScene?: boolean) {
 		if (!this.scene) { return; }
+		this.attachToGrid(undefined);
 		this.scene.tweens.killTweensOf(this);
 		this.bolt.destroy(fromScene);
 		super.destroy(fromScene);
@@ -606,8 +636,8 @@ export class Item extends Phaser.GameObjects.Container {
 	}
 
 	get canAutoMerge(): boolean {
-		const { generator, dispenser } = this.itemData;
-		return !generator && !dispenser;
+		const { generator, dispenser, ability } = this.itemData;
+		return !generator && !dispenser && !ability;
 	}
 
 	get chargeBlock(): boolean {
@@ -817,5 +847,6 @@ export class Item extends Phaser.GameObjects.Container {
 		this.recoverTimers(now, false);
 		this.updateText();
 		this.updateImage();
+		this.refreshAbility();
 	}
 }

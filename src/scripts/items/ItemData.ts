@@ -1,4 +1,5 @@
 import type { ItemCategory } from "../items";
+import type { ItemAbility } from "../components/abilities";
 
 export interface Item {
 	category: ItemCategory;
@@ -9,6 +10,7 @@ export default interface ItemData {
 	key: string;
 	name: string;
 	scale?: number;
+	ability?: ItemAbility;
 	generator?: {
 		maxCharges: number;
 		rechargeCount?: number;

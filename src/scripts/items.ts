@@ -23,6 +23,7 @@ import { weaponItems, armorItems, pidgeyItems, rattataItems } from "./items/poke
 import { experienceItems } from "./items/experience";
 import { coinItems } from "./items/coins";
 import { coinChestItems } from "./items/coinChests";
+import { abraItems } from "./items/abra";
 
 
 
@@ -60,6 +61,7 @@ const itemData = {
 	pearl: pearlItems,
 
 	pidgey: pidgeyItems,
+	abra: abraItems,
 
 
 	/* Chest */
