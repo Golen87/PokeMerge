@@ -269,6 +269,10 @@ export class GameScene extends BaseScene {
 		this.mapOverlay.setOrigin(0);
 		this.mapOverlay.setAlpha(0.5);
 		this.mapOverlay.setDepth(DEPTH.MAP_OVERLAY);
+		this.mapOverlay.setInteractive().on("pointerdown", () => {
+			if (this.anyModalOpen) { return; }
+			this.activeGrid.selected = undefined;
+		});
 
 		const resize = () => this.onScreenResize();
 		addEventListener("resize", resize);
