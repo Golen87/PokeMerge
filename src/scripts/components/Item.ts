@@ -7,6 +7,7 @@ import ItemData from "../items/ItemData";
 import { ItemImage } from "./ItemImage";
 import { TimerIndicator } from "./TimerIndicator";
 import type { Grid } from "./Grid";
+import { Slot } from "./Slot";
 import { createAbilityBehavior } from "./abilities";
 import type { AbilityBehavior } from "./abilities";
 
@@ -39,7 +40,7 @@ export class Item extends Phaser.GameObjects.Container {
 	private mergeAnimation: number;
 	private wobbleAnimation: number;
 
-	public slot: Phaser.Math.Vector2;
+	private _slot: Slot;
 	public category: ItemCategory;
 	public tier: number;
 	public cycle: number;
@@ -68,7 +69,7 @@ export class Item extends Phaser.GameObjects.Container {
 		this.isSticky = true;
 		this.clickBlock = false;
 
-		this.slot = new Phaser.Math.Vector2();
+		this._slot = new Slot(0, 0);
 		this.category = category;
 		this.tier = tier;
 		this.blocked = blocked;
@@ -428,8 +429,12 @@ export class Item extends Phaser.GameObjects.Container {
 		this.debugText.setText(`${this.charges} / ${this.itemData?.generator?.maxCharges}`);
 	}
 
-	place(slot: Phaser.Math.Vector2, pos: Phaser.Math.Vector2, strict: boolean=false) {
-		this.slot.copy(slot);
+	get slot(): Slot {
+		return this._slot;
+	}
+
+	place(slot: Slot, pos: Phaser.Math.Vector2, strict: boolean=false) {
+		this._slot = slot;
 		this.stickPos.copy(pos);
 		this.goalPos.copy(pos);
 		if (strict) {

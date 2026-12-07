@@ -13,13 +13,21 @@ import type { MergePair, MergeSearchContext, MergeSearchOptions } from "./MergeS
 import { getMergeRewards } from "./MergeRewards";
 import type { Item as ItemReference } from "../items/ItemData";
 import { AutoMergeController } from "./AutoMergeController";
+import { Slot } from "./Slot";
+import type { SlotKey } from "./Slot";
 
+
+interface GridHintMove {
+	from: SlotKey;
+	to: SlotKey;
+}
 
 export interface GridItemDrop {
 	item: Item;
 	position: Phaser.Math.Vector2;
 	handled: boolean;
 }
+
 
 export type GridMergeOptions =
 	| { mode: "manual" }
@@ -33,9 +41,9 @@ export class Grid extends Phaser.GameObjects.Container {
 	private gridBorder: RoundRectangle;
 	private gridBackground: RoundRectangle;
 
-	private cells: Map<string, Phaser.GameObjects.Image>;
-	private items: Map<string, Item>;
-	private hintCache: { from: string; to: string } | null;
+	private cells: Map<SlotKey, Phaser.GameObjects.Image>;
+	private items: Map<SlotKey, Item>;
+	private hintCache: GridHintMove | null;
 	private itemListeners: Map<Item, (() => void)[]>;
 
 	private _selected?: Item;
@@ -44,7 +52,7 @@ export class Grid extends Phaser.GameObjects.Container {
 	private tasks: Task[];
 
 	private audioRate: number;
-	private audioSlot: Phaser.Math.Vector2 | null;
+	private audioSlot: SlotKey | null;
 	private audioTimer: ReturnType<typeof setTimeout> | null;
 
 	constructor(scene: GameScene, x: number, y: number, id: string) {
@@ -76,7 +84,7 @@ export class Grid extends Phaser.GameObjects.Container {
 		this.tasks = [];
 
 		this.audioRate = 1.0;
-		this.audioSlot = new Phaser.Math.Vector2(-1, -1);
+		this.audioSlot = null;
 		this.audioTimer = null;
 
 		this.autoMerges = new AutoMergeController(this);
@@ -97,14 +105,14 @@ export class Grid extends Phaser.GameObjects.Container {
 		// Create rounded cells
 		for (let cx = 0; cx < GRID_COLUMNS; cx++) {
 			for (let cy = 0; cy < GRID_ROWS; cy++) {
-				let slot = new Phaser.Math.Vector2(cx, cy);
+				let slot = new Slot(cx, cy);
 				let pos = this.toCoords(slot);
 				let cell = this.scene.add.image(pos.x, pos.y, "cell");
-				cell.setData("slot", this.toKey(slot));
+				cell.setData("slot", slot.toKey());
 				cell.setScale(this.scene.CELL_SIZE / cell.width);
 				cell.setTint(COLOR.CELL);
 				cell.setDepth(DEPTH.GRID);
-				this.cells.set(this.toKey(slot), cell);
+				this.cells.set(slot.toKey(), cell);
 			}
 		}
 	}
@@ -130,14 +138,14 @@ export class Grid extends Phaser.GameObjects.Container {
 		this.gridBackground.setHeight(this.height + 1*unit);
 
 		// Resize grid cells
-		this.cells.forEach((cell, slot: string) => {
-			let pos = this.toCoords(this.toVec(slot));
+		this.cells.forEach((cell, key) => {
+			let pos = this.toCoords(Slot.fromKey(key));
 			cell.setPosition(pos.x, pos.y);
 			cell.setScale(this.scene.CELL_SIZE / cell.width);
 		});
 
 		// Resize items
-		this.items.forEach((item: Item, slot: string) => {
+		this.items.forEach((item: Item) => {
 			item.place(item.slot, this.toCoords(item.slot), true);
 			item.onScreenResize();
 		});
@@ -174,7 +182,7 @@ export class Grid extends Phaser.GameObjects.Container {
 	/* Update loop */
 
 	update(time, delta) {
-		this.items.forEach((item: Item, slot: string) => {
+		this.items.forEach((item: Item) => {
 
 			item.update(time, delta);
 			const baseDepth = item.holdSmooth > 0 || item.spawnBlocked ? DEPTH.RAISED_ITEMS : DEPTH.ITEMS;
@@ -232,17 +240,20 @@ export class Grid extends Phaser.GameObjects.Container {
 		tier: number = 1,
 		blocked: boolean = false
 	): Item | null {
-		const slot = new Phaser.Math.Vector2(cx, cy);
-
 		if (this.items.size >= GRID_COLUMNS * GRID_ROWS) {
 			console.error(`Cannot create item: Board is full`);
 			return null;
 		}
-		if (cx < 0 || cx >= GRID_COLUMNS || cy < 0 || cy >= GRID_ROWS) {
+		if (
+			!Number.isInteger(cx) || !Number.isInteger(cy) ||
+			cx < 0 || cx >= GRID_COLUMNS || cy < 0 || cy >= GRID_ROWS
+		) {
 			console.error(`Cannot create item: Not valid coordinates (${cx},${cy})`);
 			return null;
 		}
-		if (this.items.get(this.toKey(slot))) {
+
+		const slot = new Slot(cx, cy);
+		if (this.items.get(slot.toKey())) {
 			console.error(`Cannot create item: Slot (${cx},${cy}) is occupied`);
 			return null;
 		}
@@ -256,7 +267,7 @@ export class Grid extends Phaser.GameObjects.Container {
 
 		let item = new Item(this.scene, category, tier, blocked);
 		item.place(slot, this.toCoords(slot), true);
-		this.items.set(this.toKey(slot), item);
+		this.items.set(slot.toKey(), item);
 		item.setVisible(this.visible);
 		this.bindItem(item);
 		this.dirty();
@@ -299,7 +310,7 @@ export class Grid extends Phaser.GameObjects.Container {
 
 			let oldSlot = item.slot;
 			let newSlot = this.toGrid(pos);
-			let occupant = this.items.get(this.toKey(newSlot));
+			let occupant = this.items.get(newSlot.toKey());
 
 			const closeMergeItem = this.findClosestMerge(item);
 			if (closeMergeItem) {
@@ -318,13 +329,13 @@ export class Grid extends Phaser.GameObjects.Container {
 				// Swap
 				else if (!occupant.blocked) {
 					this.autoMerges.interruptFor(occupant);
-					this.items.delete(this.toKey(oldSlot));
+					this.items.delete(oldSlot.toKey());
 					let randomSlot = this.getClosestFreeSlot(newSlot);
-					this.items.set(this.toKey(randomSlot), occupant);
+					this.items.set(randomSlot.toKey(), occupant);
 					occupant.place(randomSlot, this.toCoords(randomSlot));
 
-					this.items.delete(this.toKey(newSlot));
-					this.items.set(this.toKey(newSlot), item);
+					this.items.delete(newSlot.toKey());
+					this.items.set(newSlot.toKey(), item);
 					item.place(newSlot, this.toCoords(newSlot));
 					this.dirty();
 				}
@@ -336,8 +347,8 @@ export class Grid extends Phaser.GameObjects.Container {
 
 			// Move
 			else if (!occupant) {
-				this.items.delete(this.toKey(oldSlot));
-				this.items.set(this.toKey(newSlot), item);
+				this.items.delete(oldSlot.toKey());
+				this.items.set(newSlot.toKey(), item);
 				item.place(newSlot, this.toCoords(newSlot));
 				this.scene.sound.play("Drop", { volume: 0.2 });
 				this.dirty();
@@ -363,7 +374,7 @@ export class Grid extends Phaser.GameObjects.Container {
 
 					// Choose the drop slot before depletion can free the generator's slot.
 					let slot = item.canDepleteInSlot
-						? item.slot.clone()
+						? item.slot
 						: this.getClosestFreeSlot(item.slot);
 
 					// Reduce charge by 1. Possibly deplete and destroy item.
@@ -380,9 +391,9 @@ export class Grid extends Phaser.GameObjects.Container {
 						let oldPos = this.toCoords(item.slot);
 						newItem.setSpawn(oldPos);
 
-						// if (this.audioSlot != item.slot) {
+						// if (this.audioSlot != item.slot.toKey()) {
 						// 	this.audioRate = 1.0;
-						// 	this.audioSlot = item.slot;
+						// 	this.audioSlot = item.slot.toKey();
 						// }
 
 						this.scene.sound.play("Place_Down_01", { volume: 0.1 });
@@ -403,10 +414,10 @@ export class Grid extends Phaser.GameObjects.Container {
 				// Collect
 				const collectible = item.itemData.collectible;
 				if (collectible) {
-					const slot = item.slot.clone();
+					const slot = item.slot;
 
 					this.scene.particles.spawnRing(this, item.x, item.y);
-					this.items.delete(this.toKey(item.slot));
+					this.items.delete(item.slot.toKey());
 					item.destroy();
 					this.dirty();
 					this.selected = undefined;
@@ -419,9 +430,10 @@ export class Grid extends Phaser.GameObjects.Container {
 			if (!item.sightBlocked && item.scene) {
 				this.selected = item;
 
-				if (this.audioSlot != item.slot) {
+				const key = item.slot.toKey();
+				if (this.audioSlot != key) {
 					this.audioRate = 1.0;
-					this.audioSlot = item.slot;
+					this.audioSlot = key;
 				}
 			}
 		});
@@ -430,7 +442,7 @@ export class Grid extends Phaser.GameObjects.Container {
 			// Select
 			this.selected = item;
 
-			let cell = this.cells.get(this.toKey(item.slot));
+			let cell = this.cells.get(item.slot.toKey());
 			if (cell) {
 				cell.setTint(COLOR.CELL);
 			}
@@ -438,7 +450,7 @@ export class Grid extends Phaser.GameObjects.Container {
 
 		listen("depleted", (canRecharge) => {
 			if (!canRecharge) {
-				this.items.delete(this.toKey(item.slot));
+				this.items.delete(item.slot.toKey());
 				item.destroy();
 				this.selected = undefined;
 
@@ -476,7 +488,7 @@ export class Grid extends Phaser.GameObjects.Container {
 					let data = item.itemData.dispenser?.item;
 					if (data) {
 						let slot = this.getClosestFreeSlot(item.slot);
-						if (item.slot.distance(slot) < 2) {
+						if (item.slot.distanceTo(slot) < 2) {
 							let newItem = this.createItem(
 								slot.x,
 								slot.y,
@@ -506,14 +518,17 @@ export class Grid extends Phaser.GameObjects.Container {
 	}
 
 	transferItem(item: Item, target: Grid): boolean {
-		if (target == this || item.blocked || this.items.get(this.toKey(item.slot)) != item || target.isBoardFull()) {
+		if (target == this
+			|| item.blocked
+			|| this.items.get(item.slot.toKey()) != item
+			|| target.isBoardFull()) {
 			return false;
 		}
 
-		const slot = target.getClosestFreeSlot({ x: 0, y: 0 });
+		const slot = target.getClosestFreeSlot(new Slot(0, 0));
 		this.autoMerges.removeItem(item);
 		this.scene.particles.clearItem(this, item);
-		this.items.delete(this.toKey(item.slot));
+		this.items.delete(item.slot.toKey());
 		this.unbindItem(item);
 		if (this.selected == item) {
 			this.selected = undefined;
@@ -521,7 +536,7 @@ export class Grid extends Phaser.GameObjects.Container {
 
 		item.place(slot, target.toCoords(slot), true);
 		item.setVisible(target.visible);
-		target.items.set(target.toKey(slot), item);
+		target.items.set(slot.toKey(), item);
 		target.bindItem(item);
 		target.openSight(slot);
 		this.dirty();
@@ -574,7 +589,7 @@ export class Grid extends Phaser.GameObjects.Container {
 
 	sellSelected() {
 		if (this.selected && this.canSellItem(this.selected)) {
-			this.items.delete(this.toKey(this.selected.slot));
+			this.items.delete(this.selected.slot.toKey());
 			this.selected.destroy();
 			this.selected = undefined;
 			this.dirty();
@@ -589,18 +604,9 @@ export class Grid extends Phaser.GameObjects.Container {
 		}
 	}
 
-	openSight(spot: Phaser.Math.Vector2) {
-		spot = spot.clone();
-		let jumps: Phaser.Math.Vector2[] = [
-			new Phaser.Math.Vector2(-1,  0),
-			new Phaser.Math.Vector2( 1, -1),
-			new Phaser.Math.Vector2( 1,  1),
-			new Phaser.Math.Vector2(-1,  1),
-		];
-		for (let jump of jumps) {
-			spot.x += jump.x;
-			spot.y += jump.y;
-			let item = this.items.get(this.toKey(spot));
+	openSight(spot: Slot) {
+		for (const slot of spot.neighbors4()) {
+			let item = this.items.get(slot.toKey());
 			if (item) {
 				item.openSight();
 			}
@@ -610,8 +616,8 @@ export class Grid extends Phaser.GameObjects.Container {
 	openAllSight() {
 		for (let cx = 0; cx < GRID_COLUMNS; cx++) {
 			for (let cy = 0; cy < GRID_ROWS; cy++) {
-				let slot = new Phaser.Math.Vector2(cx, cy);
-				let key = this.toKey(slot);
+				let slot = new Slot(cx, cy);
+				let key = slot.toKey();
 				let occupant = this.items.get(key);
 
 				if (!occupant || !occupant.blocked) {
@@ -643,24 +649,14 @@ export class Grid extends Phaser.GameObjects.Container {
 
 	findClosestMerge(item: Item): Item | null {
 		const slot = this.toGrid(item.goalPos);
-		let slots = [
-			new Phaser.Math.Vector2(slot.x, slot.y),
-			new Phaser.Math.Vector2(slot.x - 1, slot.y),
-			new Phaser.Math.Vector2(slot.x + 1, slot.y),
-			new Phaser.Math.Vector2(slot.x, slot.y - 1),
-			new Phaser.Math.Vector2(slot.x, slot.y + 1),
-			new Phaser.Math.Vector2(slot.x - 1, slot.y - 1),
-			new Phaser.Math.Vector2(slot.x + 1, slot.y - 1),
-			new Phaser.Math.Vector2(slot.x - 1, slot.y + 1),
-			new Phaser.Math.Vector2(slot.x + 1, slot.y + 1),
-		];
+		const slots = [slot, ...slot.neighbors8()];
 
 		// Find the closest neighbor
 		let closestNeighbor: Item | null = null;
 		let closestDistance = 0.75 * this.scene.GRID_SIZE;
 
 		slots.forEach(slot => {
-			const occupant = this.items.get(this.toKey(slot));
+			const occupant = this.items.get(slot.toKey());
 			if (!occupant || occupant == item || !item.canMerge(occupant))
 				return;
 
@@ -678,14 +674,14 @@ export class Grid extends Phaser.GameObjects.Container {
 		return closestNeighbor;
 	}
 
-	findHintMove(options: MergeSearchOptions = {}): { from: string; to: string } | undefined {
+	findHintMove(options: MergeSearchOptions = {}): GridHintMove | undefined {
 		const pair = findMergePair(this.createMergeSearchContext(options), {
 			mode: "hint"
 		});
 		if (pair) {
 			return {
-				from: this.toKey(pair.first.slot),
-				to: this.toKey(pair.second.slot)
+				from: pair.first.slot.toKey(),
+				to: pair.second.slot.toKey()
 			};
 		}
 	}
@@ -710,7 +706,10 @@ export class Grid extends Phaser.GameObjects.Container {
 			...options,
 			isReserved: item => this.autoMerges.isReserved(item, exceptJob, options.source) || !!options.isReserved?.(item),
 			items: [...this.items.values()],
-			origin: options.source?.slot ?? { x: (GRID_COLUMNS - 1) / 2, y: (GRID_ROWS - 1) / 2 },
+			origin: options.source?.slot ?? new Slot(
+				Math.floor((GRID_COLUMNS - 1) / 2),
+				Math.floor((GRID_ROWS - 1) / 2),
+			),
 			selected: this.selected,
 			tasks: this.tasks,
 		};
@@ -721,7 +720,9 @@ export class Grid extends Phaser.GameObjects.Container {
 	}
 
 	ownsItem(item: Item): boolean {
-		return !!this.scene && item.scene == this.scene && this.items.get(this.toKey(item.slot)) == item;
+		return !!this.scene
+			&& item.scene == this.scene
+			&& this.items.get(item.slot.toKey()) == item;
 	}
 
 	canAutoMergePair(
@@ -757,10 +758,10 @@ export class Grid extends Phaser.GameObjects.Container {
 			!item.canMerge(occupant)
 		) { return false; }
 
-		const oldSlot = item.slot.clone();
-		const newSlot = occupant.slot.clone();
-		const oldKey = this.toKey(oldSlot);
-		const newKey = this.toKey(newSlot);
+		const oldSlot = item.slot;
+		const newSlot = occupant.slot;
+		const oldKey = oldSlot.toKey();
+		const newKey = newSlot.toKey();
 		if (this.items.get(oldKey) != item || this.items.get(newKey) != occupant) { return false; }
 		if (options.mode == "auto") {
 			if (!this.canRunAutoMerges) { return false; }
@@ -801,7 +802,7 @@ export class Grid extends Phaser.GameObjects.Container {
 		return true;
 	}
 
-	private spawnMergeRewards(input: ItemReference, origin: Phaser.Math.Vector2) {
+	private spawnMergeRewards(input: ItemReference, origin: Slot) {
 		for (const reward of getMergeRewards(input)) {
 			if (this.isBoardFull()) { break; }
 
@@ -816,16 +817,7 @@ export class Grid extends Phaser.GameObjects.Container {
 
 	/* Slots and coordinates */
 
-	toKey(slot: Phaser.Types.Math.Vector2Like): string {
-		return `${slot.x},${slot.y}`
-	}
-
-	toVec(slot: string): Phaser.Math.Vector2 {
-		let [x,y] = slot.split(",");
-		return new Phaser.Math.Vector2(parseInt(x), parseInt(y));
-	}
-
-	toCoords(slot: Phaser.Math.Vector2): Phaser.Math.Vector2 {
+	toCoords(slot: Slot): Phaser.Math.Vector2 {
 		let pos = new Phaser.Math.Vector2(this.x - this.width/2, this.y - this.height/2);
 		// let pos = this.grid.getTopLeft(undefined, true);
 		pos.x += (slot.x + 0.5) * this.scene.GRID_SIZE;
@@ -833,66 +825,59 @@ export class Grid extends Phaser.GameObjects.Container {
 		return pos;
 	}
 
-	toGrid(pos: Phaser.Math.Vector2): Phaser.Math.Vector2 {
-		const p = pos.clone();
-		p.subtract(new Phaser.Math.Vector2(this.x - this.width/2, this.y - this.height/2));
-		// p.subtract(this.grid.getTopLeft(undefined, true));
-		return new Phaser.Math.Vector2(
-			Phaser.Math.Clamp(Math.floor(p.x / this.scene.GRID_SIZE), 0, GRID_COLUMNS-1),
-			Phaser.Math.Clamp(Math.floor(p.y / this.scene.GRID_SIZE), 0, GRID_ROWS-1)
+	toGrid(pos: Phaser.Types.Math.Vector2Like): Slot {
+		const x = pos.x - (this.x - this.width/2);
+		const y = pos.y - (this.y - this.height/2);
+		return new Slot(
+			Phaser.Math.Clamp(Math.floor(x / this.scene.GRID_SIZE), 0, GRID_COLUMNS-1),
+			Phaser.Math.Clamp(Math.floor(y / this.scene.GRID_SIZE), 0, GRID_ROWS-1)
 		);
 	}
 
-	getRandomFreeSlot(): Phaser.Math.Vector2 | null {
+	getRandomFreeSlot(): Slot | null {
 		if (this.isBoardFull()) {
 			return null;
 		}
 
-		let slot = new Phaser.Math.Vector2();
-		while (!this.isBoardFull()) {
-			slot.x = randInt(0, GRID_COLUMNS-1);
-			slot.y = randInt(0, GRID_ROWS-1);
-			if (!this.items.get(this.toKey(slot))) {
-				break;
+		while (true) {
+			const slot = new Slot(randInt(0, GRID_COLUMNS-1), randInt(0, GRID_ROWS-1));
+			if (!this.items.get(slot.toKey())) {
+				return slot;
 			}
 		}
-		return slot;
 	}
 
-	getClosestFreeSlot(targetSlot: Phaser.Types.Math.Vector2Like): Phaser.Math.Vector2 {
+	getClosestFreeSlot(targetSlot: Slot): Slot {
 		if (this.isBoardFull()) {
 			throw "Board full!";
 		}
 
-		let temp = new Phaser.Math.Vector2();
-
 		let record = 100;
-		let results: any[] = [];
+		let results: Slot[] = [];
 		for (let cx = 0; cx < GRID_COLUMNS; cx++) {
 			for (let cy = 0; cy < GRID_ROWS; cy++) {
-				temp.set(cx, cy);
-				if (!this.items.get(this.toKey(temp))) {
-					let dist = Phaser.Math.Distance.BetweenPoints(targetSlot, temp);
+				const slot = new Slot(cx, cy);
+				if (!this.items.get(slot.toKey())) {
+					let dist = targetSlot.distanceTo(slot);
 					if (dist < record) {
 						results = [];
 						record = dist;
 					}
 					if (dist == record) {
-						results.push({ x:cx, y:cy });
+						results.push(slot);
 					}
 				}
 			}
 		}
 
-		let p = results[Math.floor(Math.random() * results.length)]
-		return new Phaser.Math.Vector2(p.x, p.y);
+		return results[Math.floor(Math.random() * results.length)];
 	}
 
 	// Returns a map of the highest tier for each available category
 	getMaxTierMap(): Partial<Record<ItemCategory, number>> {
 		let map: Partial<Record<ItemCategory, number>> = {};
 
-		this.items.forEach((item: Item, slot: string) => {
+		this.items.forEach((item: Item) => {
 			if (!item.blocked) {
 				if (item.tier > (map[item.category] ?? 0)) {
 					map[item.category] = item.tier;
@@ -909,7 +894,7 @@ export class Grid extends Phaser.GameObjects.Container {
 	findItems(category: ItemCategory, tier: number, mustBeVisible: boolean = true): Item[] {
 		let result: Item[] = [];
 
-		this.items.forEach((item: Item, slot: string) => {
+		this.items.forEach((item: Item) => {
 			if (item.category == category && item.tier == tier) {
 				if (!mustBeVisible || !item.blocked) {
 					result.push(item);
@@ -941,7 +926,7 @@ export class Grid extends Phaser.GameObjects.Container {
 			found.forEach((taskItem, index) => {
 				taskItem.forEach(item => {
 					if (item.slot) {
-						let cell = this.cells.get(this.toKey(item.slot));
+						let cell = this.cells.get(item.slot.toKey());
 						if (cell) {
 							cell.setTint(COLOR.SUCCESS);
 						}
@@ -962,12 +947,12 @@ export class Grid extends Phaser.GameObjects.Container {
 
 	checkTasks() {
 		// Clear cell backgrounds
-		this.cells.forEach((cell, slot: string) => {
+		this.cells.forEach(cell => {
 			cell.setTint(COLOR.CELL);
 		});
 		this.items.forEach((item) => {
 			item.showCheckmark(false);
-			let cell = this.cells.get(this.toKey(item.slot));
+			let cell = this.cells.get(item.slot.toKey());
 			if (cell && !item.blocked) {
 				if (item.drops && !item.chargeBlock) {
 					cell.setTint(COLOR.GENERATOR);
@@ -1000,7 +985,7 @@ export class Grid extends Phaser.GameObjects.Container {
 				let item = items[i][j];
 
 				this.scene.particles.spawnRing(this, item.x, item.y);
-				this.items.delete(this.toKey(item.slot));
+				this.items.delete(item.slot.toKey());
 				item.destroy();
 				if (this.selected == item) {
 					this.selected = undefined;

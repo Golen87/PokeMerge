@@ -3,6 +3,7 @@ import { Grid, GridItemDrop } from "../components/Grid";
 import { MainGrid } from "../components/MainGrid";
 import { InventoryGrid } from "../components/InventoryGrid";
 import type { Item } from "../components/Item";
+import type { Slot } from "../components/Slot";
 import { TaskId, TaskManager } from "../components/TaskManager";
 import type { TaskCheckResult } from "../components/TaskManager";
 import { Map } from "../components/Map";
@@ -127,10 +128,10 @@ export class GameScene extends BaseScene {
 		this.itemInfoPanel.on("showDetails", this.showItemDetails, this);
 
 		for (const grid of this.grids.values()) {
-			grid.on("gold", (amount: number, slot: Phaser.Math.Vector2) => {
+			grid.on("gold", (amount: number, slot: Slot) => {
 				this.collectResource("gold", amount, grid, slot);
 			});
-			grid.on("experience", (amount: number, slot: Phaser.Math.Vector2) => {
+			grid.on("experience", (amount: number, slot: Slot) => {
 				this.collectResource("experience", amount, grid, slot);
 			});
 			grid.on("changed", () => {
@@ -347,7 +348,7 @@ export class GameScene extends BaseScene {
 		});
 	}
 
-	private collectResource(resource: CollectionResource, amount: number, grid: Grid, slot: Phaser.Math.Vector2) {
+	private collectResource(resource: CollectionResource, amount: number, grid: Grid, slot: Slot) {
 		if (!Number.isSafeInteger(amount) || amount <= 0) { return; }
 		this.statusPanel.deferCollection(resource, amount);
 		if (resource == "gold") {

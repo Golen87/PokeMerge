@@ -1,4 +1,5 @@
 import type { Item } from "./Item";
+import type { Slot } from "./Slot";
 import type { Task } from "./TaskManager";
 
 /** Merge inputs, with the first item moving into the second item's slot. */
@@ -17,7 +18,7 @@ export interface MergeSearchOptions {
 /** Current board items, task requirements, selection, and search origin. */
 export interface MergeSearchContext extends MergeSearchOptions {
 	items: readonly Item[];
-	origin: Phaser.Types.Math.Vector2Like;
+	origin: Slot;
 	selected?: Item;
 	tasks: readonly Pick<Task, "items">[];
 }
@@ -116,7 +117,7 @@ export function findMergePair(
 	);
 	const priority = (item: Item) => item.itemData.collectible ? 0 : 1;
 	const distance = (item: Item) =>
-		Math.hypot(item.slot.x - context.origin.x, item.slot.y - context.origin.y);
+		item.slot.distanceTo(context.origin);
 
 	// Hints favor freeing grass. Both policies then prefer collectibles, lower tiers,
 	// and proximity to the origin. Shuffle first to break otherwise equal ties.
