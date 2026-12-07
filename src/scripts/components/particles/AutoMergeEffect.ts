@@ -1,8 +1,7 @@
-export type AutoMergeEffectPhase = "recharging" | "merging";
-
 /** Presentation only. Ending an effect never changes its merge job or reservations. */
 export interface AutoMergeEffect {
-	update(progress: number, phase?: AutoMergeEffectPhase): void;
+	readonly isDestroyed: boolean;
+	update(progress: number): void;
 	complete(): void;
 	interrupt(): void;
 	destroy(): void;
@@ -18,23 +17,22 @@ export function createAutoMergeEffect(
 	objects: (Phaser.GameObjects.Image | Phaser.GameObjects.Graphics)[],
 	targets: Phaser.GameObjects.GameObject[],
 	isValid: () => boolean,
-	render: (progress: number, phase: AutoMergeEffectPhase) => void,
+	render: (progress: number) => void,
 	interruptDuration: number,
 	onDispose: (effect: ManagedAutoMergeEffect) => void,
 ): ManagedAutoMergeEffect {
 	let destroyed = false;
 	let progress = 0;
-	let phase: AutoMergeEffectPhase = "merging";
 	let fadeStart: number | undefined;
 	let fadeAlpha: number[] = [];
 
 	const effect: ManagedAutoMergeEffect = {
-		update: (value, nextPhase = "merging") => {
+		get isDestroyed() { return destroyed; },
+		update: (value) => {
 			if (destroyed || fadeStart !== undefined) {
 				return;
 			}
 			progress = Number.isFinite(value) ? Phaser.Math.Clamp(value, 0, 1) : 0;
-			phase = nextPhase;
 			effect.refresh();
 		},
 		refresh: () => {
@@ -57,7 +55,7 @@ export function createAutoMergeEffect(
 				effect.destroy();
 				return;
 			}
-			render(progress, phase);
+			render(progress);
 		},
 		complete: () => effect.destroy(),
 		interrupt: () => {

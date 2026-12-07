@@ -9,18 +9,18 @@ export interface AutoMergeAbility {
 	maxTier: number;
 	rechargeTime: number;
 	mergeTime: number;
+	maxJobs?: number;
 }
 
-/** Abra's retry policy and presentation. The controller owns timing and targets. */
+/** Pokemon retry policy and presentation. The controller owns timing and targets. */
 export class AutoMergeBehavior implements AbilityBehavior {
 	private item: Item;
 	private grid: Grid;
 	private definition: AutoMergeAbility;
-	private jobId?: number;
+	private jobs = new Map<number, { connection?: AutoMergeEffect }>();
 	private awake = true;
 	private disposed = false;
 	private aura?: AutoMergeEffect;
-	private connection?: AutoMergeEffect;
 
 	constructor(item: Item, grid: Grid, definition: AutoMergeAbility) {
 		this.item = item;
@@ -42,7 +42,8 @@ export class AutoMergeBehavior implements AbilityBehavior {
 
 	// Called every frame by the Pokemon (Item)
 	update() {
-		if (this.disposed || !this.awake || this.jobId !== undefined) {
+		const maxJobs = this.definition.maxJobs ?? 1;
+		if (this.disposed || !this.awake || this.jobs.size >= maxJobs) {
 			return;
 		}
 		this.awake = false;
@@ -60,16 +61,23 @@ export class AutoMergeBehavior implements AbilityBehavior {
 			return;
 		}
 
-		// One attempt per wake. A failed search sleeps until something relevant changes.
-		this.jobId = this.grid.autoMerges.request({
-			source: this.item,
-			maxTier: this.definition.maxTier,
-			rechargeTime: this.definition.rechargeTime,
-			mergeTime: this.definition.mergeTime,
-		});
-		if (this.jobId !== undefined) {
+		// Fill available job slots, even while already busy.
+		// A failed search sleeps until something relevant changes.
+		while (!this.disposed && this.jobs.size < maxJobs) {
+			const id = this.grid.autoMerges.request({
+				source: this.item,
+				maxTier: this.definition.maxTier,
+				rechargeTime: this.definition.rechargeTime,
+				mergeTime: this.definition.mergeTime,
+			});
+			if (id === undefined) { break; }
+			if (this.disposed) {
+				this.grid.autoMerges.cancel(id, "abilityDetached");
+				break;
+			}
+			this.jobs.set(id, {});
 			// request() emits the initial snapshot before returning its id.
-			const job = this.grid.autoMerges.getJob(this.jobId);
+			const job = this.grid.autoMerges.getJob(id);
 			if (job) {
 				this.onJob(job);
 			}
@@ -88,53 +96,61 @@ export class AutoMergeBehavior implements AbilityBehavior {
 		this.grid.autoMerges.off("job", this.onJob, this);
 		this.grid.autoMerges.off("interrupted", this.onInterrupted, this);
 		this.grid.autoMerges.off("ended", this.onEnded, this);
-		if (this.jobId !== undefined) {
-			this.grid.autoMerges.cancel(this.jobId, "abilityDetached");
-			this.jobId = undefined;
+		for (const [id, effects] of this.jobs) {
+			this.grid.autoMerges.cancel(id, "abilityDetached");
+			effects.connection?.destroy();
 		}
-		this.finishEffects("destroy");
+		this.jobs.clear();
+		this.aura?.destroy();
+		this.aura = undefined;
 	}
 
 	private onJob(job: AutoMergeJob) {
+		const effects = this.jobs.get(job.id);
 		if (
-			job.id != this.jobId ||
+			!effects ||
 			(job.phase != "recharging" && job.phase != "merging")
 		) {
 			return;
 		}
 
-		this.aura ??= this.item.scene.particles.createAura(this.grid, this.item);
-		this.aura?.update(job.progress, job.phase);
+		this.updateAura();
 		if (job.phase == "merging") {
-			this.connection ??= this.item.scene.particles.createConnection(
+			effects.connection ??= this.item.scene.particles.createConnection(
 				this.grid,
 				job.pair.first,
 				job.pair.second,
 			);
-			this.connection?.update(job.progress, job.phase);
+			effects.connection?.update(job.progress);
 		}
 	}
 
 	private onInterrupted(job: AutoMergeJob) {
-		if (job.id == this.jobId) {
-			this.finishEffects("interrupt");
-		}
+		const effects = this.jobs.get(job.id);
+		if (!effects) { return; }
+		effects.connection?.interrupt();
+		effects.connection = undefined;
 	}
 
 	private onEnded(job: AutoMergeJob) {
-		if (job.id == this.jobId) {
-			this.jobId = undefined;
-			this.finishEffects(job.phase == "completed" ? "complete" : "destroy");
+		const effects = this.jobs.get(job.id);
+		if (effects) {
+			effects.connection?.[job.phase == "completed" ? "complete" : "destroy"]();
+			this.jobs.delete(job.id);
+			this.updateAura();
 		}
 		// Released inputs may also wake another Pokemon whose search had failed.
 		// Defer requests until update(), outside cancellation and board mutations.
 		this.wake();
 	}
 
-	private finishEffects(outcome: "complete" | "interrupt" | "destroy") {
-		this.aura?.[outcome]();
-		this.connection?.[outcome]();
-		this.aura = undefined;
-		this.connection = undefined;
+	private updateAura() {
+		if (this.aura?.isDestroyed) {
+			this.aura = undefined;
+		}
+		if (this.jobs.size > 0) {
+			this.aura ??= this.item.scene.particles.createAura(this.grid, this.item);
+		}
+		this.aura?.update(this.jobs.size > 0 ? 1 : 0);
 	}
 }

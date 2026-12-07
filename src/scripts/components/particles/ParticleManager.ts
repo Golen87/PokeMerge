@@ -192,7 +192,7 @@ export class ParticleManager extends Phaser.Events.EventEmitter {
 			() => grid.visible && grid.ownsItem(item) && item.visible,
 			effect => this.autoMergeEffects.delete(effect));
 		this.autoMergeEffects.set(effect, { grid, targets: [item] });
-		effect.update(0, "recharging");
+		effect.update(0);
 		return effect;
 	}
 
