@@ -1,24 +1,16 @@
-import Asset from "../assets/Asset";
+import type Atlas from "../assets/Atlas";
+import type ItemData from "./ItemData";
 
-import twistedSpoon from "../../assets/items/metal/Dream_Twisted_Spoon_Sprite.png";
-import dragonFang from "../../assets/items/metal/Dream_Dragon_Fang_Sprite.png";
-import gripClaw from "../../assets/items/metal/Dream_Grip_Claw_Sprite.png";
-import razorClaw from "../../assets/items/metal/Dream_Razor_Claw_Sprite.png";
-import razorFang from "../../assets/items/metal/Dream_Razor_Fang_Sprite.png";
-import sootheBell from "../../assets/items/metal/Dream_Soothe_Bell_Sprite.png";
+import metalImage from "../../assets/items/metal/metal.png";
+import metalAtlasData from "../../assets/items/metal/metal.atlas.json";
 
-export const metalAssets: Asset[] = [
-	{ key: "dragonFang", path: dragonFang },
-	{ key: "gripClaw", path: gripClaw },
-	{ key: "razorClaw", path: razorClaw },
-	{ key: "razorFang", path: razorFang },
-	{ key: "sootheBell", path: sootheBell },
-	{ key: "twistedSpoon", path: twistedSpoon },
-];
+export const metalAtlas: Atlas = {
+	key: "metal",
+	path: metalImage,
+	data: metalAtlasData,
+};
 
-import ItemData from "./ItemData";
-
-export const metalItems: ItemData[] = [
+const metalDefinitions: ItemData[] = [
 	{
 		// Tier 1
 		key: "twistedSpoon",
@@ -61,3 +53,9 @@ export const metalItems: ItemData[] = [
 		scale: 1.37,
 	},
 ];
+
+export const metalItems: ItemData[] = metalDefinitions.map(data => ({
+	...data,
+	textureKey: metalAtlas.key,
+	frame: data.key,
+}));

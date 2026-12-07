@@ -1,24 +1,16 @@
-import Asset from "../assets/Asset";
+import type Atlas from "../assets/Atlas";
+import type ItemData from "./ItemData";
 
-import pearl from "../../assets/items/pearls/Dream_Pearl_Sprite.png";
-import bigPearl from "../../assets/items/pearls/Dream_Big_Pearl_Sprite.png";
-import nugget from "../../assets/items/pearls/Dream_Nugget_Sprite.png";
-import bigNugget from "../../assets/items/pearls/Dream_Big_Nugget_Sprite.png";
-import pearlString from "../../assets/items/pearls/Dream_Pearl_String_Sprite.png";
-import starPiece from "../../assets/items/pearls/Dream_Star_Piece_Sprite.png";
+import pearlImage from "../../assets/items/pearls/pearls.png";
+import pearlAtlasData from "../../assets/items/pearls/pearls.atlas.json";
 
-export const pearlAssets: Asset[] = [
-	{ key: "pearl", path: pearl },
-	{ key: "bigPearl", path: bigPearl },
-	{ key: "pearlString", path: pearlString },
-	{ key: "nugget", path: nugget },
-	{ key: "bigNugget", path: bigNugget },
-	{ key: "starPiece", path: starPiece },
-];
+export const pearlAtlas: Atlas = {
+	key: "pearls",
+	path: pearlImage,
+	data: pearlAtlasData,
+};
 
-import ItemData from "./ItemData";
-
-export const pearlItems: ItemData[] = [
+const pearlDefinitions: ItemData[] = [
 	{ key: "pearl", name: "Pearl", scale: 0.78 },
 	{ key: "bigPearl", name: "Big Pearl", scale: 1.14 },
 	{ key: "pearlString", name: "Pearl String", scale: 0.9 },
@@ -26,3 +18,9 @@ export const pearlItems: ItemData[] = [
 	{ key: "bigNugget", name: "Big Nugget", scale: 1.0 },
 	{ key: "starPiece", name: "Comet Shard", scale: 1.5 },
 ];
+
+export const pearlItems: ItemData[] = pearlDefinitions.map(data => ({
+	...data,
+	textureKey: pearlAtlas.key,
+	frame: data.key,
+}));

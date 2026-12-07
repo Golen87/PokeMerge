@@ -1,32 +1,16 @@
-import Asset from "../assets/Asset";
+import type Atlas from "../assets/Atlas";
+import type ItemData from "./ItemData";
 
-import fireStone from "../../assets/items/stones/Dream_Fire_Stone_Sprite.png";
-import waterStone from "../../assets/items/stones/Dream_Water_Stone_Sprite.png";
-import thunderStone from "../../assets/items/stones/Dream_Thunder_Stone_Sprite.png";
-import leafStone from "../../assets/items/stones/Dream_Leaf_Stone_Sprite.png";
-import moonStone from "../../assets/items/stones/Dream_Moon_Stone_Sprite.png";
-import sunStone from "../../assets/items/stones/Dream_Sun_Stone_Sprite.png";
-import shinyStone from "../../assets/items/stones/Dream_Shiny_Stone_Sprite.png";
-import duskStone from "../../assets/items/stones/Dream_Dusk_Stone_Sprite.png";
-import dawnStone from "../../assets/items/stones/Dream_Dawn_Stone_Sprite.png";
-import iceStone from "../../assets/items/stones/Dream_Ice_Stone_Sprite.png";
+import stoneImage from "../../assets/items/stones/stones.png";
+import stoneAtlasData from "../../assets/items/stones/stones.atlas.json";
 
-export const stoneAssets: Asset[] = [
-	{ key: "fireStone", path: fireStone },
-	{ key: "waterStone", path: waterStone },
-	{ key: "thunderStone", path: thunderStone },
-	{ key: "leafStone", path: leafStone },
-	{ key: "moonStone", path: moonStone },
-	{ key: "sunStone", path: sunStone },
-	{ key: "shinyStone", path: shinyStone },
-	{ key: "duskStone", path: duskStone },
-	{ key: "dawnStone", path: dawnStone },
-	{ key: "iceStone", path: iceStone },
-];
+export const stoneAtlas: Atlas = {
+	key: "stones",
+	path: stoneImage,
+	data: stoneAtlasData,
+};
 
-import ItemData from "./ItemData";
-
-export const stoneItems: ItemData[] = [
+const stoneDefinitions: ItemData[] = [
 	{
 		// Tier 1
 		key: "moonStone",
@@ -97,3 +81,9 @@ export const stoneItems: ItemData[] = [
 		scale: 1.14,
 	},
 ];
+
+export const stoneItems: ItemData[] = stoneDefinitions.map(data => ({
+	...data,
+	textureKey: stoneAtlas.key,
+	frame: data.key,
+}));

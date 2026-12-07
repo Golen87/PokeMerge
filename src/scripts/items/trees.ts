@@ -1,28 +1,16 @@
-import Asset from "../assets/Asset";
+import type Atlas from "../assets/Atlas";
+import type ItemData from "./ItemData";
 
-import richMulch from "../../assets/items/tree/1_Dream_Rich_Mulch_Sprite.png";
-import sprout from "../../assets/items/tree/2_sprout.png";
-import sapling from "../../assets/items/tree/3_sapling.png";
-import berryTree from "../../assets/items/tree/4_berry_tree.png";
-import bigPlant from "../../assets/items/tree/5_big_plant.png";
-import simsTree from "../../assets/items/tree/6_sims_tree.png";
-import fruitTree from "../../assets/items/tree/7_fruit_tree.png";
-import grandTree from "../../assets/items/tree/8_grand_tree.png";
+import treeImage from "../../assets/items/tree/tree.png";
+import treeAtlasData from "../../assets/items/tree/tree.atlas.json";
 
-export const treeAssets: Asset[] = [
-	{ key: "richMulch", path: richMulch },
-	{ key: "sprout", path: sprout },
-	{ key: "sapling", path: sapling },
-	{ key: "berryTree", path: berryTree },
-	{ key: "bigPlant", path: bigPlant },
-	{ key: "simsTree", path: simsTree },
-	{ key: "fruitTree", path: fruitTree },
-	{ key: "grandTree", path: grandTree },
-];
+export const treeAtlas: Atlas = {
+	key: "tree",
+	path: treeImage,
+	data: treeAtlasData,
+};
 
-import ItemData from "./ItemData";
-
-export const treeItems: ItemData[] = [
+const treeDefinitions: ItemData[] = [
 	{
 		// Tier 1
 		key: "richMulch",
@@ -127,3 +115,9 @@ export const treeItems: ItemData[] = [
 		},
 	},
 ];
+
+export const treeItems: ItemData[] = treeDefinitions.map(data => ({
+	...data,
+	textureKey: treeAtlas.key,
+	frame: data.key,
+}));

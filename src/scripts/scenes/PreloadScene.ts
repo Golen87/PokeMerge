@@ -1,5 +1,5 @@
 import { BaseScene } from "./BaseScene";
-import { images, spritesheets, sounds } from "../assets/assets";
+import { images, atlases, spritesheets, sounds } from "../assets/assets";
 import { BlurPostFilterNode } from "../pipelines/BlurPostFilter";
 
 export class PreloadScene extends BaseScene {
@@ -47,6 +47,12 @@ export class PreloadScene extends BaseScene {
 		for (let image of images) {
 			this.load.image(image.key, image.path);
 		}
+
+		// Use imported image URLs so Vite can rewrite production asset paths.
+		for (let atlas of atlases) {
+			this.load.atlas(atlas.key, atlas.path, atlas.data);
+		}
+
 		for (let image of spritesheets) {
 			this.load.spritesheet(image.key, image.path, {
 				frameWidth: image.width,

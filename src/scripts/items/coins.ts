@@ -1,22 +1,16 @@
-import Asset from "../assets/Asset";
+import type Atlas from "../assets/Atlas";
+import type ItemData from "./ItemData";
 
-import coin1 from "../../assets/items/coins/coin_1.png";
-import coin2 from "../../assets/items/coins/coin_2.png";
-import coin3 from "../../assets/items/coins/coin_4.png";
-import coin4 from "../../assets/items/coins/coin_8.png";
-import coin5 from "../../assets/items/coins/coin_32.png";
+import coinImage from "../../assets/items/coins/coins.png";
+import coinAtlasData from "../../assets/items/coins/coins.atlas.json";
 
-export const coinAssets: Asset[] = [
-	{ key: "coin1", path: coin1 },
-	{ key: "coin2", path: coin2 },
-	{ key: "coin3", path: coin3 },
-	{ key: "coin4", path: coin4 },
-	{ key: "coin5", path: coin5 },
-];
+export const coinAtlas: Atlas = {
+	key: "coins",
+	path: coinImage,
+	data: coinAtlasData,
+};
 
-import ItemData from "./ItemData";
-
-export const coinItems: ItemData[] = [
+const coinDefinitions: ItemData[] = [
 	{
 		key: "coin1",
 		name: "Gold Coin",
@@ -43,3 +37,9 @@ export const coinItems: ItemData[] = [
 		collectible: { resource: "gold", amount: 120 },
 	},
 ];
+
+export const coinItems: ItemData[] = coinDefinitions.map(data => ({
+	...data,
+	textureKey: coinAtlas.key,
+	frame: data.key,
+}));

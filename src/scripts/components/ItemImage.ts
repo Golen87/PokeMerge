@@ -23,9 +23,7 @@ export class ItemImage extends Phaser.GameObjects.Image {
 
 	setItemData(data?: ItemData): this {
 		this.itemData = data;
-		// Future spritesheets can resolve a shared texture key and per-item frame
-		// here, passing both to setTexture without changing the image's callers.
-		this.setTexture(data?.key ?? "question");
+		this.setTexture(data?.textureKey ?? data?.key ?? "question", data?.frame);
 
 		const height = Math.max(this.width, this.height);
 		this.setOrigin(0.5, data ? 1 - this.width / height / 2 : 0.5);

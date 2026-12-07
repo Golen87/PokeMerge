@@ -1,30 +1,16 @@
-import Asset from "../assets/Asset";
+import type Atlas from "../assets/Atlas";
+import type ItemData from "./ItemData";
 
-import casterFern from "../../assets/items/herbs/Bag_Caster_Fern_LA_Sprite.png";
-import basil from "../../assets/items/herbs/Bag_Basil_SV_Sprite.png";
-import mintSpeed from "../../assets/items/herbs/Bag_Mint_Speed_SV_Sprite.png";
-import revivalHerb from "../../assets/items/herbs/Bag_Revival_Herb_SV_Sprite.png";
-import watercress from "../../assets/items/herbs/Bag_Watercress_SV_Sprite.png";
-import herbaMystica from "../../assets/items/herbs/Bag_Bitter_Herba_Mystica_SV_Sprite.png";
-import mirrorHerb from "../../assets/items/herbs/Bag_Mirror_Herb_SV_Sprite.png";
-import pungentRoot from "../../assets/items/herbs/Curry_Ingredient_Pungent_Root_Sprite.png";
-import laxIncense from "../../assets/items/herbs/Dream_Lax_Incense_Sprite.png";
+import herbImage from "../../assets/items/herbs/herbs.png";
+import herbAtlasData from "../../assets/items/herbs/herbs.atlas.json";
 
-export const herbAssets: Asset[] = [
-	{ key: "casterFern", path: casterFern },
-	{ key: "basil", path: basil },
-	{ key: "mintSpeed", path: mintSpeed },
-	{ key: "revivalHerb", path: revivalHerb },
-	{ key: "watercress", path: watercress },
-	{ key: "herbaMystica", path: herbaMystica },
-	{ key: "mirrorHerb", path: mirrorHerb },
-	{ key: "pungentRoot", path: pungentRoot },
-	{ key: "laxIncense", path: laxIncense },
-];
+export const herbAtlas: Atlas = {
+	key: "herbs",
+	path: herbImage,
+	data: herbAtlasData,
+};
 
-import ItemData from "./ItemData";
-
-export const herbItems: ItemData[] = [
+const herbDefinitions: ItemData[] = [
 	{ key: "casterFern", name: "Caster Fern", scale: 1.0 },
 	{ key: "basil", name: "Basil", scale: 1.5 },
 	{ key: "mintSpeed", name: "Mint Speed", scale: 1.5 },
@@ -35,3 +21,9 @@ export const herbItems: ItemData[] = [
 	{ key: "pungentRoot", name: "Pungent Root", scale: 1.3 },
 	{ key: "laxIncense", name: "Lax Incense", scale: 1.1 },
 ];
+
+export const herbItems: ItemData[] = herbDefinitions.map(data => ({
+	...data,
+	textureKey: herbAtlas.key,
+	frame: data.key,
+}));

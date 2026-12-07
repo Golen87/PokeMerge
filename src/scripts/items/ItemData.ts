@@ -9,6 +9,8 @@ export interface Item {
 
 export default interface ItemData {
 	key: string;
+	textureKey?: string;
+	frame?: string | number;
 	name: string;
 	scale?: number;
 	generator?: {

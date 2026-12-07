@@ -1,26 +1,16 @@
-import Asset from "../assets/Asset";
+import type Atlas from "../assets/Atlas";
+import type ItemData from "./ItemData";
 
-import nes from "../../assets/items/nintendo/1_nes.png";
-import snes from "../../assets/items/nintendo/2_snes.png";
-import n64 from "../../assets/items/nintendo/3_n64_controller.png";
-import gameboy from "../../assets/items/nintendo/4_gameboy.png";
-import threeds from "../../assets/items/nintendo/6_3ds.png";
-import wii_u from "../../assets/items/nintendo/7_wii_u.png";
-import nswitch from "../../assets/items/nintendo/8_switch_1.png";
+import nintendoImage from "../../assets/items/nintendo/nintendo.png";
+import nintendoAtlasData from "../../assets/items/nintendo/nintendo.atlas.json";
 
-export const nintendoAssets: Asset[] = [
-	{ key: "nes", path: nes },
-	{ key: "snes", path: snes },
-	{ key: "n64", path: n64 },
-	{ key: "gameboy", path: gameboy },
-	{ key: "threeds", path: threeds },
-	{ key: "wii_u", path: wii_u },
-	{ key: "switch", path: nswitch },
-];
+export const nintendoAtlas: Atlas = {
+	key: "nintendo",
+	path: nintendoImage,
+	data: nintendoAtlasData,
+};
 
-import ItemData from "./ItemData";
-
-export const nintendoItems: ItemData[] = [
+const nintendoDefinitions: ItemData[] = [
 	{
 		// Tier 1
 		key: "nes",
@@ -123,3 +113,9 @@ export const nintendoItems: ItemData[] = [
 		},
 	},
 ];
+
+export const nintendoItems: ItemData[] = nintendoDefinitions.map(data => ({
+	...data,
+	textureKey: nintendoAtlas.key,
+	frame: data.key,
+}));

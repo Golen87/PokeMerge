@@ -1,20 +1,7 @@
-import Asset from "../assets/Asset";
+import type ItemData from "./ItemData";
+import { chestAtlas } from "./chests";
 
-import coins_1 from "../../assets/items/chests/coins-1.png";
-import coins_2 from "../../assets/items/chests/coins-2.png";
-import coins_3 from "../../assets/items/chests/coins-3.png";
-import coins_4 from "../../assets/items/chests/coins-4.png";
-
-export const coinChestAssets: Asset[] = [
-	{ key: "coins_1", path: coins_1 },
-	{ key: "coins_2", path: coins_2 },
-	{ key: "coins_3", path: coins_3 },
-	{ key: "coins_4", path: coins_4 },
-];
-
-import ItemData from "./ItemData";
-
-export const coinChestItems: ItemData[] = [
+const coinChestDefinitions: ItemData[] = [
 	{
 		key: "coins_1",
 		name: "Coin Chest",
@@ -76,3 +63,9 @@ export const coinChestItems: ItemData[] = [
 		},
 	},
 ];
+
+export const coinChestItems: ItemData[] = coinChestDefinitions.map(data => ({
+	...data,
+	textureKey: chestAtlas.key,
+	frame: data.key,
+}));

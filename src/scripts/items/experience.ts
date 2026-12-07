@@ -1,22 +1,16 @@
-import Asset from "../assets/Asset";
+import type Atlas from "../assets/Atlas";
+import type ItemData from "./ItemData";
 
-import soothingCrystal from "../../assets/items/crystals/soothingcrystal.png";
-import greatSoothingCrystal from "../../assets/items/crystals/greatsoothingcrystal.png";
-import ultraSoothingCrystal from "../../assets/items/crystals/ultrasoothingcrystal.png";
-import soothingStone from "../../assets/items/crystals/soothingstone.png";
-import soothingExtract from "../../assets/items/crystals/soothingextract.png";
+import experienceImage from "../../assets/items/crystals/crystals.png";
+import experienceAtlasData from "../../assets/items/crystals/crystals.atlas.json";
 
-export const experienceAssets: Asset[] = [
-	{ key: "soothingCrystal", path: soothingCrystal },
-	{ key: "greatSoothingCrystal", path: greatSoothingCrystal },
-	{ key: "ultraSoothingCrystal", path: ultraSoothingCrystal },
-	{ key: "soothingStone", path: soothingStone },
-	{ key: "soothingExtract", path: soothingExtract },
-];
+export const experienceAtlas: Atlas = {
+	key: "crystals",
+	path: experienceImage,
+	data: experienceAtlasData,
+};
 
-import ItemData from "./ItemData";
-
-export const experienceItems: ItemData[] = [
+const experienceDefinitions: ItemData[] = [
 	{
 		key: "soothingCrystal",
 		scale: 1.45,
@@ -48,3 +42,9 @@ export const experienceItems: ItemData[] = [
 		collectible: { resource: "experience", amount: 50 },
 	},
 ];
+
+export const experienceItems: ItemData[] = experienceDefinitions.map(data => ({
+	...data,
+	textureKey: experienceAtlas.key,
+	frame: data.key,
+}));

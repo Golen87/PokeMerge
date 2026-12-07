@@ -1,18 +1,16 @@
-import Asset from "../assets/Asset";
+import type Atlas from "../assets/Atlas";
+import type ItemData from "./ItemData";
 
-import shockDrive from "../../assets/items/drives/1_Dream_Shock_Drive_Sprite.png";
-import electirizer from "../../assets/items/drives/2_Dream_Electirizer_Sprite.png";
-import upGrade from "../../assets/items/drives/3_Dream_Up-Grade_Sprite.png";
+import driveImage from "../../assets/items/drives/drives.png";
+import driveAtlasData from "../../assets/items/drives/drives.atlas.json";
 
-export const driveAssets: Asset[] = [
-	{ key: "shockDrive", path: shockDrive },
-	{ key: "electirizer", path: electirizer },
-	{ key: "upGrade", path: upGrade },
-];
+export const driveAtlas: Atlas = {
+	key: "drives",
+	path: driveImage,
+	data: driveAtlasData,
+};
 
-import ItemData from "./ItemData";
-
-export const driveItems: ItemData[] = [
+const driveDefinitions: ItemData[] = [
 	{
 		// Tier 1
 		key: "shockDrive",
@@ -40,3 +38,9 @@ export const driveItems: ItemData[] = [
 		},
 	},
 ];
+
+export const driveItems: ItemData[] = driveDefinitions.map(data => ({
+	...data,
+	textureKey: driveAtlas.key,
+	frame: data.key,
+}));

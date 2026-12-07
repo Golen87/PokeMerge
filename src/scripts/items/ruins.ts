@@ -1,32 +1,16 @@
-import Asset from "../assets/Asset";
+import type Atlas from "../assets/Atlas";
+import type ItemData from "./ItemData";
 
-import dirtPile from "../../assets/items/ruins/12024 Dirt Pile.png";
-import coalSlabs from "../../assets/items/ruins/12225 Coal Slabs.png";
-import rock from "../../assets/items/ruins/15138 Rock.png";
-import tomb from "../../assets/items/ruins/12083 Tomb.png";
-import relicEntrances from "../../assets/items/ruins/12726 Relic Castle Entrances.png";
-import spearPillarRuins from "../../assets/items/ruins/12219 Spear Pillar Ruins.png";
-import ruinsOfAlph from "../../assets/items/ruins/11105 Ruins of Alph Buildings.png";
-import snowpointTemple from "../../assets/items/ruins/12060 Snowpoint Temple.png";
-import amitySquareRuins from "../../assets/items/ruins/12043 Amity Square Ruins.png";
-import relicCastle from "../../assets/items/ruins/12726 Relic Castle.png";
+import ruinImage from "../../assets/items/ruins/ruins.png";
+import ruinAtlasData from "../../assets/items/ruins/ruins.atlas.json";
 
-export const ruinAssets: Asset[] = [
-	{ key: "dirtPile", path: dirtPile },
-	{ key: "coalSlabs", path: coalSlabs },
-	{ key: "rock", path: rock },
-	{ key: "tomb", path: tomb },
-	{ key: "relicEntrances", path: relicEntrances },
-	{ key: "spearPillarRuins", path: spearPillarRuins },
-	{ key: "relicCastle", path: relicCastle },
-	{ key: "ruinsOfAlph", path: ruinsOfAlph },
-	{ key: "snowpointTemple", path: snowpointTemple },
-	{ key: "amitySquareRuins", path: amitySquareRuins },
-];
+export const ruinAtlas: Atlas = {
+	key: "ruins",
+	path: ruinImage,
+	data: ruinAtlasData,
+};
 
-import ItemData from "./ItemData";
-
-export const ruinItems: ItemData[] = [
+const ruinDefinitions: ItemData[] = [
 	{
 		// Tier 1
 		key: "dirtPile",
@@ -291,6 +275,12 @@ export const ruinItems: ItemData[] = [
 		},
 	},
 ];
+
+export const ruinItems: ItemData[] = ruinDefinitions.map(data => ({
+	...data,
+	textureKey: ruinAtlas.key,
+	frame: data.key,
+}));
 
 /*
 console.log("Ruin");

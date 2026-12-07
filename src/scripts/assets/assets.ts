@@ -1,79 +1,79 @@
 import Asset from "./Asset";
+import Atlas from "./Atlas";
 import Spritesheet from "./Spritesheet";
-import Audio from "./Audio";
 
 import misc from "./misc";
-import { pokemonAssets } from "../items/pokemons";
+import { pokemonAtlas } from "../items/pokemons";
 
-import { martAssets } from "../items/marts";
-import { pokeballAssets } from "../items/pokeballs";
-import { potionAssets } from "../items/potions";
+import { martAtlas } from "../items/marts";
+import { pokeballAtlas } from "../items/pokeballs";
+import { potionAtlas } from "../items/potions";
 
-import { ruinAssets } from "../items/ruins";
-import { fossilAssets } from "../items/fossils";
-import { stoneAssets } from "../items/stones";
+import { ruinAtlas } from "../items/ruins";
+import { fossilAtlas } from "../items/fossils";
+import { stoneAtlas } from "../items/stones";
 
-import { constructionAssets } from "../items/constructions";
+import { constructionAtlas } from "../items/constructions";
 // import { vendingAssets } from "../items/vendings";
-import { drinkAssets } from "../items/drinks";
+import { drinkAtlas } from "../items/drinks";
 
-import { centerAssets } from "../items/centers";
+import { centerAtlas } from "../items/centers";
 
-import { treeAssets } from "../items/trees";
-import { berryAssets } from "../items/berries";
-import { edibleAssets } from "../items/edibles";
-import { herbAssets } from "../items/herbs";
+import { treeAtlas } from "../items/trees";
+import { berryAtlas } from "../items/berries";
+import { edibleAtlas } from "../items/edibles";
+import { herbAtlas } from "../items/herbs";
 
-import { driveAssets } from "../items/drives";
-import { techAssets } from "../items/techs";
-import { metalAssets } from "../items/metals";
-import { boatAssets } from "../items/boats";
-import { shellAssets } from "../items/shells";
-import { pearlAssets } from "../items/pearls";
+import { driveAtlas } from "../items/drives";
+import { techAtlas } from "../items/techs";
+import { metalAtlas } from "../items/metals";
+import { boatAtlas } from "../items/boats";
+import { shellAtlas } from "../items/shells";
+import { pearlAtlas } from "../items/pearls";
 
-import { nintendoAssets } from "../items/nintendo";
+import { nintendoAtlas } from "../items/nintendo";
 
-import { chestAssets } from "../items/chests";
-import { experienceAssets } from "../items/experience";
-import { coinAssets } from "../items/coins";
-import { coinChestAssets } from "../items/coinChests";
+import { chestAtlas } from "../items/chests";
+import { experienceAtlas } from "../items/experience";
+import { coinAtlas } from "../items/coins";
 
-const images: Asset[] = misc.concat(
-	pokemonAssets,
+const images: Asset[] = misc;
 
-	martAssets,
-	pokeballAssets,
-	potionAssets,
+const atlases: Atlas[] = [
+	pokemonAtlas,
 
-	ruinAssets,
-	fossilAssets,
-	stoneAssets,
+	martAtlas,
+	pokeballAtlas,
+	potionAtlas,
 
-	constructionAssets,
+	ruinAtlas,
+	fossilAtlas,
+	stoneAtlas,
+
+	constructionAtlas,
 	// vendingAssets,
-	drinkAssets,
+	drinkAtlas,
 
-	centerAssets,
+	centerAtlas,
 
-	treeAssets,
-	berryAssets,
-	edibleAssets,
-	herbAssets,
+	treeAtlas,
+	berryAtlas,
+	edibleAtlas,
+	herbAtlas,
 
-	driveAssets,
-	techAssets,
-	metalAssets,
-	boatAssets,
-	shellAssets,
-	pearlAssets,
+	driveAtlas,
+	techAtlas,
+	metalAtlas,
+	boatAtlas,
+	shellAtlas,
+	pearlAtlas,
 
-	nintendoAssets,
+	nintendoAtlas,
 
-	chestAssets,
-	experienceAssets,
-	coinAssets,
-	coinChestAssets,
-);
+	chestAtlas,
+	experienceAtlas,
+	coinAtlas,
+];
 
 import tileset from "../../assets/misc/tileset64.png";
 import timerArc from "../../assets/misc/timer/timer_arc.png";
@@ -111,4 +111,4 @@ const spritesheets: Spritesheet[] = [
 
 import sounds from "./sounds";
 
-export { images, spritesheets, sounds };
+export { images, atlases, spritesheets, sounds };
