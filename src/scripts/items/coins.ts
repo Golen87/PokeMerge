@@ -20,26 +20,26 @@ export const coinItems: ItemData[] = [
 	{
 		key: "coin1",
 		name: "Gold Coin",
-		// 1 or 3
+		collectible: { resource: "gold", amount: 3 },
 	},
 	{
 		key: "coin2",
 		name: "Gold Coins",
-		// 3 or 8
+		collectible: { resource: "gold", amount: 8 },
 	},
 	{
 		key: "coin3",
 		name: "Gold Coins",
-		// 8 or 20
+		collectible: { resource: "gold", amount: 20 },
 	},
 	{
 		key: "coin4",
 		name: "Gold Coins",
-		// 20 or 50
+		collectible: { resource: "gold", amount: 50 },
 	},
 	{
 		key: "coin5",
 		name: "Gold Coins",
-		// 50 or 120
+		collectible: { resource: "gold", amount: 120 },
 	},
 ];

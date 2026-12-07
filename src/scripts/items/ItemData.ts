@@ -1,4 +1,5 @@
 import type { ItemCategory } from "../items";
+import type { CollectionResource } from "../GameState";
 import type { ItemAbility } from "../components/abilities";
 
 export interface Item {
@@ -10,7 +11,6 @@ export default interface ItemData {
 	key: string;
 	name: string;
 	scale?: number;
-	ability?: ItemAbility;
 	generator?: {
 		maxCharges: number;
 		rechargeCount?: number;
@@ -27,4 +27,9 @@ export default interface ItemData {
 		rechargeTime: number;
 		item: Item;
 	};
+	collectible?: {
+		resource: CollectionResource;
+		amount: number;
+	};
+	ability?: ItemAbility;
 }

@@ -17,9 +17,34 @@ export const experienceAssets: Asset[] = [
 import ItemData from "./ItemData";
 
 export const experienceItems: ItemData[] = [
-	{ key: "soothingCrystal",		scale: 1.45,	name: "Experience" },
-	{ key: "greatSoothingCrystal",	scale: 1.45,	name: "Experience" },
-	{ key: "ultraSoothingCrystal",	scale: 1.40,	name: "Experience" },
-	{ key: "soothingStone",			scale: 1.40,	name: "Experience" },
-	{ key: "soothingExtract",		scale: 1.65,	name: "Experience" },
+	{
+		key: "soothingCrystal",
+		scale: 1.45,
+		name: "Experience",
+		collectible: { resource: "experience", amount: 1 },
+	},
+	{
+		key: "greatSoothingCrystal",
+		scale: 1.45,
+		name: "Experience",
+		collectible: { resource: "experience", amount: 3 },
+	},
+	{
+		key: "ultraSoothingCrystal",
+		scale: 1.4,
+		name: "Experience",
+		collectible: { resource: "experience", amount: 8 },
+	},
+	{
+		key: "soothingStone",
+		scale: 1.4,
+		name: "Experience",
+		collectible: { resource: "experience", amount: 20 },
+	},
+	{
+		key: "soothingExtract",
+		scale: 1.65,
+		name: "Experience",
+		collectible: { resource: "experience", amount: 50 },
+	},
 ];

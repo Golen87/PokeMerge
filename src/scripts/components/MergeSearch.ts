@@ -114,12 +114,11 @@ export function findMergePair(
 	const candidates = context.items.filter((item) =>
 		canUseItem(item, context, policy),
 	);
-	const priority = (item: Item) =>
-		item.category == "experience" || item.category == "coin" ? 0 : 1;
+	const priority = (item: Item) => item.itemData.collectible ? 0 : 1;
 	const distance = (item: Item) =>
 		Math.hypot(item.slot.x - context.origin.x, item.slot.y - context.origin.y);
 
-	// Hints favor freeing grass. Both policies then prefer resources, lower tiers,
+	// Hints favor freeing grass. Both policies then prefer collectibles, lower tiers,
 	// and proximity to the origin. Shuffle first to break otherwise equal ties.
 	Phaser.Math.RND.shuffle(candidates);
 	candidates.sort(

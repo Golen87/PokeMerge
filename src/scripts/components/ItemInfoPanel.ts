@@ -234,22 +234,15 @@ export class ItemInfoPanel extends Phaser.GameObjects.Container {
 				this.preview_center.setItem(this.selected.itemData, { tier: this.selected.tier, category: this.selected.category });
 			}
 
-			if (this.selected.category == "experience") {
-				let points = [1, 3, 8, 20, 50][this.selected.tier-1];
+			const collectible = this.selected.itemData.collectible;
+			if (collectible) {
+				const resourceName = collectible.resource == "gold" ? "Gold" : "Experience";
+				const reward = `${collectible.amount} ${resourceName}`;
 				if (next) {
-					this.itemDesc.setText(`Merge this item to the next rank or tap to collect ${points} Experience.`);
+					this.itemDesc.setText(`Merge this item to the next rank or tap to collect ${reward}.`);
 				}
 				else {
-					this.itemDesc.setText(`Tap to collect ${points} Experience. This item is at max rank.`);
-				}
-			}
-			else if (this.selected.category == "coin") {
-				let points = [1, 3, 8, 20, 50][this.selected.tier-1];
-				if (next) {
-					this.itemDesc.setText(`Merge this item to the next rank or tap to collect ${points} Gold.`);
-				}
-				else {
-					this.itemDesc.setText(`Tap to collect ${points} Gold. This item is at max rank.`);
+					this.itemDesc.setText(`Tap to collect ${reward}. This item is at max rank.`);
 				}
 			}
 			else if (next) {

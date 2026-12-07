@@ -4,7 +4,7 @@ import type { Item } from "../items/ItemData";
 export function getMergeRewards(input: Item): Item[] {
 	const rewards: Item[] = [];
 
-	if (input.tier >= 5 && input.category != "experience") {
+	if (input.tier >= 4 && input.category != "experience") {
 		rewards.push({ category: "experience", tier: 1 });
 	}
 
