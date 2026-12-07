@@ -1,0 +1,230 @@
+{
+	"textures": [
+		{
+			"image": "berries.png",
+			"format": "RGBA8888",
+			"size": {
+				"w": 512,
+				"h": 512
+			},
+			"scale": 1,
+			"frames": [
+				{
+					"filename": "blukBerry",
+					"frame": {
+						"x": 3,
+						"y": 97,
+						"w": 87,
+						"h": 90
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 20,
+						"y": 19,
+						"w": 87,
+						"h": 90
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "cheriBerry",
+					"frame": {
+						"x": 99,
+						"y": 3,
+						"w": 90,
+						"h": 84
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 19,
+						"y": 22,
+						"w": 90,
+						"h": 84
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "enigmaBerry",
+					"frame": {
+						"x": 3,
+						"y": 285,
+						"w": 90,
+						"h": 82
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 19,
+						"y": 23,
+						"w": 90,
+						"h": 82
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "grepaBerry",
+					"frame": {
+						"x": 291,
+						"y": 3,
+						"w": 72,
+						"h": 90
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 28,
+						"y": 19,
+						"w": 72,
+						"h": 90
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "leppaBerry",
+					"frame": {
+						"x": 195,
+						"y": 91,
+						"w": 62,
+						"h": 90
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 33,
+						"y": 19,
+						"w": 62,
+						"h": 90
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "oranBerry",
+					"frame": {
+						"x": 3,
+						"y": 373,
+						"w": 90,
+						"h": 82
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 19,
+						"y": 23,
+						"w": 90,
+						"h": 82
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "pechaBerry",
+					"frame": {
+						"x": 3,
+						"y": 193,
+						"w": 90,
+						"h": 86
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 19,
+						"y": 21,
+						"w": 90,
+						"h": 86
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "persimBerry",
+					"frame": {
+						"x": 3,
+						"y": 3,
+						"w": 90,
+						"h": 88
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 19,
+						"y": 20,
+						"w": 90,
+						"h": 88
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "rawstBerry",
+					"frame": {
+						"x": 96,
+						"y": 97,
+						"w": 86,
+						"h": 90
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 21,
+						"y": 19,
+						"w": 86,
+						"h": 90
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "tangaBerry",
+					"frame": {
+						"x": 195,
+						"y": 3,
+						"w": 90,
+						"h": 82
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 19,
+						"y": 23,
+						"w": 90,
+						"h": 82
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				}
+			]
+		}
+	],
+	"meta": {
+		"app": "PokeMerge atlas generator",
+		"version": "1",
+		"name": "berries"
+	}
+}

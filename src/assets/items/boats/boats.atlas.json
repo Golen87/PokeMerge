@@ -1,0 +1,230 @@
+{
+	"textures": [
+		{
+			"image": "boats.png",
+			"format": "RGBA8888",
+			"size": {
+				"w": 1024,
+				"h": 1024
+			},
+			"scale": 1,
+			"frames": [
+				{
+					"filename": "aetherFoundationBoat",
+					"frame": {
+						"x": 265,
+						"y": 169,
+						"w": 250,
+						"h": 131
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 3,
+						"y": 70,
+						"w": 250,
+						"h": 131
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				},
+				{
+					"filename": "boat",
+					"frame": {
+						"x": 3,
+						"y": 243,
+						"w": 240,
+						"h": 128
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 8,
+						"y": 72,
+						"w": 240,
+						"h": 128
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				},
+				{
+					"filename": "kukuisBoat",
+					"frame": {
+						"x": 785,
+						"y": 3,
+						"w": 181,
+						"h": 242
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 33,
+						"y": 248,
+						"w": 181,
+						"h": 242
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 512
+					}
+				},
+				{
+					"filename": "laprasBoat",
+					"frame": {
+						"x": 3,
+						"y": 3,
+						"w": 256,
+						"h": 234
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 11,
+						"w": 256,
+						"h": 234
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				},
+				{
+					"filename": "ssAnne",
+					"frame": {
+						"x": 527,
+						"y": 3,
+						"w": 252,
+						"h": 153
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 2,
+						"y": 51,
+						"w": 252,
+						"h": 153
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				},
+				{
+					"filename": "ssAqua",
+					"frame": {
+						"x": 265,
+						"y": 3,
+						"w": 256,
+						"h": 160
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 48,
+						"w": 256,
+						"h": 160
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				},
+				{
+					"filename": "tetrapod",
+					"frame": {
+						"x": 249,
+						"y": 306,
+						"w": 194,
+						"h": 214
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 26,
+						"y": 27,
+						"w": 194,
+						"h": 214
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				},
+				{
+					"filename": "umbrellaTable",
+					"frame": {
+						"x": 3,
+						"y": 377,
+						"w": 158,
+						"h": 213
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 49,
+						"y": 24,
+						"w": 158,
+						"h": 213
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				},
+				{
+					"filename": "violetCityBridge",
+					"frame": {
+						"x": 527,
+						"y": 162,
+						"w": 250,
+						"h": 160
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 3,
+						"y": 68,
+						"w": 250,
+						"h": 160
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				},
+				{
+					"filename": "yacht",
+					"frame": {
+						"x": 783,
+						"y": 251,
+						"w": 152,
+						"h": 237
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 47,
+						"y": 248,
+						"w": 152,
+						"h": 237
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 512
+					}
+				}
+			]
+		}
+	],
+	"meta": {
+		"app": "PokeMerge atlas generator",
+		"version": "1",
+		"name": "boats"
+	}
+}

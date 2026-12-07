@@ -1,0 +1,167 @@
+{
+	"textures": [
+		{
+			"image": "nintendo.png",
+			"format": "RGBA8888",
+			"size": {
+				"w": 1024,
+				"h": 512
+			},
+			"scale": 1,
+			"frames": [
+				{
+					"filename": "gameboy",
+					"frame": {
+						"x": 256,
+						"y": 3,
+						"w": 238,
+						"h": 219
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 9,
+						"y": 20,
+						"w": 238,
+						"h": 219
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				},
+				{
+					"filename": "n64",
+					"frame": {
+						"x": 497,
+						"y": 228,
+						"w": 235,
+						"h": 182
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 8,
+						"y": 37,
+						"w": 235,
+						"h": 182
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				},
+				{
+					"filename": "nes",
+					"frame": {
+						"x": 738,
+						"y": 3,
+						"w": 233,
+						"h": 148
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 12,
+						"y": 62,
+						"w": 233,
+						"h": 148
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				},
+				{
+					"filename": "snes",
+					"frame": {
+						"x": 251,
+						"y": 350,
+						"w": 240,
+						"h": 159
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 9,
+						"y": 49,
+						"w": 240,
+						"h": 159
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				},
+				{
+					"filename": "switch",
+					"frame": {
+						"x": 3,
+						"y": 350,
+						"w": 242,
+						"h": 135
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 5,
+						"y": 65,
+						"w": 242,
+						"h": 135
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				},
+				{
+					"filename": "threeds",
+					"frame": {
+						"x": 3,
+						"y": 154,
+						"w": 246,
+						"h": 190
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 6,
+						"y": 30,
+						"w": 246,
+						"h": 190
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				},
+				{
+					"filename": "wii_u",
+					"frame": {
+						"x": 3,
+						"y": 3,
+						"w": 247,
+						"h": 145
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 4,
+						"y": 58,
+						"w": 247,
+						"h": 145
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				}
+			]
+		}
+	],
+	"meta": {
+		"app": "PokeMerge atlas generator",
+		"version": "1",
+		"name": "nintendo"
+	}
+}

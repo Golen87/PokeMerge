@@ -1,0 +1,272 @@
+{
+	"textures": [
+		{
+			"image": "pokeballs.png",
+			"format": "RGBA8888",
+			"size": {
+				"w": 1024,
+				"h": 512
+			},
+			"scale": 1,
+			"frames": [
+				{
+					"filename": "beastBall",
+					"frame": {
+						"x": 3,
+						"y": 3,
+						"w": 128,
+						"h": 128
+					},
+					"rotated": false,
+					"trimmed": false,
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 0,
+						"w": 128,
+						"h": 128
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "friendBall",
+					"frame": {
+						"x": 3,
+						"y": 137,
+						"w": 128,
+						"h": 128
+					},
+					"rotated": false,
+					"trimmed": false,
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 0,
+						"w": 128,
+						"h": 128
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "greatBall",
+					"frame": {
+						"x": 3,
+						"y": 271,
+						"w": 128,
+						"h": 128
+					},
+					"rotated": false,
+					"trimmed": false,
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 0,
+						"w": 128,
+						"h": 128
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "loveBall",
+					"frame": {
+						"x": 137,
+						"y": 3,
+						"w": 128,
+						"h": 128
+					},
+					"rotated": false,
+					"trimmed": false,
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 0,
+						"w": 128,
+						"h": 128
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "luxuryBall",
+					"frame": {
+						"x": 137,
+						"y": 137,
+						"w": 128,
+						"h": 128
+					},
+					"rotated": false,
+					"trimmed": false,
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 0,
+						"w": 128,
+						"h": 128
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "masterBall",
+					"frame": {
+						"x": 137,
+						"y": 271,
+						"w": 128,
+						"h": 128
+					},
+					"rotated": false,
+					"trimmed": false,
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 0,
+						"w": 128,
+						"h": 128
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "netBall",
+					"frame": {
+						"x": 271,
+						"y": 3,
+						"w": 128,
+						"h": 128
+					},
+					"rotated": false,
+					"trimmed": false,
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 0,
+						"w": 128,
+						"h": 128
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "pokeBall",
+					"frame": {
+						"x": 271,
+						"y": 137,
+						"w": 128,
+						"h": 128
+					},
+					"rotated": false,
+					"trimmed": false,
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 0,
+						"w": 128,
+						"h": 128
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "premierBall",
+					"frame": {
+						"x": 271,
+						"y": 271,
+						"w": 128,
+						"h": 128
+					},
+					"rotated": false,
+					"trimmed": false,
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 0,
+						"w": 128,
+						"h": 128
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "quickBall",
+					"frame": {
+						"x": 405,
+						"y": 3,
+						"w": 128,
+						"h": 128
+					},
+					"rotated": false,
+					"trimmed": false,
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 0,
+						"w": 128,
+						"h": 128
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "timerBall",
+					"frame": {
+						"x": 405,
+						"y": 271,
+						"w": 128,
+						"h": 125
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 3,
+						"w": 128,
+						"h": 125
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "ultraBall",
+					"frame": {
+						"x": 405,
+						"y": 137,
+						"w": 128,
+						"h": 128
+					},
+					"rotated": false,
+					"trimmed": false,
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 0,
+						"w": 128,
+						"h": 128
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				}
+			]
+		}
+	],
+	"meta": {
+		"app": "PokeMerge atlas generator",
+		"version": "1",
+		"name": "pokeballs"
+	}
+}

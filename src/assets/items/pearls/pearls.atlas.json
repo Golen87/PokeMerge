@@ -1,0 +1,146 @@
+{
+	"textures": [
+		{
+			"image": "pearls.png",
+			"format": "RGBA8888",
+			"size": {
+				"w": 256,
+				"h": 256
+			},
+			"scale": 1,
+			"frames": [
+				{
+					"filename": "bigNugget",
+					"frame": {
+						"x": 73,
+						"y": 195,
+						"w": 53,
+						"h": 54
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 5,
+						"y": 5,
+						"w": 53,
+						"h": 54
+					},
+					"sourceSize": {
+						"w": 64,
+						"h": 64
+					}
+				},
+				{
+					"filename": "bigPearl",
+					"frame": {
+						"x": 3,
+						"y": 3,
+						"w": 90,
+						"h": 90
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 19,
+						"y": 19,
+						"w": 90,
+						"h": 90
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "nugget",
+					"frame": {
+						"x": 195,
+						"y": 3,
+						"w": 43,
+						"h": 43
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 10,
+						"y": 10,
+						"w": 43,
+						"h": 43
+					},
+					"sourceSize": {
+						"w": 64,
+						"h": 64
+					}
+				},
+				{
+					"filename": "pearl",
+					"frame": {
+						"x": 99,
+						"y": 3,
+						"w": 90,
+						"h": 90
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 19,
+						"y": 19,
+						"w": 90,
+						"h": 90
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "pearlString",
+					"frame": {
+						"x": 3,
+						"y": 195,
+						"w": 64,
+						"h": 30
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 17,
+						"w": 64,
+						"h": 30
+					},
+					"sourceSize": {
+						"w": 64,
+						"h": 64
+					}
+				},
+				{
+					"filename": "starPiece",
+					"frame": {
+						"x": 3,
+						"y": 99,
+						"w": 83,
+						"h": 90
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 22,
+						"y": 19,
+						"w": 83,
+						"h": 90
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				}
+			]
+		}
+	],
+	"meta": {
+		"app": "PokeMerge atlas generator",
+		"version": "1",
+		"name": "pearls"
+	}
+}

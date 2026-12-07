@@ -1,0 +1,272 @@
+{
+	"textures": [
+		{
+			"image": "fossils.png",
+			"format": "RGBA8888",
+			"size": {
+				"w": 512,
+				"h": 256
+			},
+			"scale": 1,
+			"frames": [
+				{
+					"filename": "armorFossil",
+					"frame": {
+						"x": 3,
+						"y": 99,
+						"w": 90,
+						"h": 87
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 19,
+						"y": 20,
+						"w": 90,
+						"h": 87
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "clawFossil",
+					"frame": {
+						"x": 379,
+						"y": 3,
+						"w": 90,
+						"h": 82
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 19,
+						"y": 23,
+						"w": 90,
+						"h": 82
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "coverFossil",
+					"frame": {
+						"x": 70,
+						"y": 195,
+						"w": 61,
+						"h": 57
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 1,
+						"y": 3,
+						"w": 61,
+						"h": 57
+					},
+					"sourceSize": {
+						"w": 64,
+						"h": 64
+					}
+				},
+				{
+					"filename": "domeFossil",
+					"frame": {
+						"x": 97,
+						"y": 3,
+						"w": 87,
+						"h": 90
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 21,
+						"y": 19,
+						"w": 87,
+						"h": 90
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "helixFossil",
+					"frame": {
+						"x": 99,
+						"y": 99,
+						"w": 87,
+						"h": 90
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 20,
+						"y": 19,
+						"w": 87,
+						"h": 90
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "jawFossil",
+					"frame": {
+						"x": 192,
+						"y": 189,
+						"w": 59,
+						"h": 60
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 3,
+						"y": 0,
+						"w": 59,
+						"h": 60
+					},
+					"sourceSize": {
+						"w": 64,
+						"h": 64
+					}
+				},
+				{
+					"filename": "oldAmber",
+					"frame": {
+						"x": 192,
+						"y": 99,
+						"w": 90,
+						"h": 84
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 19,
+						"y": 22,
+						"w": 90,
+						"h": 84
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "plumeFossil",
+					"frame": {
+						"x": 257,
+						"y": 189,
+						"w": 55,
+						"h": 53
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 4,
+						"y": 5,
+						"w": 55,
+						"h": 53
+					},
+					"sourceSize": {
+						"w": 64,
+						"h": 64
+					}
+				},
+				{
+					"filename": "rareBone",
+					"frame": {
+						"x": 190,
+						"y": 3,
+						"w": 87,
+						"h": 90
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 21,
+						"y": 19,
+						"w": 87,
+						"h": 90
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "rootFossil",
+					"frame": {
+						"x": 3,
+						"y": 3,
+						"w": 88,
+						"h": 90
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 20,
+						"y": 18,
+						"w": 88,
+						"h": 90
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "sailFossil",
+					"frame": {
+						"x": 3,
+						"y": 195,
+						"w": 61,
+						"h": 58
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 2,
+						"y": 1,
+						"w": 61,
+						"h": 58
+					},
+					"sourceSize": {
+						"w": 64,
+						"h": 64
+					}
+				},
+				{
+					"filename": "skullFossil",
+					"frame": {
+						"x": 283,
+						"y": 3,
+						"w": 90,
+						"h": 84
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 19,
+						"y": 22,
+						"w": 90,
+						"h": 84
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				}
+			]
+		}
+	],
+	"meta": {
+		"app": "PokeMerge atlas generator",
+		"version": "1",
+		"name": "fossils"
+	}
+}

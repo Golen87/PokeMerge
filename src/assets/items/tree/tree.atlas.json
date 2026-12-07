@@ -1,0 +1,188 @@
+{
+	"textures": [
+		{
+			"image": "tree.png",
+			"format": "RGBA8888",
+			"size": {
+				"w": 2048,
+				"h": 1024
+			},
+			"scale": 1,
+			"frames": [
+				{
+					"filename": "berryTree",
+					"frame": {
+						"x": 3,
+						"y": 473,
+						"w": 235,
+						"h": 462
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 151,
+						"y": 4,
+						"w": 235,
+						"h": 462
+					},
+					"sourceSize": {
+						"w": 512,
+						"h": 512
+					}
+				},
+				{
+					"filename": "bigPlant",
+					"frame": {
+						"x": 800,
+						"y": 3,
+						"w": 299,
+						"h": 399
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 104,
+						"y": 38,
+						"w": 299,
+						"h": 399
+					},
+					"sourceSize": {
+						"w": 512,
+						"h": 512
+					}
+				},
+				{
+					"filename": "fruitTree",
+					"frame": {
+						"x": 660,
+						"y": 455,
+						"w": 339,
+						"h": 436
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 80,
+						"y": 14,
+						"w": 339,
+						"h": 436
+					},
+					"sourceSize": {
+						"w": 512,
+						"h": 512
+					}
+				},
+				{
+					"filename": "grandTree",
+					"frame": {
+						"x": 3,
+						"y": 3,
+						"w": 475,
+						"h": 464
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 20,
+						"y": 2,
+						"w": 475,
+						"h": 464
+					},
+					"sourceSize": {
+						"w": 512,
+						"h": 512
+					}
+				},
+				{
+					"filename": "richMulch",
+					"frame": {
+						"x": 3,
+						"y": 941,
+						"w": 50,
+						"h": 54
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 7,
+						"y": 5,
+						"w": 50,
+						"h": 54
+					},
+					"sourceSize": {
+						"w": 64,
+						"h": 64
+					}
+				},
+				{
+					"filename": "sapling",
+					"frame": {
+						"x": 1005,
+						"y": 408,
+						"w": 191,
+						"h": 234
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 32,
+						"y": 0,
+						"w": 191,
+						"h": 234
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				},
+				{
+					"filename": "simsTree",
+					"frame": {
+						"x": 244,
+						"y": 473,
+						"w": 410,
+						"h": 447
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 61,
+						"y": 4,
+						"w": 410,
+						"h": 447
+					},
+					"sourceSize": {
+						"w": 512,
+						"h": 512
+					}
+				},
+				{
+					"filename": "sprout",
+					"frame": {
+						"x": 484,
+						"y": 3,
+						"w": 310,
+						"h": 446
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 106,
+						"y": 10,
+						"w": 310,
+						"h": 446
+					},
+					"sourceSize": {
+						"w": 512,
+						"h": 512
+					}
+				}
+			]
+		}
+	],
+	"meta": {
+		"app": "PokeMerge atlas generator",
+		"version": "1",
+		"name": "tree"
+	}
+}

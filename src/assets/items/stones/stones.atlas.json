@@ -1,0 +1,230 @@
+{
+	"textures": [
+		{
+			"image": "stones.png",
+			"format": "RGBA8888",
+			"size": {
+				"w": 512,
+				"h": 256
+			},
+			"scale": 1,
+			"frames": [
+				{
+					"filename": "dawnStone",
+					"frame": {
+						"x": 195,
+						"y": 99,
+						"w": 88,
+						"h": 90
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 20,
+						"y": 19,
+						"w": 88,
+						"h": 90
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "duskStone",
+					"frame": {
+						"x": 322,
+						"y": 3,
+						"w": 85,
+						"h": 90
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 22,
+						"y": 19,
+						"w": 85,
+						"h": 90
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "fireStone",
+					"frame": {
+						"x": 133,
+						"y": 3,
+						"w": 89,
+						"h": 90
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 19,
+						"y": 19,
+						"w": 89,
+						"h": 90
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "iceStone",
+					"frame": {
+						"x": 3,
+						"y": 3,
+						"w": 124,
+						"h": 121
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 2,
+						"y": 3,
+						"w": 124,
+						"h": 121
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "leafStone",
+					"frame": {
+						"x": 413,
+						"y": 90,
+						"w": 79,
+						"h": 90
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 25,
+						"y": 19,
+						"w": 79,
+						"h": 90
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "moonStone",
+					"frame": {
+						"x": 413,
+						"y": 3,
+						"w": 90,
+						"h": 81
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 19,
+						"y": 23,
+						"w": 90,
+						"h": 81
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "shinyStone",
+					"frame": {
+						"x": 3,
+						"y": 130,
+						"w": 90,
+						"h": 90
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 19,
+						"y": 19,
+						"w": 90,
+						"h": 90
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "sunStone",
+					"frame": {
+						"x": 99,
+						"y": 130,
+						"w": 90,
+						"h": 90
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 19,
+						"y": 19,
+						"w": 90,
+						"h": 90
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "thunderStone",
+					"frame": {
+						"x": 289,
+						"y": 99,
+						"w": 87,
+						"h": 90
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 21,
+						"y": 19,
+						"w": 87,
+						"h": 90
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "waterStone",
+					"frame": {
+						"x": 228,
+						"y": 3,
+						"w": 88,
+						"h": 90
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 20,
+						"y": 19,
+						"w": 88,
+						"h": 90
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				}
+			]
+		}
+	],
+	"meta": {
+		"app": "PokeMerge atlas generator",
+		"version": "1",
+		"name": "stones"
+	}
+}

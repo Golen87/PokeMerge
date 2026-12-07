@@ -1,0 +1,209 @@
+{
+	"textures": [
+		{
+			"image": "herbs.png",
+			"format": "RGBA8888",
+			"size": {
+				"w": 512,
+				"h": 512
+			},
+			"scale": 1,
+			"frames": [
+				{
+					"filename": "basil",
+					"frame": {
+						"x": 289,
+						"y": 153,
+						"w": 140,
+						"h": 132
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 64,
+						"y": 68,
+						"w": 140,
+						"h": 132
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				},
+				{
+					"filename": "casterFern",
+					"frame": {
+						"x": 157,
+						"y": 433,
+						"w": 69,
+						"h": 75
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 30,
+						"y": 27,
+						"w": 69,
+						"h": 75
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "herbaMystica",
+					"frame": {
+						"x": 289,
+						"y": 3,
+						"w": 152,
+						"h": 144
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 56,
+						"y": 60,
+						"w": 152,
+						"h": 144
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				},
+				{
+					"filename": "laxIncense",
+					"frame": {
+						"x": 149,
+						"y": 161,
+						"w": 89,
+						"h": 90
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 19,
+						"y": 19,
+						"w": 89,
+						"h": 90
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "mintSpeed",
+					"frame": {
+						"x": 3,
+						"y": 387,
+						"w": 148,
+						"h": 104
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 56,
+						"y": 80,
+						"w": 148,
+						"h": 104
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				},
+				{
+					"filename": "mirrorHerb",
+					"frame": {
+						"x": 3,
+						"y": 225,
+						"w": 140,
+						"h": 156
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 60,
+						"y": 52,
+						"w": 140,
+						"h": 156
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				},
+				{
+					"filename": "pungentRoot",
+					"frame": {
+						"x": 3,
+						"y": 3,
+						"w": 126,
+						"h": 216
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 65,
+						"y": 0,
+						"w": 126,
+						"h": 216
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				},
+				{
+					"filename": "revivalHerb",
+					"frame": {
+						"x": 135,
+						"y": 3,
+						"w": 148,
+						"h": 152
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 56,
+						"y": 56,
+						"w": 148,
+						"h": 152
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				},
+				{
+					"filename": "watercress",
+					"frame": {
+						"x": 157,
+						"y": 291,
+						"w": 136,
+						"h": 136
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 60,
+						"y": 64,
+						"w": 136,
+						"h": 136
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				}
+			]
+		}
+	],
+	"meta": {
+		"app": "PokeMerge atlas generator",
+		"version": "1",
+		"name": "herbs"
+	}
+}

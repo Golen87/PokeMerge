@@ -1,0 +1,146 @@
+{
+	"textures": [
+		{
+			"image": "metal.png",
+			"format": "RGBA8888",
+			"size": {
+				"w": 512,
+				"h": 256
+			},
+			"scale": 1,
+			"frames": [
+				{
+					"filename": "dragonFang",
+					"frame": {
+						"x": 184,
+						"y": 3,
+						"w": 76,
+						"h": 90
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 26,
+						"y": 19,
+						"w": 76,
+						"h": 90
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "gripClaw",
+					"frame": {
+						"x": 3,
+						"y": 3,
+						"w": 87,
+						"h": 90
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 20,
+						"y": 19,
+						"w": 87,
+						"h": 90
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "razorClaw",
+					"frame": {
+						"x": 3,
+						"y": 99,
+						"w": 90,
+						"h": 87
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 19,
+						"y": 20,
+						"w": 90,
+						"h": 87
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "razorFang",
+					"frame": {
+						"x": 96,
+						"y": 3,
+						"w": 82,
+						"h": 90
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 23,
+						"y": 19,
+						"w": 82,
+						"h": 90
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "sootheBell",
+					"frame": {
+						"x": 195,
+						"y": 99,
+						"w": 68,
+						"h": 90
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 30,
+						"y": 19,
+						"w": 68,
+						"h": 90
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "twistedSpoon",
+					"frame": {
+						"x": 99,
+						"y": 99,
+						"w": 90,
+						"h": 80
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 19,
+						"y": 24,
+						"w": 90,
+						"h": 80
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				}
+			]
+		}
+	],
+	"meta": {
+		"app": "PokeMerge atlas generator",
+		"version": "1",
+		"name": "metal"
+	}
+}

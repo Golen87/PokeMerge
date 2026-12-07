@@ -1,0 +1,230 @@
+{
+	"textures": [
+		{
+			"image": "marts.png",
+			"format": "RGBA8888",
+			"size": {
+				"w": 1024,
+				"h": 1024
+			},
+			"scale": 1,
+			"frames": [
+				{
+					"filename": "celadonStore",
+					"frame": {
+						"x": 229,
+						"y": 272,
+						"w": 232,
+						"h": 239
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 12,
+						"y": 257,
+						"w": 232,
+						"h": 239
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 512
+					}
+				},
+				{
+					"filename": "foreignBuilding",
+					"frame": {
+						"x": 3,
+						"y": 3,
+						"w": 202,
+						"h": 294
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 31,
+						"y": 206,
+						"w": 202,
+						"h": 294
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 512
+					}
+				},
+				{
+					"filename": "goldenrodStore",
+					"frame": {
+						"x": 3,
+						"y": 303,
+						"w": 220,
+						"h": 290
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 18,
+						"y": 220,
+						"w": 220,
+						"h": 290
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 512
+					}
+				},
+				{
+					"filename": "kantoPokemonGyms",
+					"frame": {
+						"x": 3,
+						"y": 599,
+						"w": 246,
+						"h": 201
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 6,
+						"y": 33,
+						"w": 246,
+						"h": 201
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				},
+				{
+					"filename": "pokeMartDP",
+					"frame": {
+						"x": 255,
+						"y": 517,
+						"w": 185,
+						"h": 188
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 37,
+						"y": 38,
+						"w": 185,
+						"h": 188
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				},
+				{
+					"filename": "pokeMartHGSS",
+					"frame": {
+						"x": 334,
+						"y": 711,
+						"w": 185,
+						"h": 186
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 46,
+						"y": 30,
+						"w": 185,
+						"h": 186
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				},
+				{
+					"filename": "pokeMartShelves",
+					"frame": {
+						"x": 133,
+						"y": 806,
+						"w": 195,
+						"h": 169
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 26,
+						"y": 50,
+						"w": 195,
+						"h": 169
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				},
+				{
+					"filename": "pokeMartSign",
+					"frame": {
+						"x": 444,
+						"y": 3,
+						"w": 118,
+						"h": 234
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 72,
+						"y": 245,
+						"w": 118,
+						"h": 234
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 512
+					}
+				},
+				{
+					"filename": "silphCo",
+					"frame": {
+						"x": 211,
+						"y": 3,
+						"w": 227,
+						"h": 263
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 14,
+						"y": 244,
+						"w": 227,
+						"h": 263
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 512
+					}
+				},
+				{
+					"filename": "trainerTips",
+					"frame": {
+						"x": 3,
+						"y": 806,
+						"w": 124,
+						"h": 198
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 65,
+						"y": 34,
+						"w": 124,
+						"h": 198
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				}
+			]
+		}
+	],
+	"meta": {
+		"app": "PokeMerge atlas generator",
+		"version": "1",
+		"name": "marts"
+	}
+}

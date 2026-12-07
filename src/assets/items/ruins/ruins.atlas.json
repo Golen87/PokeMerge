@@ -1,0 +1,230 @@
+{
+	"textures": [
+		{
+			"image": "ruins.png",
+			"format": "RGBA8888",
+			"size": {
+				"w": 1024,
+				"h": 1024
+			},
+			"scale": 1,
+			"frames": [
+				{
+					"filename": "amitySquareRuins",
+					"frame": {
+						"x": 3,
+						"y": 3,
+						"w": 169,
+						"h": 305
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 48,
+						"y": 184,
+						"w": 169,
+						"h": 305
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 512
+					}
+				},
+				{
+					"filename": "coalSlabs",
+					"frame": {
+						"x": 172,
+						"y": 314,
+						"w": 222,
+						"h": 182
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 18,
+						"y": 45,
+						"w": 222,
+						"h": 182
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				},
+				{
+					"filename": "dirtPile",
+					"frame": {
+						"x": 400,
+						"y": 198,
+						"w": 183,
+						"h": 203
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 34,
+						"y": 37,
+						"w": 183,
+						"h": 203
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				},
+				{
+					"filename": "relicCastle",
+					"frame": {
+						"x": 3,
+						"y": 314,
+						"w": 163,
+						"h": 245
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 46,
+						"y": 0,
+						"w": 163,
+						"h": 245
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				},
+				{
+					"filename": "relicEntrances",
+					"frame": {
+						"x": 3,
+						"y": 781,
+						"w": 242,
+						"h": 141
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 7,
+						"y": 69,
+						"w": 242,
+						"h": 141
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				},
+				{
+					"filename": "rock",
+					"frame": {
+						"x": 178,
+						"y": 3,
+						"w": 164,
+						"h": 211
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 34,
+						"y": 23,
+						"w": 164,
+						"h": 211
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				},
+				{
+					"filename": "ruinsOfAlph",
+					"frame": {
+						"x": 251,
+						"y": 781,
+						"w": 222,
+						"h": 195
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 15,
+						"y": 34,
+						"w": 222,
+						"h": 195
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				},
+				{
+					"filename": "snowpointTemple",
+					"frame": {
+						"x": 3,
+						"y": 565,
+						"w": 243,
+						"h": 210
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 4,
+						"y": 38,
+						"w": 243,
+						"h": 210
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				},
+				{
+					"filename": "spearPillarRuins",
+					"frame": {
+						"x": 252,
+						"y": 502,
+						"w": 217,
+						"h": 168
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 19,
+						"y": 38,
+						"w": 217,
+						"h": 168
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				},
+				{
+					"filename": "tomb",
+					"frame": {
+						"x": 348,
+						"y": 3,
+						"w": 204,
+						"h": 189
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 24,
+						"y": 50,
+						"w": 204,
+						"h": 189
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				}
+			]
+		}
+	],
+	"meta": {
+		"app": "PokeMerge atlas generator",
+		"version": "1",
+		"name": "ruins"
+	}
+}

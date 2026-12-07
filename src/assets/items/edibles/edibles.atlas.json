@@ -1,0 +1,209 @@
+{
+	"textures": [
+		{
+			"image": "edibles.png",
+			"format": "RGBA8888",
+			"size": {
+				"w": 512,
+				"h": 256
+			},
+			"scale": 1,
+			"frames": [
+				{
+					"filename": "absorbBulb",
+					"frame": {
+						"x": 71,
+						"y": 195,
+						"w": 45,
+						"h": 58
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 42,
+						"y": 35,
+						"w": 45,
+						"h": 58
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "bigMalasada",
+					"frame": {
+						"x": 3,
+						"y": 195,
+						"w": 62,
+						"h": 43
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 33,
+						"y": 42,
+						"w": 62,
+						"h": 43
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "bigMushroom",
+					"frame": {
+						"x": 99,
+						"y": 3,
+						"w": 88,
+						"h": 90
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 20,
+						"y": 19,
+						"w": 88,
+						"h": 90
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "bigRoot",
+					"frame": {
+						"x": 99,
+						"y": 99,
+						"w": 87,
+						"h": 90
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 20,
+						"y": 19,
+						"w": 87,
+						"h": 90
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "energyRoot",
+					"frame": {
+						"x": 192,
+						"y": 99,
+						"w": 85,
+						"h": 90
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 21,
+						"y": 19,
+						"w": 85,
+						"h": 90
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "lavaCookie",
+					"frame": {
+						"x": 193,
+						"y": 3,
+						"w": 90,
+						"h": 83
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 19,
+						"y": 22,
+						"w": 90,
+						"h": 83
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "leftovers",
+					"frame": {
+						"x": 283,
+						"y": 92,
+						"w": 59,
+						"h": 90
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 34,
+						"y": 19,
+						"w": 59,
+						"h": 90
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "rareCandy",
+					"frame": {
+						"x": 3,
+						"y": 99,
+						"w": 90,
+						"h": 89
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 19,
+						"y": 19,
+						"w": 90,
+						"h": 89
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
+					"filename": "tinyMushroom",
+					"frame": {
+						"x": 3,
+						"y": 3,
+						"w": 90,
+						"h": 90
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 19,
+						"y": 19,
+						"w": 90,
+						"h": 90
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				}
+			]
+		}
+	],
+	"meta": {
+		"app": "PokeMerge atlas generator",
+		"version": "1",
+		"name": "edibles"
+	}
+}

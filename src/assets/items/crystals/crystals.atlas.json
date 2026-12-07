@@ -1,0 +1,125 @@
+{
+	"textures": [
+		{
+			"image": "crystals.png",
+			"format": "RGBA8888",
+			"size": {
+				"w": 512,
+				"h": 256
+			},
+			"scale": 1,
+			"frames": [
+				{
+					"filename": "greatSoothingCrystal",
+					"frame": {
+						"x": 3,
+						"y": 153,
+						"w": 106,
+						"h": 95
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 77,
+						"y": 77,
+						"w": 106,
+						"h": 95
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				},
+				{
+					"filename": "soothingCrystal",
+					"frame": {
+						"x": 115,
+						"y": 153,
+						"w": 88,
+						"h": 76
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 88,
+						"y": 100,
+						"w": 88,
+						"h": 76
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				},
+				{
+					"filename": "soothingExtract",
+					"frame": {
+						"x": 145,
+						"y": 3,
+						"w": 93,
+						"h": 131
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 84,
+						"y": 65,
+						"w": 93,
+						"h": 131
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				},
+				{
+					"filename": "soothingStone",
+					"frame": {
+						"x": 3,
+						"y": 3,
+						"w": 136,
+						"h": 144
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 63,
+						"y": 58,
+						"w": 136,
+						"h": 144
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				},
+				{
+					"filename": "ultraSoothingCrystal",
+					"frame": {
+						"x": 244,
+						"y": 3,
+						"w": 121,
+						"h": 124
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 72,
+						"y": 70,
+						"w": 121,
+						"h": 124
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				}
+			]
+		}
+	],
+	"meta": {
+		"app": "PokeMerge atlas generator",
+		"version": "1",
+		"name": "crystals"
+	}
+}

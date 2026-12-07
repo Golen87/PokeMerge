@@ -1,0 +1,125 @@
+{
+	"textures": [
+		{
+			"image": "coins.png",
+			"format": "RGBA8888",
+			"size": {
+				"w": 2048,
+				"h": 1024
+			},
+			"scale": 1,
+			"frames": [
+				{
+					"filename": "coin1",
+					"frame": {
+						"x": 932,
+						"y": 367,
+						"w": 305,
+						"h": 314
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 95,
+						"y": 95,
+						"w": 305,
+						"h": 314
+					},
+					"sourceSize": {
+						"w": 512,
+						"h": 512
+					}
+				},
+				{
+					"filename": "coin2",
+					"frame": {
+						"x": 474,
+						"y": 512,
+						"w": 452,
+						"h": 306
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 28,
+						"y": 112,
+						"w": 452,
+						"h": 306
+					},
+					"sourceSize": {
+						"w": 512,
+						"h": 512
+					}
+				},
+				{
+					"filename": "coin3",
+					"frame": {
+						"x": 514,
+						"y": 3,
+						"w": 435,
+						"h": 358
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 32,
+						"y": 82,
+						"w": 435,
+						"h": 358
+					},
+					"sourceSize": {
+						"w": 512,
+						"h": 512
+					}
+				},
+				{
+					"filename": "coin4",
+					"frame": {
+						"x": 3,
+						"y": 512,
+						"w": 465,
+						"h": 413
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 22,
+						"y": 49,
+						"w": 465,
+						"h": 413
+					},
+					"sourceSize": {
+						"w": 512,
+						"h": 512
+					}
+				},
+				{
+					"filename": "coin5",
+					"frame": {
+						"x": 3,
+						"y": 3,
+						"w": 505,
+						"h": 503
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 5,
+						"y": 3,
+						"w": 505,
+						"h": 503
+					},
+					"sourceSize": {
+						"w": 512,
+						"h": 512
+					}
+				}
+			]
+		}
+	],
+	"meta": {
+		"app": "PokeMerge atlas generator",
+		"version": "1",
+		"name": "coins"
+	}
+}
