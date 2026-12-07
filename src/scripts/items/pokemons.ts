@@ -1,440 +1,828 @@
-import Asset from "../assets/Asset";
+import type Asset from "../assets/Asset";
+import type ItemData from "./ItemData";
 
-import bulbasaur from "../../assets/items/pokemon/1.png"; // Bulbasaur
-import ivysaur from "../../assets/items/pokemon/2.png"; // Ivysaur
-import venusaur from "../../assets/items/pokemon/3.png"; // Venusaur
-import megavenusaur from "../../assets/items/pokemon/857.png"; // MegaVenusaur
-import chikorita from "../../assets/items/pokemon/152.png"; // Chikorita
-import bayleef from "../../assets/items/pokemon/153.png"; // Bayleef
-import meganium from "../../assets/items/pokemon/154.png"; // Meganium
-import treecko from "../../assets/items/pokemon/279.png"; // Treecko
-import grovyle from "../../assets/items/pokemon/280.png"; // Grovyle
-import sceptile from "../../assets/items/pokemon/281.png"; // Sceptile
-import megasceptile from "../../assets/items/pokemon/878.png"; // MegaSceptile
-import turtwig from "../../assets/items/pokemon/422.png"; // Turtwig
-import grotle from "../../assets/items/pokemon/423.png"; // Grotle
-import torterra from "../../assets/items/pokemon/424.png"; // Torterra
-import snivy from "../../assets/items/pokemon/561.png"; // Snivy
-import servine from "../../assets/items/pokemon/562.png"; // Servine
-import serperior from "../../assets/items/pokemon/563.png"; // Serperior
+import bulbasaur from "../../assets/items/pokemon/1.png";
+import ivysaur from "../../assets/items/pokemon/2.png";
+import venusaur from "../../assets/items/pokemon/3.png";
 
-import charmander from "../../assets/items/pokemon/4.png"; // Charmander
-import charmeleon from "../../assets/items/pokemon/5.png"; // Charmeleon
-import charizard from "../../assets/items/pokemon/6.png"; // Charizard
-import megacharizard from "../../assets/items/pokemon/858.png"; // MegaCharizard
-import cyndaquil from "../../assets/items/pokemon/155.png"; // Cyndaquil
-import quilava from "../../assets/items/pokemon/156.png"; // Quilava
-import typhlosion from "../../assets/items/pokemon/157.png"; // Typhlosion
-import torchic from "../../assets/items/pokemon/282.png"; // Torchic
-import combusken from "../../assets/items/pokemon/283.png"; // Combusken
-import blaziken from "../../assets/items/pokemon/284.png"; // Blaziken
-import megablaziken from "../../assets/items/pokemon/879.png"; // MegaBlaziken
-import chimchar from "../../assets/items/pokemon/425.png"; // Chimchar
-import monferno from "../../assets/items/pokemon/426.png"; // Monferno
-import infernape from "../../assets/items/pokemon/427.png"; // Infernape
-import tepig from "../../assets/items/pokemon/564.png"; // Tepig
-import pignite from "../../assets/items/pokemon/565.png"; // Pignite
-import emboar from "../../assets/items/pokemon/566.png"; // Emboar
+import charmander from "../../assets/items/pokemon/4.png";
+import charmeleon from "../../assets/items/pokemon/5.png";
+import charizard from "../../assets/items/pokemon/6.png";
 
-import squirtle from "../../assets/items/pokemon/7.png"; // Squirtle
-import wartortle from "../../assets/items/pokemon/8.png"; // Wartortle
-import blastoise from "../../assets/items/pokemon/9.png"; // Blastoise
-import megablastoise from "../../assets/items/pokemon/860.png"; // MegaBlastoise
-import totodile from "../../assets/items/pokemon/158.png"; // Totodile
-import croconaw from "../../assets/items/pokemon/159.png"; // Croconaw
-import feraligatr from "../../assets/items/pokemon/160.png"; // Feraligatr
-import mudkip from "../../assets/items/pokemon/285.png"; // Mudkip
-import marshtomp from "../../assets/items/pokemon/286.png"; // Marshtomp
-import swampert from "../../assets/items/pokemon/287.png"; // Swampert
-import megaswampert from "../../assets/items/pokemon/880.png"; // MegaSwampert
-import piplup from "../../assets/items/pokemon/428.png"; // Piplup
-import prinplup from "../../assets/items/pokemon/429.png"; // Prinplup
-import empoleon from "../../assets/items/pokemon/430.png"; // Empoleon
-import oshawott from "../../assets/items/pokemon/567.png"; // Oshawott
-import dewott from "../../assets/items/pokemon/568.png"; // Dewott
-import samurott from "../../assets/items/pokemon/569.png"; // Samurott
+import squirtle from "../../assets/items/pokemon/7.png";
+import wartortle from "../../assets/items/pokemon/8.png";
+import blastoise from "../../assets/items/pokemon/9.png";
 
-import eevee_1 from "../../assets/items/pokemon/133.png"; // Eevee
-import eevee_2 from "../../assets/items/pokemon/134.png"; // Vaporeon
-import eevee_3 from "../../assets/items/pokemon/135.png"; // Jolteon
-import eevee_4 from "../../assets/items/pokemon/136.png"; // Flareon
-import eevee_5 from "../../assets/items/pokemon/196.png"; // Espeon
-import eevee_6 from "../../assets/items/pokemon/197.png"; // Umbreon
-import eevee_7 from "../../assets/items/pokemon/512.png"; // Leafeon
-import eevee_8 from "../../assets/items/pokemon/513.png"; // Glaceon
-import eevee_9 from "../../assets/items/pokemon/829.png"; // Sylveon
+import caterpie from "../../assets/items/pokemon/10.png";
+import metapod from "../../assets/items/pokemon/11.png";
+import butterfree from "../../assets/items/pokemon/12.png";
 
-import electric_1 from "../../assets/items/pokemon/672.png"; // Joltik
-import electric_2 from "../../assets/items/pokemon/673.png"; // Galvantula
-import electric_3 from "../../assets/items/pokemon/172.png"; // Pichu
-import electric_4 from "../../assets/items/pokemon/25.png"; // Pikachu
-import electric_5 from "../../assets/items/pokemon/26.png"; // Raichu
-import electric_6 from "../../assets/items/pokemon/181.png"; // Ampharos
-import electric_7 from "../../assets/items/pokemon/125.png"; // Electabuzz
-import electric_8 from "../../assets/items/pokemon/508.png"; // Electivire
-import electric_9 from "../../assets/items/pokemon/145.png"; // Zapdos
-
-import rotom_1 from "../../assets/items/pokemon/521.png"; // Rotom
-import rotom_2 from "../../assets/items/pokemon/522.png"; // Heat Rotom
-import rotom_3 from "../../assets/items/pokemon/523.png"; // Wash Rotom
-import rotom_4 from "../../assets/items/pokemon/524.png"; // Frost Rotom
-import rotom_5 from "../../assets/items/pokemon/525.png"; // Fan Rotom
-import rotom_6 from "../../assets/items/pokemon/526.png"; // Mow Rotom
-
-import legendary_1 from "../../assets/items/pokemon/151.png"; // Mew
-import legendary_2 from "../../assets/items/pokemon/150.png"; // Mewtwo
-import legendary_3 from "../../assets/items/pokemon/276.png"; // Lugia
-import legendary_4 from "../../assets/items/pokemon/277.png"; // Ho-oh
-import legendary_5 from "../../assets/items/pokemon/412.png"; // Kyogre
-import legendary_6 from "../../assets/items/pokemon/414.png"; // Groudon
-import legendary_7 from "../../assets/items/pokemon/416.png"; // Rayquaza
-import legendary_8 from "../../assets/items/pokemon/530.png"; // Dialga
-import legendary_9 from "../../assets/items/pokemon/531.png"; // Palkia
-import legendary_10 from "../../assets/items/pokemon/534.png"; // Giratina
-// import legendary_9 from "../../assets/items/pokemon/722.png"; // Reshiram
-// import legendary_10 from "../../assets/items/pokemon/723.png"; // Zekrom
-import legendary_11 from "../../assets/items/pokemon/851.png"; // Yveltal
-import legendary_12 from "../../assets/items/pokemon/852.png"; // Xerneas
-import legendary_13 from "../../assets/items/pokemon/853.png"; // Zygarde
-import legendary_14 from "../../assets/items/pokemon/542.png"; // Arceus
+import weedle from "../../assets/items/pokemon/13.png";
+import kakuna from "../../assets/items/pokemon/14.png";
+import beedrill from "../../assets/items/pokemon/15.png";
 
 import pidgey from "../../assets/items/pokemon/16.png";
 import pidgeotto from "../../assets/items/pokemon/17.png";
 import pidgeot from "../../assets/items/pokemon/18.png";
+
 import rattata from "../../assets/items/pokemon/19.png";
 import raticate from "../../assets/items/pokemon/20.png";
 
-// import unown_1 from "../../assets/items/pokemon/201.png"; // Unown A
-// import unown_2 from "../../assets/items/pokemon/202.png"; // Unown B
-// import unown_3 from "../../assets/items/pokemon/203.png"; // Unown C
-// import unown_4 from "../../assets/items/pokemon/204.png"; // Unown D
-// import unown_5 from "../../assets/items/pokemon/205.png"; // Unown E
-// import unown_6 from "../../assets/items/pokemon/206.png"; // Unown F
-// import unown_7 from "../../assets/items/pokemon/207.png"; // Unown G
-// import unown_8 from "../../assets/items/pokemon/208.png"; // Unown H
-// import unown_9 from "../../assets/items/pokemon/209.png"; // Unown I
-// import unown_10 from "../../assets/items/pokemon/210.png"; // Unown J
-// import unown_11 from "../../assets/items/pokemon/211.png"; // Unown K
-// import unown_12 from "../../assets/items/pokemon/212.png"; // Unown L
-// import unown_13 from "../../assets/items/pokemon/213.png"; // Unown M
-// import unown_14 from "../../assets/items/pokemon/214.png"; // Unown N
-// import unown_15 from "../../assets/items/pokemon/215.png"; // Unown O
-// import unown_16 from "../../assets/items/pokemon/216.png"; // Unown P
-// import unown_17 from "../../assets/items/pokemon/217.png"; // Unown Q
-// import unown_18 from "../../assets/items/pokemon/218.png"; // Unown R
-// import unown_19 from "../../assets/items/pokemon/219.png"; // Unown S
-// import unown_20 from "../../assets/items/pokemon/220.png"; // Unown T
-// import unown_21 from "../../assets/items/pokemon/221.png"; // Unown U
-// import unown_22 from "../../assets/items/pokemon/222.png"; // Unown V
-// import unown_23 from "../../assets/items/pokemon/223.png"; // Unown W
-// import unown_24 from "../../assets/items/pokemon/224.png"; // Unown X
-// import unown_25 from "../../assets/items/pokemon/225.png"; // Unown Y
-// import unown_26 from "../../assets/items/pokemon/226.png"; // Unown Z
-// import unown_27 from "../../assets/items/pokemon/227.png"; // Unown !
-import unown_28 from "../../assets/items/pokemon/228.png"; // Unown ?
+import spearow from "../../assets/items/pokemon/21.png";
+import fearow from "../../assets/items/pokemon/22.png";
+
+import ekans from "../../assets/items/pokemon/23.png";
+import arbok from "../../assets/items/pokemon/24.png";
+
+import pikachu from "../../assets/items/pokemon/25.png";
+import raichu from "../../assets/items/pokemon/26.png";
+
+import sandshrew from "../../assets/items/pokemon/27.png";
+import sandslash from "../../assets/items/pokemon/28.png";
+
+import nidoranFemale from "../../assets/items/pokemon/29.png";
+import nidorina from "../../assets/items/pokemon/30.png";
+import nidoqueen from "../../assets/items/pokemon/31.png";
+
+import nidoranMale from "../../assets/items/pokemon/32.png";
+import nidorino from "../../assets/items/pokemon/33.png";
+import nidoking from "../../assets/items/pokemon/34.png";
+
+import clefairy from "../../assets/items/pokemon/35.png";
+import clefable from "../../assets/items/pokemon/36.png";
+
+import vulpix from "../../assets/items/pokemon/37.png";
+import ninetales from "../../assets/items/pokemon/38.png";
+
+import jigglypuff from "../../assets/items/pokemon/39.png";
+import wigglytuff from "../../assets/items/pokemon/40.png";
+
+import zubat from "../../assets/items/pokemon/41.png";
+import golbat from "../../assets/items/pokemon/42.png";
+
+import oddish from "../../assets/items/pokemon/43.png";
+import gloom from "../../assets/items/pokemon/44.png";
+import vileplume from "../../assets/items/pokemon/45.png";
+
+import paras from "../../assets/items/pokemon/46.png";
+import parasect from "../../assets/items/pokemon/47.png";
+
+import venonat from "../../assets/items/pokemon/48.png";
+import venomoth from "../../assets/items/pokemon/49.png";
+
+import diglett from "../../assets/items/pokemon/50.png";
+import dugtrio from "../../assets/items/pokemon/51.png";
+
+import meowth from "../../assets/items/pokemon/52.png";
+import persian from "../../assets/items/pokemon/53.png";
+
+import psyduck from "../../assets/items/pokemon/54.png";
+import golduck from "../../assets/items/pokemon/55.png";
+
+import mankey from "../../assets/items/pokemon/56.png";
+import primeape from "../../assets/items/pokemon/57.png";
+
+import growlithe from "../../assets/items/pokemon/58.png";
+import arcanine from "../../assets/items/pokemon/59.png";
+
+import poliwag from "../../assets/items/pokemon/60.png";
+import poliwhirl from "../../assets/items/pokemon/61.png";
+import poliwrath from "../../assets/items/pokemon/62.png";
+
+import abra from "../../assets/items/pokemon/63.png";
+import kadabra from "../../assets/items/pokemon/64.png";
+import alakazam from "../../assets/items/pokemon/65.png";
+
+import machop from "../../assets/items/pokemon/66.png";
+import machoke from "../../assets/items/pokemon/67.png";
+import machamp from "../../assets/items/pokemon/68.png";
+
+import bellsprout from "../../assets/items/pokemon/69.png";
+import weepinbell from "../../assets/items/pokemon/70.png";
+import victreebel from "../../assets/items/pokemon/71.png";
+
+import tentacool from "../../assets/items/pokemon/72.png";
+import tentacruel from "../../assets/items/pokemon/73.png";
+
+import geodude from "../../assets/items/pokemon/74.png";
+import graveler from "../../assets/items/pokemon/75.png";
+import golem from "../../assets/items/pokemon/76.png";
+
+import ponyta from "../../assets/items/pokemon/77.png";
+import rapidash from "../../assets/items/pokemon/78.png";
+
+import slowpoke from "../../assets/items/pokemon/79.png";
+import slowbro from "../../assets/items/pokemon/80.png";
+
+import magnemite from "../../assets/items/pokemon/81.png";
+import magneton from "../../assets/items/pokemon/82.png";
+
+import farfetchd from "../../assets/items/pokemon/83.png";
+
+import doduo from "../../assets/items/pokemon/84.png";
+import dodrio from "../../assets/items/pokemon/85.png";
+
+import seel from "../../assets/items/pokemon/86.png";
+import dewgong from "../../assets/items/pokemon/87.png";
+
+import grimer from "../../assets/items/pokemon/88.png";
+import muk from "../../assets/items/pokemon/89.png";
+
+import shellder from "../../assets/items/pokemon/90.png";
+import cloyster from "../../assets/items/pokemon/91.png";
+
+import gastly from "../../assets/items/pokemon/92.png";
+import haunter from "../../assets/items/pokemon/93.png";
+import gengar from "../../assets/items/pokemon/94.png";
+
+import onix from "../../assets/items/pokemon/95.png";
+
+import drowzee from "../../assets/items/pokemon/96.png";
+import hypno from "../../assets/items/pokemon/97.png";
+
+import krabby from "../../assets/items/pokemon/98.png";
+import kingler from "../../assets/items/pokemon/99.png";
+
+import voltorb from "../../assets/items/pokemon/100.png";
+import electrode from "../../assets/items/pokemon/101.png";
+
+import exeggcute from "../../assets/items/pokemon/102.png";
+import exeggutor from "../../assets/items/pokemon/103.png";
+
+import cubone from "../../assets/items/pokemon/104.png";
+import marowak from "../../assets/items/pokemon/105.png";
+
+import hitmonlee from "../../assets/items/pokemon/106.png";
+
+import hitmonchan from "../../assets/items/pokemon/107.png";
+
+import lickitung from "../../assets/items/pokemon/108.png";
+
+import koffing from "../../assets/items/pokemon/109.png";
+import weezing from "../../assets/items/pokemon/110.png";
+
+import rhyhorn from "../../assets/items/pokemon/111.png";
+import rhydon from "../../assets/items/pokemon/112.png";
+
+import chansey from "../../assets/items/pokemon/113.png";
+
+import tangela from "../../assets/items/pokemon/114.png";
+
+import kangaskhan from "../../assets/items/pokemon/115.png";
+
+import horsea from "../../assets/items/pokemon/116.png";
+import seadra from "../../assets/items/pokemon/117.png";
+
+import goldeen from "../../assets/items/pokemon/118.png";
+import seaking from "../../assets/items/pokemon/119.png";
+
+import staryu from "../../assets/items/pokemon/120.png";
+import starmie from "../../assets/items/pokemon/121.png";
+
+import mrMime from "../../assets/items/pokemon/122.png";
+
+import scyther from "../../assets/items/pokemon/123.png";
+
+import jynx from "../../assets/items/pokemon/124.png";
+
+import electabuzz from "../../assets/items/pokemon/125.png";
+
+import magmar from "../../assets/items/pokemon/126.png";
+
+import pinsir from "../../assets/items/pokemon/127.png";
+
+import tauros from "../../assets/items/pokemon/128.png";
+
+import magikarp from "../../assets/items/pokemon/129.png";
+import gyarados from "../../assets/items/pokemon/130.png";
+
+import lapras from "../../assets/items/pokemon/131.png";
+
+import ditto from "../../assets/items/pokemon/132.png";
+
+import eevee from "../../assets/items/pokemon/133.png";
+
+import vaporeon from "../../assets/items/pokemon/134.png";
+
+import jolteon from "../../assets/items/pokemon/135.png";
+
+import flareon from "../../assets/items/pokemon/136.png";
+
+import porygon from "../../assets/items/pokemon/137.png";
+
+import omanyte from "../../assets/items/pokemon/138.png";
+import omastar from "../../assets/items/pokemon/139.png";
+
+import kabuto from "../../assets/items/pokemon/140.png";
+import kabutops from "../../assets/items/pokemon/141.png";
+
+import aerodactyl from "../../assets/items/pokemon/142.png";
+
+import snorlax from "../../assets/items/pokemon/143.png";
+
+import articuno from "../../assets/items/pokemon/144.png";
+
+import zapdos from "../../assets/items/pokemon/145.png";
+
+import moltres from "../../assets/items/pokemon/146.png";
+
+import dratini from "../../assets/items/pokemon/147.png";
+import dragonair from "../../assets/items/pokemon/148.png";
+import dragonite from "../../assets/items/pokemon/149.png";
+
+import mewtwo from "../../assets/items/pokemon/150.png";
+
+import mew from "../../assets/items/pokemon/151.png";
 
 export const pokemonAssets: Asset[] = [
-	// { key: "bulbasaur", path: bulbasaur },
-	// { key: "ivysaur", path: ivysaur },
-	// { key: "venusaur", path: venusaur },
-	// { key: "megavenusaur", path: megavenusaur },
-	// { key: "chikorita", path: chikorita },
-	// { key: "bayleef", path: bayleef },
-	// { key: "meganium", path: meganium },
-	// { key: "treecko", path: treecko },
-	// { key: "grovyle", path: grovyle },
-	// { key: "sceptile", path: sceptile },
-	// { key: "megasceptile", path: megasceptile },
-	// { key: "turtwig", path: turtwig },
-	// { key: "grotle", path: grotle },
-	// { key: "torterra", path: torterra },
-	// { key: "snivy", path: snivy },
-	// { key: "servine", path: servine },
-	// { key: "serperior", path: serperior },
+	{ key: "bulbasaur", path: bulbasaur },
+	{ key: "ivysaur", path: ivysaur },
+	{ key: "venusaur", path: venusaur },
 
 	{ key: "charmander", path: charmander },
 	{ key: "charmeleon", path: charmeleon },
 	{ key: "charizard", path: charizard },
-	{ key: "megacharizard", path: megacharizard },
-	{ key: "cyndaquil", path: cyndaquil },
-	{ key: "quilava", path: quilava },
-	{ key: "typhlosion", path: typhlosion },
-	{ key: "torchic", path: torchic },
-	{ key: "combusken", path: combusken },
-	{ key: "blaziken", path: blaziken },
-	{ key: "megablaziken", path: megablaziken },
-	{ key: "chimchar", path: chimchar },
-	{ key: "monferno", path: monferno },
-	{ key: "infernape", path: infernape },
-	{ key: "tepig", path: tepig },
-	{ key: "pignite", path: pignite },
-	{ key: "emboar", path: emboar },
 
 	{ key: "squirtle", path: squirtle },
 	{ key: "wartortle", path: wartortle },
 	{ key: "blastoise", path: blastoise },
-	{ key: "megablastoise", path: megablastoise },
-	{ key: "totodile", path: totodile },
-	{ key: "croconaw", path: croconaw },
-	{ key: "feraligatr", path: feraligatr },
-	{ key: "mudkip", path: mudkip },
-	{ key: "marshtomp", path: marshtomp },
-	{ key: "swampert", path: swampert },
-	{ key: "megaswampert", path: megaswampert },
-	{ key: "piplup", path: piplup },
-	{ key: "prinplup", path: prinplup },
-	{ key: "empoleon", path: empoleon },
-	{ key: "oshawott", path: oshawott },
-	{ key: "dewott", path: dewott },
-	{ key: "samurott", path: samurott },
 
-	// { key: "legendary_1", path: legendary_1 },
-	// { key: "legendary_2", path: legendary_2 },
-	// { key: "legendary_3", path: legendary_3 },
-	// { key: "legendary_4", path: legendary_4 },
-	// { key: "legendary_5", path: legendary_5 },
-	// { key: "legendary_6", path: legendary_6 },
-	// { key: "legendary_7", path: legendary_7 },
-	// { key: "legendary_8", path: legendary_8 },
-	// { key: "legendary_9", path: legendary_9 },
-	// { key: "legendary_10", path: legendary_10 },
-	// { key: "legendary_11", path: legendary_11 },
-	// { key: "legendary_12", path: legendary_12 },
-	// { key: "legendary_13", path: legendary_13 },
-	// { key: "legendary_14", path: legendary_14 },
+	{ key: "caterpie", path: caterpie },
+	{ key: "metapod", path: metapod },
+	{ key: "butterfree", path: butterfree },
+
+	{ key: "weedle", path: weedle },
+	{ key: "kakuna", path: kakuna },
+	{ key: "beedrill", path: beedrill },
 
 	{ key: "pidgey", path: pidgey },
 	{ key: "pidgeotto", path: pidgeotto },
 	{ key: "pidgeot", path: pidgeot },
+
 	{ key: "rattata", path: rattata },
 	{ key: "raticate", path: raticate },
 
-	{ key: "unown_28", path: unown_28 },
+	{ key: "spearow", path: spearow },
+	{ key: "fearow", path: fearow },
+
+	{ key: "ekans", path: ekans },
+	{ key: "arbok", path: arbok },
+
+	{ key: "pikachu", path: pikachu },
+	{ key: "raichu", path: raichu },
+
+	{ key: "sandshrew", path: sandshrew },
+	{ key: "sandslash", path: sandslash },
+
+	{ key: "nidoranFemale", path: nidoranFemale },
+	{ key: "nidorina", path: nidorina },
+	{ key: "nidoqueen", path: nidoqueen },
+
+	{ key: "nidoranMale", path: nidoranMale },
+	{ key: "nidorino", path: nidorino },
+	{ key: "nidoking", path: nidoking },
+
+	{ key: "clefairy", path: clefairy },
+	{ key: "clefable", path: clefable },
+
+	{ key: "vulpix", path: vulpix },
+	{ key: "ninetales", path: ninetales },
+
+	{ key: "jigglypuff", path: jigglypuff },
+	{ key: "wigglytuff", path: wigglytuff },
+
+	{ key: "zubat", path: zubat },
+	{ key: "golbat", path: golbat },
+
+	{ key: "oddish", path: oddish },
+	{ key: "gloom", path: gloom },
+	{ key: "vileplume", path: vileplume },
+
+	{ key: "paras", path: paras },
+	{ key: "parasect", path: parasect },
+
+	{ key: "venonat", path: venonat },
+	{ key: "venomoth", path: venomoth },
+
+	{ key: "diglett", path: diglett },
+	{ key: "dugtrio", path: dugtrio },
+
+	{ key: "meowth", path: meowth },
+	{ key: "persian", path: persian },
+
+	{ key: "psyduck", path: psyduck },
+	{ key: "golduck", path: golduck },
+
+	{ key: "mankey", path: mankey },
+	{ key: "primeape", path: primeape },
+
+	{ key: "growlithe", path: growlithe },
+	{ key: "arcanine", path: arcanine },
+
+	{ key: "poliwag", path: poliwag },
+	{ key: "poliwhirl", path: poliwhirl },
+	{ key: "poliwrath", path: poliwrath },
+
+	{ key: "abra", path: abra },
+	{ key: "kadabra", path: kadabra },
+	{ key: "alakazam", path: alakazam },
+
+	{ key: "machop", path: machop },
+	{ key: "machoke", path: machoke },
+	{ key: "machamp", path: machamp },
+
+	{ key: "bellsprout", path: bellsprout },
+	{ key: "weepinbell", path: weepinbell },
+	{ key: "victreebel", path: victreebel },
+
+	{ key: "tentacool", path: tentacool },
+	{ key: "tentacruel", path: tentacruel },
+
+	{ key: "geodude", path: geodude },
+	{ key: "graveler", path: graveler },
+	{ key: "golem", path: golem },
+
+	{ key: "ponyta", path: ponyta },
+	{ key: "rapidash", path: rapidash },
+
+	{ key: "slowpoke", path: slowpoke },
+	{ key: "slowbro", path: slowbro },
+
+	{ key: "magnemite", path: magnemite },
+	{ key: "magneton", path: magneton },
+
+	{ key: "farfetchd", path: farfetchd },
+
+	{ key: "doduo", path: doduo },
+	{ key: "dodrio", path: dodrio },
+
+	{ key: "seel", path: seel },
+	{ key: "dewgong", path: dewgong },
+
+	{ key: "grimer", path: grimer },
+	{ key: "muk", path: muk },
+
+	{ key: "shellder", path: shellder },
+	{ key: "cloyster", path: cloyster },
+
+	{ key: "gastly", path: gastly },
+	{ key: "haunter", path: haunter },
+	{ key: "gengar", path: gengar },
+
+	{ key: "onix", path: onix },
+
+	{ key: "drowzee", path: drowzee },
+	{ key: "hypno", path: hypno },
+
+	{ key: "krabby", path: krabby },
+	{ key: "kingler", path: kingler },
+
+	{ key: "voltorb", path: voltorb },
+	{ key: "electrode", path: electrode },
+
+	{ key: "exeggcute", path: exeggcute },
+	{ key: "exeggutor", path: exeggutor },
+
+	{ key: "cubone", path: cubone },
+	{ key: "marowak", path: marowak },
+
+	{ key: "hitmonlee", path: hitmonlee },
+
+	{ key: "hitmonchan", path: hitmonchan },
+
+	{ key: "lickitung", path: lickitung },
+
+	{ key: "koffing", path: koffing },
+	{ key: "weezing", path: weezing },
+
+	{ key: "rhyhorn", path: rhyhorn },
+	{ key: "rhydon", path: rhydon },
+
+	{ key: "chansey", path: chansey },
+
+	{ key: "tangela", path: tangela },
+
+	{ key: "kangaskhan", path: kangaskhan },
+
+	{ key: "horsea", path: horsea },
+	{ key: "seadra", path: seadra },
+
+	{ key: "goldeen", path: goldeen },
+	{ key: "seaking", path: seaking },
+
+	{ key: "staryu", path: staryu },
+	{ key: "starmie", path: starmie },
+
+	{ key: "mrMime", path: mrMime },
+
+	{ key: "scyther", path: scyther },
+
+	{ key: "jynx", path: jynx },
+
+	{ key: "electabuzz", path: electabuzz },
+
+	{ key: "magmar", path: magmar },
+
+	{ key: "pinsir", path: pinsir },
+
+	{ key: "tauros", path: tauros },
+
+	{ key: "magikarp", path: magikarp },
+	{ key: "gyarados", path: gyarados },
+
+	{ key: "lapras", path: lapras },
+
+	{ key: "ditto", path: ditto },
+
+	{ key: "eevee", path: eevee },
+
+	{ key: "vaporeon", path: vaporeon },
+
+	{ key: "jolteon", path: jolteon },
+
+	{ key: "flareon", path: flareon },
+
+	{ key: "porygon", path: porygon },
+
+	{ key: "omanyte", path: omanyte },
+	{ key: "omastar", path: omastar },
+
+	{ key: "kabuto", path: kabuto },
+	{ key: "kabutops", path: kabutops },
+
+	{ key: "aerodactyl", path: aerodactyl },
+
+	{ key: "snorlax", path: snorlax },
+
+	{ key: "articuno", path: articuno },
+
+	{ key: "zapdos", path: zapdos },
+
+	{ key: "moltres", path: moltres },
+
+	{ key: "dratini", path: dratini },
+	{ key: "dragonair", path: dragonair },
+	{ key: "dragonite", path: dragonite },
+
+	{ key: "mewtwo", path: mewtwo },
+
+	{ key: "mew", path: mew },
 ];
 
-import ItemData from "./ItemData";
+// Original 151 in Pokédex order, separated by evolution family.
+// Add optional per-species ability settings here.
+const pokemonDefinitions = {
+	bulbasaur: { key: "bulbasaur", name: "Bulbasaur" },
+	ivysaur: { key: "ivysaur", name: "Ivysaur" },
+	venusaur: { key: "venusaur", name: "Venusaur" },
 
-export const weaponItems: ItemData[] = [
-	{ key: "charmander", name: "Charmander" },
-	{ key: "cyndaquil", name: "Cyndaquil" },
-	{ key: "torchic", name: "Torchic" },
-	{ key: "chimchar", name: "Chimchar" },
-	{ key: "tepig", name: "Tepig" },
-	{ key: "charmeleon", name: "Charmeleon" },
-	{ key: "quilava", name: "Quilava" },
-	{ key: "combusken", name: "Combusken" },
-	{ key: "monferno", name: "Monferno" },
-	{ key: "pignite", name: "Pignite" },
-	{ key: "charizard", name: "Charizard" },
-	{ key: "typhlosion", name: "Typhlosion" },
-	{ key: "blaziken", name: "Blaziken" },
-	{ key: "infernape", name: "Infernape" },
-	{ key: "emboar", name: "Emboar" },
-	{ key: "megacharizard", name: "Megacharizard" },
-];
+	charmander: { key: "charmander", name: "Charmander" },
+	charmeleon: { key: "charmeleon", name: "Charmeleon" },
+	charizard: { key: "charizard", name: "Charizard" },
 
-export const armorItems: ItemData[] = [
-	{ key: "squirtle", name: "Squirtle" },
-	{ key: "totodile", name: "Totodile" },
-	{ key: "mudkip", name: "Mudkip" },
-	{ key: "piplup", name: "Piplup" },
-	{ key: "oshawott", name: "Oshawott" },
-	{ key: "wartortle", name: "Wartortle" },
-	{ key: "croconaw", name: "Croconaw" },
-	{ key: "marshtomp", name: "Marshtomp" },
-	{ key: "prinplup", name: "Prinplup" },
-	{ key: "dewott", name: "Dewott" },
-	{ key: "blastoise", name: "Blastoise" },
-	{ key: "feraligatr", name: "Feraligatr" },
-	{ key: "swampert", name: "Swampert" },
-	{ key: "empoleon", name: "Empoleon" },
-	{ key: "samurott", name: "Samurott" },
-	{ key: "megablastoise", name: "Megablastoise" },
-];
+	squirtle: { key: "squirtle", name: "Squirtle" },
+	wartortle: { key: "wartortle", name: "Wartortle" },
+	blastoise: { key: "blastoise", name: "Blastoise" },
 
-export const pidgeyItems: ItemData[] = [
-	{ key: "pidgey", name: "Pidgey" },
-	{ key: "pidgeotto", name: "Pidgeotto" },
-	{ key: "pidgeot", name: "Pidgeot" },
-];
+	caterpie: { key: "caterpie", name: "Caterpie" },
+	metapod: { key: "metapod", name: "Metapod" },
+	butterfree: { key: "butterfree", name: "Butterfree" },
 
-export const rattataItems: ItemData[] = [
-	{ key: "rattata", name: "Rattata" },
-	{ key: "raticate", name: "Raticate" },
-];
+	weedle: { key: "weedle", name: "Weedle" },
+	kakuna: { key: "kakuna", name: "Kakuna" },
+	beedrill: { key: "beedrill", name: "Beedrill" },
 
-/*
-starter: [
-	{ key: "bulbasaur", name: "Bulbasaur" },
-	{ key: "charmander", name: "Charmander" },
-	{ key: "squirtle", name: "Squirtle" },
-	{ key: "ivysaur", name: "Ivysaur" },
-	{ key: "charmeleon", name: "Charmeleon" },
-	{ key: "wartortle", name: "Wartortle" },
-	{ key: "venusaur", name: "Venusaur" },
-	{ key: "charizard", name: "Charizard" },
-	{ key: "blastoise", name: "Blastoise" },
-	{ key: "megavenusaur", name: "MegaVenusaur" },
-	{ key: "megacharizard", name: "MegaCharizard" },
-	{ key: "megablastoise", name: "MegaBlastoise" },
-],
+	pidgey: { key: "pidgey", name: "Pidgey" },
+	pidgeotto: { key: "pidgeotto", name: "Pidgeotto" },
+	pidgeot: { key: "pidgeot", name: "Pidgeot" },
 
-grass: [
-	{ key: "grass_1",	name: "Bulbasaur" },
-	{ key: "grass_2",	name: "Chikorita" },
-	{ key: "grass_3",	name: "Treecko" },
-	{ key: "grass_4",	name: "Ivysaur" },
-	{ key: "grass_5",	name: "Bayleef" },
-	{ key: "grass_6",	name: "Grovyle" },
-	{ key: "grass_7",	name: "Venusaur" },
-	{ key: "grass_8",	name: "Meganium" },
-	{ key: "grass_9",	name: "Sceptile" },
-	{ key: "grass_10",	name: "Turtwig" },
-	{ key: "grass_11",	name: "Grotle" },
-	{ key: "grass_12",	name: "Torterra" },
-	{ key: "grass_13",	name: "Snivy" },
-	{ key: "grass_14",	name: "Servine" },
-	{ key: "grass_15",	name: "Serperior" },
-],
+	rattata: { key: "rattata", name: "Rattata" },
+	raticate: { key: "raticate", name: "Raticate" },
 
-fire: [
-	{ key: "charmander",	name: "Charmander" }, // fire_1
-	{ key: "cyndaquil",		name: "Cyndaquil" }, // fire_2
-	{ key: "torchic",		name: "Torchic" }, // fire_3
-	{ key: "charmeleon",	name: "Charmeleon" }, // fire_4
-	{ key: "quilava",		name: "Quilava" }, // fire_5
-	{ key: "combusken",		name: "Combusken" }, // fire_6
-	{ key: "charizard",		name: "Charizard" }, // fire_7
-	{ key: "typhlosion",	name: "Typhlosion" }, // fire_8
-	{ key: "blaziken",		name: "Blaziken" }, // fire_9
-	{ key: "chimchar",		name: "Chimchar" }, // fire_10
-	{ key: "monferno",		name: "Monferno" }, // fire_11
-	{ key: "infernape",		name: "Infernape" }, // fire_12
-	{ key: "tepig",			name: "Tepig" }, // fire_13
-	{ key: "pignite",		name: "Pignite" }, // fire_14
-	{ key: "emboar",		name: "Emboar" }, // fire_15
-],
+	spearow: { key: "spearow", name: "Spearow" },
+	fearow: { key: "fearow", name: "Fearow" },
 
-water: [
-	{ key: "water_1",	name: "Squirtle" },
-	{ key: "water_2",	name: "Totodile" },
-	{ key: "water_3",	name: "Mudkip" },
-	{ key: "water_4",	name: "Wartortle" },
-	{ key: "water_5",	name: "Croconaw" },
-	{ key: "water_6",	name: "Marshtomp" },
-	{ key: "water_7",	name: "Blastoise" },
-	{ key: "water_8",	name: "Feraligatr" },
-	{ key: "water_9",	name: "Swampert" },
-	{ key: "water_10",	name: "Piplup" },
-	{ key: "water_11",	name: "Prinplup" },
-	{ key: "water_12",	name: "Empoleon" },
-	{ key: "water_13",	name: "Oshawott" },
-	{ key: "water_14",	name: "Dewott" },
-	{ key: "water_15",	name: "Samurott" },
-],
+	ekans: { key: "ekans", name: "Ekans" },
+	arbok: { key: "arbok", name: "Arbok" },
 
+	pikachu: { key: "pikachu", name: "Pikachu" },
+	raichu: { key: "raichu", name: "Raichu" },
 
+	sandshrew: { key: "sandshrew", name: "Sandshrew" },
+	sandslash: { key: "sandslash", name: "Sandslash" },
 
-bulbasaur: [
-	{ key: "bulbasaur_1",	name: "Bulbasaur" },
-	{ key: "bulbasaur_2",	name: "Ivysaur" },
-	{ key: "bulbasaur_3",	name: "Venusaur" },
-	{ key: "bulbasaur_4",	name: "Mega Venusaur" },
-],
+	nidoranFemale: { key: "nidoranFemale", name: "Nidoran♀" },
+	nidorina: { key: "nidorina", name: "Nidorina" },
+	nidoqueen: { key: "nidoqueen", name: "Nidoqueen" },
 
-charmander: [
-	{ key: "charmander_1",	name: "Charmander" },
-	{ key: "charmander_2",	name: "Charmeleon" },
-	{ key: "charmander_3",	name: "Charizard" },
-	{ key: "charmander_4",	name: "Mega Charizard Y" },
-	{ key: "charmander_5",	name: "Mega Charizard X" },
-],
+	nidoranMale: { key: "nidoranMale", name: "Nidoran♂" },
+	nidorino: { key: "nidorino", name: "Nidorino" },
+	nidoking: { key: "nidoking", name: "Nidoking" },
 
-squirtle: [
-	{ key: "squirtle",	name: "Squirtle" },
-	{ key: "wartortle",	name: "Wartortle" },
-	{ key: "blastoise",	name: "Blastoise" },
-	{ key: "megablastoise",	name: "Mega Blastoise" },
-],
+	clefairy: { key: "clefairy", name: "Clefairy" },
+	clefable: { key: "clefable", name: "Clefable" },
 
-electric: [
-	{ key: "electric_1",	name: "Joltik", scale: 0.8 },
-	{ key: "electric_2",	name: "Galvantula" },
-	{ key: "electric_3",	name: "Pichu" },
-	{ key: "electric_4",	name: "Pikachu" },
-	{ key: "electric_5",	name: "Raichu" },
-	{ key: "electric_6",	name: "Ampharos" },
-	{ key: "electric_7",	name: "Electabuzz" },
-	{ key: "electric_8",	name: "Electivire" },
-	{ key: "electric_9",	name: "Zapdos" },
-],
+	vulpix: { key: "vulpix", name: "Vulpix" },
+	ninetales: { key: "ninetales", name: "Ninetales" },
 
-rotom: [
-	{ key: "rotom_1",	name: "Rotom" },
-	{ key: "rotom_3",	name: "Wash Rotom" },
-	{ key: "rotom_4",	name: "Frost Rotom" },
-	{ key: "rotom_2",	name: "Heat Rotom" },
-	{ key: "rotom_5",	name: "Fan Rotom" },
-	{ key: "rotom_6",	name: "Mow Rotom" },
-],
+	jigglypuff: { key: "jigglypuff", name: "Jigglypuff" },
+	wigglytuff: { key: "wigglytuff", name: "Wigglytuff" },
 
-eevee: [
-	{ key: "eevee_1",	name: "Eevee" },
-	{ key: "eevee_2",	name: "Vaporeon" },
-	{ key: "eevee_3",	name: "Jolteon" },
-	{ key: "eevee_4",	name: "Flareon" },
-	{ key: "eevee_5",	name: "Espeon" },
-	{ key: "eevee_6",	name: "Umbreon" },
-	{ key: "eevee_7",	name: "Leafeon" },
-	{ key: "eevee_8",	name: "Glaceon" },
-	{ key: "eevee_9",	name: "Sylveon" },
-],
+	zubat: { key: "zubat", name: "Zubat" },
+	golbat: { key: "golbat", name: "Golbat" },
 
-legendary: [
-	{ key: "legendary_1",	name: "Mew" },
-	{ key: "legendary_2",	name: "Mewtwo" },
-	{ key: "legendary_3",	name: "Lugia" },
-	{ key: "legendary_4",	name: "Ho-oh" },
-	{ key: "legendary_5",	name: "Kyogre" },
-	{ key: "legendary_6",	name: "Groudon" },
-	{ key: "legendary_7",	name: "Rayquaza" },
-	{ key: "legendary_8",	name: "Dialga" },
-	{ key: "legendary_9",	name: "Palkia" },
-	{ key: "legendary_10",	name: "Giratina" },
-	{ key: "legendary_11",	name: "Yveltal" },
-	{ key: "legendary_12",	name: "Xerneas" },
-	{ key: "legendary_13",	name: "Zygarde" },
-	{ key: "legendary_14",	name: "Arceus", scale: 1.4 },
-],
+	oddish: { key: "oddish", name: "Oddish" },
+	gloom: { key: "gloom", name: "Gloom" },
+	vileplume: { key: "vileplume", name: "Vileplume" },
 
-unown: [
-// 	{ key: "unown_1",	name: "Unown A" },
-// 	{ key: "unown_2",	name: "Unown B" },
-// 	{ key: "unown_3",	name: "Unown C" },
-// 	{ key: "unown_4",	name: "Unown D" },
-// 	{ key: "unown_5",	name: "Unown E" },
-// 	{ key: "unown_6",	name: "Unown F" },
-// 	{ key: "unown_7",	name: "Unown G" },
-// 	{ key: "unown_8",	name: "Unown H" },
-// 	{ key: "unown_9",	name: "Unown I" },
-// 	{ key: "unown_10",	name: "Unown J" },
-// 	{ key: "unown_11",	name: "Unown K" },
-// 	{ key: "unown_12",	name: "Unown L" },
-// 	{ key: "unown_13",	name: "Unown M" },
-// 	{ key: "unown_14",	name: "Unown N" },
-// 	{ key: "unown_15",	name: "Unown O" },
-// 	{ key: "unown_16",	name: "Unown P" },
-// 	{ key: "unown_17",	name: "Unown Q" },
-// 	{ key: "unown_18",	name: "Unown R" },
-// 	{ key: "unown_19",	name: "Unown S" },
-// 	{ key: "unown_20",	name: "Unown T" },
-// 	{ key: "unown_21",	name: "Unown U" },
-// 	{ key: "unown_22",	name: "Unown V" },
-// 	{ key: "unown_23",	name: "Unown W" },
-// 	{ key: "unown_24",	name: "Unown X" },
-// 	{ key: "unown_25",	name: "Unown Y" },
-// 	{ key: "unown_26",	name: "Unown Z" },
-// 	{ key: "unown_27",	name: "Unown !" },
-	{ key: "unown_28",	name: "Unown ?" },
-],
-*/
+	paras: { key: "paras", name: "Paras" },
+	parasect: { key: "parasect", name: "Parasect" },
+
+	venonat: { key: "venonat", name: "Venonat" },
+	venomoth: { key: "venomoth", name: "Venomoth" },
+
+	diglett: { key: "diglett", name: "Diglett" },
+	dugtrio: { key: "dugtrio", name: "Dugtrio" },
+
+	meowth: { key: "meowth", name: "Meowth" },
+	persian: { key: "persian", name: "Persian" },
+
+	psyduck: { key: "psyduck", name: "Psyduck" },
+	golduck: { key: "golduck", name: "Golduck" },
+
+	mankey: { key: "mankey", name: "Mankey" },
+	primeape: { key: "primeape", name: "Primeape" },
+
+	growlithe: { key: "growlithe", name: "Growlithe" },
+	arcanine: { key: "arcanine", name: "Arcanine" },
+
+	poliwag: { key: "poliwag", name: "Poliwag" },
+	poliwhirl: { key: "poliwhirl", name: "Poliwhirl" },
+	poliwrath: { key: "poliwrath", name: "Poliwrath" },
+
+	abra: {
+		key: "abra",
+		name: "Abra",
+		ability: {
+			type: "autoMerge",
+			maxTier: 3,
+			rechargeTime: 3000,
+			mergeTime: 3000,
+		},
+	},
+	kadabra: {
+		key: "kadabra",
+		name: "Kadabra",
+		ability: {
+			type: "autoMerge",
+			maxTier: 4,
+			rechargeTime: 1000,
+			mergeTime: 2500,
+		},
+	},
+	alakazam: {
+		key: "alakazam",
+		name: "Alakazam",
+		ability: {
+			type: "autoMerge",
+			maxTier: 5,
+			rechargeTime: 500,
+			mergeTime: 1500,
+		},
+	},
+
+	machop: { key: "machop", name: "Machop" },
+	machoke: { key: "machoke", name: "Machoke" },
+	machamp: { key: "machamp", name: "Machamp" },
+
+	bellsprout: { key: "bellsprout", name: "Bellsprout" },
+	weepinbell: { key: "weepinbell", name: "Weepinbell" },
+	victreebel: { key: "victreebel", name: "Victreebel" },
+
+	tentacool: { key: "tentacool", name: "Tentacool" },
+	tentacruel: { key: "tentacruel", name: "Tentacruel" },
+
+	geodude: { key: "geodude", name: "Geodude" },
+	graveler: { key: "graveler", name: "Graveler" },
+	golem: { key: "golem", name: "Golem" },
+
+	ponyta: { key: "ponyta", name: "Ponyta" },
+	rapidash: { key: "rapidash", name: "Rapidash" },
+
+	slowpoke: { key: "slowpoke", name: "Slowpoke" },
+	slowbro: { key: "slowbro", name: "Slowbro" },
+
+	magnemite: { key: "magnemite", name: "Magnemite" },
+	magneton: { key: "magneton", name: "Magneton" },
+
+	farfetchd: { key: "farfetchd", name: "Farfetch’d" },
+
+	doduo: { key: "doduo", name: "Doduo" },
+	dodrio: { key: "dodrio", name: "Dodrio" },
+
+	seel: { key: "seel", name: "Seel" },
+	dewgong: { key: "dewgong", name: "Dewgong" },
+
+	grimer: { key: "grimer", name: "Grimer" },
+	muk: { key: "muk", name: "Muk" },
+
+	shellder: { key: "shellder", name: "Shellder" },
+	cloyster: { key: "cloyster", name: "Cloyster" },
+
+	gastly: { key: "gastly", name: "Gastly" },
+	haunter: { key: "haunter", name: "Haunter" },
+	gengar: { key: "gengar", name: "Gengar" },
+
+	onix: { key: "onix", name: "Onix" },
+
+	drowzee: { key: "drowzee", name: "Drowzee" },
+	hypno: { key: "hypno", name: "Hypno" },
+
+	krabby: { key: "krabby", name: "Krabby" },
+	kingler: { key: "kingler", name: "Kingler" },
+
+	voltorb: { key: "voltorb", name: "Voltorb" },
+	electrode: { key: "electrode", name: "Electrode" },
+
+	exeggcute: { key: "exeggcute", name: "Exeggcute" },
+	exeggutor: { key: "exeggutor", name: "Exeggutor" },
+
+	cubone: { key: "cubone", name: "Cubone" },
+	marowak: { key: "marowak", name: "Marowak" },
+
+	hitmonlee: { key: "hitmonlee", name: "Hitmonlee" },
+
+	hitmonchan: { key: "hitmonchan", name: "Hitmonchan" },
+
+	lickitung: { key: "lickitung", name: "Lickitung" },
+
+	koffing: { key: "koffing", name: "Koffing" },
+	weezing: { key: "weezing", name: "Weezing" },
+
+	rhyhorn: { key: "rhyhorn", name: "Rhyhorn" },
+	rhydon: { key: "rhydon", name: "Rhydon" },
+
+	chansey: { key: "chansey", name: "Chansey" },
+
+	tangela: { key: "tangela", name: "Tangela" },
+
+	kangaskhan: { key: "kangaskhan", name: "Kangaskhan" },
+
+	horsea: { key: "horsea", name: "Horsea" },
+	seadra: { key: "seadra", name: "Seadra" },
+
+	goldeen: { key: "goldeen", name: "Goldeen" },
+	seaking: { key: "seaking", name: "Seaking" },
+
+	staryu: { key: "staryu", name: "Staryu" },
+	starmie: { key: "starmie", name: "Starmie" },
+
+	mrMime: { key: "mrMime", name: "Mr. Mime" },
+
+	scyther: { key: "scyther", name: "Scyther" },
+
+	jynx: { key: "jynx", name: "Jynx" },
+
+	electabuzz: { key: "electabuzz", name: "Electabuzz" },
+
+	magmar: { key: "magmar", name: "Magmar" },
+
+	pinsir: { key: "pinsir", name: "Pinsir" },
+
+	tauros: { key: "tauros", name: "Tauros" },
+
+	magikarp: { key: "magikarp", name: "Magikarp" },
+	gyarados: { key: "gyarados", name: "Gyarados" },
+
+	lapras: { key: "lapras", name: "Lapras" },
+
+	ditto: { key: "ditto", name: "Ditto" },
+
+	eevee: { key: "eevee", name: "Eevee" },
+
+	vaporeon: { key: "vaporeon", name: "Vaporeon" },
+
+	jolteon: { key: "jolteon", name: "Jolteon" },
+
+	flareon: { key: "flareon", name: "Flareon" },
+
+	porygon: { key: "porygon", name: "Porygon" },
+
+	omanyte: { key: "omanyte", name: "Omanyte" },
+	omastar: { key: "omastar", name: "Omastar" },
+
+	kabuto: { key: "kabuto", name: "Kabuto" },
+	kabutops: { key: "kabutops", name: "Kabutops" },
+
+	aerodactyl: { key: "aerodactyl", name: "Aerodactyl" },
+
+	snorlax: { key: "snorlax", name: "Snorlax" },
+
+	articuno: { key: "articuno", name: "Articuno" },
+
+	zapdos: { key: "zapdos", name: "Zapdos" },
+
+	moltres: { key: "moltres", name: "Moltres" },
+
+	dratini: { key: "dratini", name: "Dratini" },
+	dragonair: { key: "dragonair", name: "Dragonair" },
+	dragonite: { key: "dragonite", name: "Dragonite" },
+
+	mewtwo: { key: "mewtwo", name: "Mewtwo" },
+
+	mew: { key: "mew", name: "Mew" },
+} satisfies Record<string, ItemData>;
+
+export type PokemonSpecies = keyof typeof pokemonDefinitions;
+
+// Preserve each species name while exposing all optional ItemData settings.
+export const pokemons: Record<PokemonSpecies, ItemData> = pokemonDefinitions;
+
+// Array order defines contiguous one-based tiers. Evolutions introduced after
+// the original 151 are outside these groups.
+export const pokemonGroups = {
+	bulbasaur: [pokemons.bulbasaur, pokemons.ivysaur, pokemons.venusaur],
+	charmander: [pokemons.charmander, pokemons.charmeleon, pokemons.charizard],
+	squirtle: [pokemons.squirtle, pokemons.wartortle, pokemons.blastoise],
+	caterpie: [pokemons.caterpie, pokemons.metapod, pokemons.butterfree],
+	weedle: [pokemons.weedle, pokemons.kakuna, pokemons.beedrill],
+	pidgey: [pokemons.pidgey, pokemons.pidgeotto, pokemons.pidgeot],
+	rattata: [pokemons.rattata, pokemons.raticate],
+	spearow: [pokemons.spearow, pokemons.fearow],
+	ekans: [pokemons.ekans, pokemons.arbok],
+	pikachu: [pokemons.pikachu, pokemons.raichu],
+	sandshrew: [pokemons.sandshrew, pokemons.sandslash],
+	nidoranFemale: [pokemons.nidoranFemale, pokemons.nidorina, pokemons.nidoqueen],
+	nidoranMale: [pokemons.nidoranMale, pokemons.nidorino, pokemons.nidoking],
+	clefairy: [pokemons.clefairy, pokemons.clefable],
+	vulpix: [pokemons.vulpix, pokemons.ninetales],
+	jigglypuff: [pokemons.jigglypuff, pokemons.wigglytuff],
+	zubat: [pokemons.zubat, pokemons.golbat],
+	oddish: [pokemons.oddish, pokemons.gloom, pokemons.vileplume],
+	paras: [pokemons.paras, pokemons.parasect],
+	venonat: [pokemons.venonat, pokemons.venomoth],
+	diglett: [pokemons.diglett, pokemons.dugtrio],
+	meowth: [pokemons.meowth, pokemons.persian],
+	psyduck: [pokemons.psyduck, pokemons.golduck],
+	mankey: [pokemons.mankey, pokemons.primeape],
+	growlithe: [pokemons.growlithe, pokemons.arcanine],
+	poliwag: [pokemons.poliwag, pokemons.poliwhirl, pokemons.poliwrath],
+	abra: [pokemons.abra, pokemons.kadabra, pokemons.alakazam],
+	machop: [pokemons.machop, pokemons.machoke, pokemons.machamp],
+	bellsprout: [pokemons.bellsprout, pokemons.weepinbell, pokemons.victreebel],
+	tentacool: [pokemons.tentacool, pokemons.tentacruel],
+	geodude: [pokemons.geodude, pokemons.graveler, pokemons.golem],
+	ponyta: [pokemons.ponyta, pokemons.rapidash],
+	slowpoke: [pokemons.slowpoke, pokemons.slowbro],
+	magnemite: [pokemons.magnemite, pokemons.magneton],
+	farfetchd: [pokemons.farfetchd],
+	doduo: [pokemons.doduo, pokemons.dodrio],
+	seel: [pokemons.seel, pokemons.dewgong],
+	grimer: [pokemons.grimer, pokemons.muk],
+	shellder: [pokemons.shellder, pokemons.cloyster],
+	gastly: [pokemons.gastly, pokemons.haunter, pokemons.gengar],
+	onix: [pokemons.onix],
+	drowzee: [pokemons.drowzee, pokemons.hypno],
+	krabby: [pokemons.krabby, pokemons.kingler],
+	voltorb: [pokemons.voltorb, pokemons.electrode],
+	exeggcute: [pokemons.exeggcute, pokemons.exeggutor],
+	cubone: [pokemons.cubone, pokemons.marowak],
+	// No shared pre-evolution exists within the original 151.
+	hitmonlee: [pokemons.hitmonlee],
+	hitmonchan: [pokemons.hitmonchan],
+	lickitung: [pokemons.lickitung],
+	koffing: [pokemons.koffing, pokemons.weezing],
+	rhyhorn: [pokemons.rhyhorn, pokemons.rhydon],
+	chansey: [pokemons.chansey],
+	tangela: [pokemons.tangela],
+	kangaskhan: [pokemons.kangaskhan],
+	horsea: [pokemons.horsea, pokemons.seadra],
+	goldeen: [pokemons.goldeen, pokemons.seaking],
+	staryu: [pokemons.staryu, pokemons.starmie],
+	mrMime: [pokemons.mrMime],
+	scyther: [pokemons.scyther],
+	jynx: [pokemons.jynx],
+	electabuzz: [pokemons.electabuzz],
+	magmar: [pokemons.magmar],
+	pinsir: [pokemons.pinsir],
+	tauros: [pokemons.tauros],
+	magikarp: [pokemons.magikarp, pokemons.gyarados],
+	lapras: [pokemons.lapras],
+	ditto: [pokemons.ditto],
+	// Eevee and its three evolutions are separate, final-tier groups.
+	eevee: [pokemons.eevee],
+	vaporeon: [pokemons.vaporeon],
+	jolteon: [pokemons.jolteon],
+	flareon: [pokemons.flareon],
+	porygon: [pokemons.porygon],
+	omanyte: [pokemons.omanyte, pokemons.omastar],
+	kabuto: [pokemons.kabuto, pokemons.kabutops],
+	aerodactyl: [pokemons.aerodactyl],
+	snorlax: [pokemons.snorlax],
+	articuno: [pokemons.articuno],
+	zapdos: [pokemons.zapdos],
+	moltres: [pokemons.moltres],
+	dratini: [pokemons.dratini, pokemons.dragonair, pokemons.dragonite],
+	mewtwo: [pokemons.mewtwo],
+	mew: [pokemons.mew],
+} satisfies Record<string, ItemData[]>;

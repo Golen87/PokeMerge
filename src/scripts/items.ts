@@ -19,11 +19,10 @@ import { treeItems } from "./items/trees";
 import { berryItems } from "./items/berries";
 import { edibleItems } from "./items/edibles";
 import { herbItems } from "./items/herbs";
-import { weaponItems, armorItems, pidgeyItems, rattataItems } from "./items/pokemons";
+import { pokemonGroups } from "./items/pokemons";
 import { experienceItems } from "./items/experience";
 import { coinItems } from "./items/coins";
 import { coinChestItems } from "./items/coinChests";
-import { abraItems } from "./items/abra";
 
 
 
@@ -45,8 +44,6 @@ const itemData = {
 	// vending: vendingItems,
 
 	center: centerItems,
-	weapon: weaponItems,
-	armor: armorItems,
 
 	tree: treeItems,
 	berry: berryItems,
@@ -60,8 +57,7 @@ const itemData = {
 	drink: drinkItems,
 	pearl: pearlItems,
 
-	pidgey: pidgeyItems,
-	abra: abraItems,
+	...pokemonGroups,
 
 
 	/* Chest */

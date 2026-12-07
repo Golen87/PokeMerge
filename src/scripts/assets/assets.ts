@@ -4,7 +4,6 @@ import Audio from "./Audio";
 
 import misc from "./misc";
 import { pokemonAssets } from "../items/pokemons";
-import { abraAssets } from "../items/abra";
 
 import { martAssets } from "../items/marts";
 import { pokeballAssets } from "../items/pokeballs";
@@ -41,7 +40,6 @@ import { coinChestAssets } from "../items/coinChests";
 
 const images: Asset[] = misc.concat(
 	pokemonAssets,
-	abraAssets,
 
 	martAssets,
 	pokeballAssets,

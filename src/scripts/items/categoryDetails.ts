@@ -10,10 +10,10 @@ export const itemCategoryDetails: Partial<Record<ItemCategory, CategoryDetailsSe
 		{ title: "Produces:", categories: ["pokeball", "potion"] },
 	],
 	pokeball: [
-		{ title: "Comes from:", categories: ["mart"] },
+		{ title: "Comes from:", categories: ["mart", "center"] },
 	],
 	potion: [
-		{ title: "Comes from:", categories: ["mart"] },
+		{ title: "Comes from:", categories: ["mart", "center"] },
 	],
 
 	ruin: [
@@ -41,13 +41,7 @@ export const itemCategoryDetails: Partial<Record<ItemCategory, CategoryDetailsSe
 	],
 
 	center: [
-		{ title: "Produces:", categories: ["weapon", "armor"] },
-	],
-	weapon: [
-		{ title: "Comes from:", categories: ["center"] },
-	],
-	armor: [
-		{ title: "Comes from:", categories: ["center"] },
+		{ title: "Produces:", categories: ["pokeball", "potion"] },
 	],
 
 	tree: [
