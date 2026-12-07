@@ -393,7 +393,7 @@ export class Item extends Phaser.GameObjects.Container {
 
 	updateImage() {
 		this.image.setItem(this.category, this.tier).resize(this.scene.GRID_SIZE);
-		this.image.setTint(0xFFFFFF);
+		this.image.setTint(this.itemData.generator && this.chargeBlock ? 0x777777 : 0xFFFFFF);
 
 		this.grass.y = this.scene.CELL_SIZE/2;
 
