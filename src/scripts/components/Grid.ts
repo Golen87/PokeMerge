@@ -793,7 +793,7 @@ export class Grid extends Phaser.GameObjects.Container {
 		this.scene.particles.spawnRing(this, manual ? item.x : effectX, manual ? item.y : effectY);
 		this.openSight(newSlot);
 
-		const audioRate = 1.0 + (item.tier - 2) / (itemData[item.category].length - 2);
+		const audioRate = 1.0 + (item.tier - 2) / Math.max(1, itemData[item.category].length - 2);
 		this.scene.sound.play("Merge_01", { volume: 0.2, rate: audioRate });
 		this.scene.sound.play("Merge_02", { volume: 0.2 });
 
