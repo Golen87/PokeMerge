@@ -12,6 +12,7 @@
 		"dev": "vite-node automation/dev.ts",
 		"dev-neu": "vite-node automation/neu-dev.ts",
 		"preview": "vite preview",
+		"generate-atlas": "node --experimental-strip-types src/assets/utils/generate-atlas.ts",
 		"build": "rimraf dist && vite build",
 		"postinstall": "vite-node automation/setup.ts"
 	},
