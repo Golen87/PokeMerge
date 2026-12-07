@@ -34,6 +34,14 @@ export interface Task {
 }
 
 const taskList: { [key in TaskId]: Task } = {
+	"abra_quest": {
+		id: "abra_quest",
+		name: "Abra test",
+		location: "Route whatever",
+		items: [{ category: "pokeball", tier: 9 }],
+		reward: [{ category: "abra", tier: 1 }],
+	},
+
 	"route1_1": {
 		id: "route1_1",
 		name: "Route 1 test",
