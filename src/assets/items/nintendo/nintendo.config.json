@@ -1,0 +1,18 @@
+{
+	"name": "nintendo",
+	"trim": {
+		"enabled": true,
+		"alphaThreshold": 0
+	},
+	"padding": 2,
+	"extrude": 1,
+	"images": {
+		"nes": "1_nes.png",
+		"snes": "2_snes.png",
+		"n64": "3_n64_controller.png",
+		"gameboy": "4_gameboy.png",
+		"threeds": "6_3ds.png",
+		"wii_u": "7_wii_u.png",
+		"switch": "8_switch_1.png"
+	}
+}

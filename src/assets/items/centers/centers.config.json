@@ -1,0 +1,20 @@
+{
+	"name": "centers",
+	"trim": {
+		"enabled": true,
+		"alphaThreshold": 0
+	},
+	"padding": 2,
+	"extrude": 1,
+	"images": {
+		"rotomPhone": "Bag_Rotom_Phone_Sprite.png",
+		"pc": "13867 PC.png",
+		"tent": "15062 Tent.png",
+		"centerDP": "11106 Pokémon Center DP.png",
+		"centerHGSS": "10762 Pokémon Center HGSS.png",
+		"johtoGym": "11956 Johto Pokémon Gyms.png",
+		"centerBW": "12016 Pokémon Center BW.png",
+		"vermilionPort": "11977 Vermilion Port Entrance.png",
+		"pokemonLeague": "12072 Pokémon League.png"
+	}
+}

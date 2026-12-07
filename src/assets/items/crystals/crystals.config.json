@@ -1,0 +1,16 @@
+{
+	"name": "crystals",
+	"trim": {
+		"enabled": true,
+		"alphaThreshold": 0
+	},
+	"padding": 2,
+	"extrude": 1,
+	"images": {
+		"soothingCrystal": "soothingcrystal.png",
+		"greatSoothingCrystal": "greatsoothingcrystal.png",
+		"ultraSoothingCrystal": "ultrasoothingcrystal.png",
+		"soothingStone": "soothingstone.png",
+		"soothingExtract": "soothingextract.png"
+	}
+}

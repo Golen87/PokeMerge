@@ -1,0 +1,21 @@
+{
+	"name": "boats",
+	"trim": {
+		"enabled": true,
+		"alphaThreshold": 0
+	},
+	"padding": 2,
+	"extrude": 1,
+	"images": {
+		"tetrapod": "11931 Tetrapod.png",
+		"umbrellaTable": "11957 Umbrella Table.png",
+		"violetCityBridge": "11088 Violet City Bridge.png",
+		"boat": "19576 Boat.png",
+		"yacht": "11953 Yacht.png",
+		"kukuisBoat": "19354 Kukuis Boat.png",
+		"aetherFoundationBoat": "19979 Aether Foundation Boat.png",
+		"laprasBoat": "20046 Lapras Boat.png",
+		"ssAqua": "11968 S.S. Aqua.png",
+		"ssAnne": "27579 S.S. Anne.png"
+	}
+}

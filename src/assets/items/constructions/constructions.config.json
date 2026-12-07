@@ -1,0 +1,21 @@
+{
+	"name": "constructions",
+	"trim": {
+		"enabled": true,
+		"alphaThreshold": 0
+	},
+	"padding": 2,
+	"extrude": 1,
+	"images": {
+		"bricks": "12184 Bricks.png",
+		"girders": "12110 Girders.png",
+		"drums": "15135 Drums.png",
+		"miningVehicles": "12025 Mining Vehicles.png",
+		"greatMarshTrain": "12113 Great Marsh Train.png",
+		"ssSpiral": "29730 S.S. Spiral.png",
+		"snowpointCrane": "12059 Snowpoint City Crane.png",
+		"driftveilCrane": "13761 Driftveil City Crane.png",
+		"fuegoIronworks": "12036 Fuego Ironworks.png",
+		"kantoPowerPlant": "12008 Kanto Power Plant.png"
+	}
+}

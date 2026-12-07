@@ -1,0 +1,14 @@
+{
+	"name": "drives",
+	"trim": {
+		"enabled": true,
+		"alphaThreshold": 0
+	},
+	"padding": 2,
+	"extrude": 1,
+	"images": {
+		"shockDrive": "1_Dream_Shock_Drive_Sprite.png",
+		"electirizer": "2_Dream_Electirizer_Sprite.png",
+		"upGrade": "3_Dream_Up-Grade_Sprite.png"
+	}
+}

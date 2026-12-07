@@ -1,0 +1,17 @@
+{
+	"name": "pearls",
+	"trim": {
+		"enabled": true,
+		"alphaThreshold": 0
+	},
+	"padding": 2,
+	"extrude": 1,
+	"images": {
+		"pearl": "Dream_Pearl_Sprite.png",
+		"bigPearl": "Dream_Big_Pearl_Sprite.png",
+		"pearlString": "Dream_Pearl_String_Sprite.png",
+		"nugget": "Dream_Nugget_Sprite.png",
+		"bigNugget": "Dream_Big_Nugget_Sprite.png",
+		"starPiece": "Dream_Star_Piece_Sprite.png"
+	}
+}

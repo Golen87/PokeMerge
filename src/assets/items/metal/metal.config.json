@@ -1,0 +1,17 @@
+{
+	"name": "metal",
+	"trim": {
+		"enabled": true,
+		"alphaThreshold": 0
+	},
+	"padding": 2,
+	"extrude": 1,
+	"images": {
+		"dragonFang": "Dream_Dragon_Fang_Sprite.png",
+		"gripClaw": "Dream_Grip_Claw_Sprite.png",
+		"razorClaw": "Dream_Razor_Claw_Sprite.png",
+		"razorFang": "Dream_Razor_Fang_Sprite.png",
+		"sootheBell": "Dream_Soothe_Bell_Sprite.png",
+		"twistedSpoon": "Dream_Twisted_Spoon_Sprite.png"
+	}
+}

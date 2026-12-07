@@ -1,0 +1,20 @@
+{
+	"name": "edibles",
+	"trim": {
+		"enabled": true,
+		"alphaThreshold": 0
+	},
+	"padding": 2,
+	"extrude": 1,
+	"images": {
+		"bigMalasada": "Dream_Big_Malasada_Sprite.png",
+		"bigMushroom": "Dream_Big_Mushroom_Sprite.png",
+		"bigRoot": "Dream_Big_Root_Sprite.png",
+		"energyRoot": "Dream_Energy_Root_Sprite.png",
+		"lavaCookie": "Dream_Lava_Cookie_Sprite.png",
+		"leftovers": "Dream_Leftovers_Sprite.png",
+		"rareCandy": "Dream_Rare_Candy_Sprite.png",
+		"tinyMushroom": "Dream_Tiny_Mushroom_Sprite.png",
+		"absorbBulb": "Dream_Absorb_Bulb_Sprite.png"
+	}
+}

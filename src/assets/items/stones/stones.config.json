@@ -1,0 +1,21 @@
+{
+	"name": "stones",
+	"trim": {
+		"enabled": true,
+		"alphaThreshold": 0
+	},
+	"padding": 2,
+	"extrude": 1,
+	"images": {
+		"fireStone": "Dream_Fire_Stone_Sprite.png",
+		"waterStone": "Dream_Water_Stone_Sprite.png",
+		"thunderStone": "Dream_Thunder_Stone_Sprite.png",
+		"leafStone": "Dream_Leaf_Stone_Sprite.png",
+		"moonStone": "Dream_Moon_Stone_Sprite.png",
+		"sunStone": "Dream_Sun_Stone_Sprite.png",
+		"shinyStone": "Dream_Shiny_Stone_Sprite.png",
+		"duskStone": "Dream_Dusk_Stone_Sprite.png",
+		"dawnStone": "Dream_Dawn_Stone_Sprite.png",
+		"iceStone": "Dream_Ice_Stone_Sprite.png"
+	}
+}

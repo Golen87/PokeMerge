@@ -1,0 +1,19 @@
+{
+	"name": "tech",
+	"trim": {
+		"enabled": true,
+		"alphaThreshold": 0
+	},
+	"padding": 2,
+	"extrude": 1,
+	"images": {
+		"bindingBand": "Dream_Binding_Band_Sprite.png",
+		"escapeRope": "Dream_Escape_Rope_Sprite.png",
+		"expShare": "Dream_Exp._Share_Sprite.png",
+		"luckyPunch": "Dream_Lucky_Punch_Sprite.png",
+		"machoBrace": "Dream_Macho_Brace_Sprite.png",
+		"scopeLens": "Dream_Scope_Lens_Sprite.png",
+		"wideLens": "Dream_Wide_Lens_Sprite.png",
+		"zoomLens": "Dream_Zoom_Lens_Sprite.png"
+	}
+}

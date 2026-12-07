@@ -1,0 +1,23 @@
+{
+	"name": "pokeballs",
+	"trim": {
+		"enabled": true,
+		"alphaThreshold": 0
+	},
+	"padding": 2,
+	"extrude": 1,
+	"images": {
+		"beastBall": "Beast_Ball.png",
+		"friendBall": "Friend_Ball.png",
+		"greatBall": "Great_Ball.png",
+		"loveBall": "Love_Ball.png",
+		"luxuryBall": "Luxury_Ball.png",
+		"masterBall": "Master_Ball.png",
+		"netBall": "Net_Ball.png",
+		"pokeBall": "Poké_Ball.png",
+		"premierBall": "Premier_Ball.png",
+		"quickBall": "Quick_Ball.png",
+		"timerBall": "Timer_Ball.png",
+		"ultraBall": "Ultra_Ball.png"
+	}
+}

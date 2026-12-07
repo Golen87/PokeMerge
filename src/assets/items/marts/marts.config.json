@@ -1,0 +1,21 @@
+{
+	"name": "marts",
+	"trim": {
+		"enabled": true,
+		"alphaThreshold": 0
+	},
+	"padding": 2,
+	"extrude": 1,
+	"images": {
+		"trainerTips": "11090 Trainer Tips.png",
+		"pokeMartSign": "12210 Poké Mart Sign.png",
+		"pokeMartShelves": "15131 Poké Mart Shelves.png",
+		"pokeMartDP": "11107 Poké Mart DP.png",
+		"pokeMartHGSS": "10767 Poké Mart HGSS.png",
+		"kantoPokemonGyms": "12007 Kanto Pokémon Gyms.png",
+		"celadonStore": "11992 Celadon Department Store.png",
+		"goldenrodStore": "11937 Goldenrod Department Store.png",
+		"silphCo": "11983 Silph Co..png",
+		"foreignBuilding": "12080 Foreign Building.png"
+	}
+}

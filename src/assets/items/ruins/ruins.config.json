@@ -1,0 +1,21 @@
+{
+	"name": "ruins",
+	"trim": {
+		"enabled": true,
+		"alphaThreshold": 0
+	},
+	"padding": 2,
+	"extrude": 1,
+	"images": {
+		"dirtPile": "12024 Dirt Pile.png",
+		"coalSlabs": "12225 Coal Slabs.png",
+		"rock": "15138 Rock.png",
+		"tomb": "12083 Tomb.png",
+		"relicEntrances": "12726 Relic Castle Entrances.png",
+		"spearPillarRuins": "12219 Spear Pillar Ruins.png",
+		"relicCastle": "12726 Relic Castle.png",
+		"ruinsOfAlph": "11105 Ruins of Alph Buildings.png",
+		"snowpointTemple": "12060 Snowpoint Temple.png",
+		"amitySquareRuins": "12043 Amity Square Ruins.png"
+	}
+}

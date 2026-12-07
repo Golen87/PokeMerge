@@ -1,0 +1,19 @@
+{
+	"name": "tree",
+	"trim": {
+		"enabled": true,
+		"alphaThreshold": 0
+	},
+	"padding": 2,
+	"extrude": 1,
+	"images": {
+		"richMulch": "1_Dream_Rich_Mulch_Sprite.png",
+		"sprout": "2_sprout.png",
+		"sapling": "3_sapling.png",
+		"berryTree": "4_berry_tree.png",
+		"bigPlant": "5_big_plant.png",
+		"simsTree": "6_sims_tree.png",
+		"fruitTree": "7_fruit_tree.png",
+		"grandTree": "8_grand_tree.png"
+	}
+}

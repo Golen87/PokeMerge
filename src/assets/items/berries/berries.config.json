@@ -1,0 +1,21 @@
+{
+	"name": "berries",
+	"trim": {
+		"enabled": true,
+		"alphaThreshold": 0
+	},
+	"padding": 2,
+	"extrude": 1,
+	"images": {
+		"leppaBerry": "Dream_Leppa_Berry_Sprite.png",
+		"cheriBerry": "Dream_Cheri_Berry_Sprite.png",
+		"grepaBerry": "Dream_Grepa_Berry_Sprite.png",
+		"tangaBerry": "Dream_Tanga_Berry_Sprite.png",
+		"rawstBerry": "Dream_Rawst_Berry_Sprite.png",
+		"oranBerry": "Dream_Oran_Berry_Sprite.png",
+		"blukBerry": "Dream_Bluk_Berry_Sprite.png",
+		"persimBerry": "Dream_Persim_Berry_Sprite.png",
+		"pechaBerry": "Dream_Pecha_Berry_Sprite.png",
+		"enigmaBerry": "Dream_Enigma_Berry_Sprite.png"
+	}
+}

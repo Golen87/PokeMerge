@@ -1,0 +1,20 @@
+{
+	"name": "shells",
+	"trim": {
+		"enabled": true,
+		"alphaThreshold": 0
+	},
+	"padding": 2,
+	"extrude": 1,
+	"images": {
+		"shellBell": "1_Dream_Shell_Bell_Sprite.png",
+		"shoalShell": "2_Dream_Shoal_Shell_Sprite.png",
+		"heartScale": "3_Dream_Heart_Scale_Sprite.png",
+		"dragonScale": "4_Dream_Dragon_Scale_Sprite.png",
+		"prismScale": "5_Dream_Prism_Scale_Sprite.png",
+		"deepSeaScale": "6_Dream_Deep_Sea_Scale_Sprite.png",
+		"deepSeaTooth": "7_Dream_Deep_Sea_Tooth_Sprite.png",
+		"miracleSeed": "8_Dream_Miracle_Seed_Sprite.png",
+		"kingsRock": "9_Dream_Kings_Rock_Sprite.png"
+	}
+}

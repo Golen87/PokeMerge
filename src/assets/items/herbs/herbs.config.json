@@ -1,0 +1,20 @@
+{
+	"name": "herbs",
+	"trim": {
+		"enabled": true,
+		"alphaThreshold": 0
+	},
+	"padding": 2,
+	"extrude": 1,
+	"images": {
+		"casterFern": "Bag_Caster_Fern_LA_Sprite.png",
+		"basil": "Bag_Basil_SV_Sprite.png",
+		"mintSpeed": "Bag_Mint_Speed_SV_Sprite.png",
+		"revivalHerb": "Bag_Revival_Herb_SV_Sprite.png",
+		"watercress": "Bag_Watercress_SV_Sprite.png",
+		"herbaMystica": "Bag_Bitter_Herba_Mystica_SV_Sprite.png",
+		"mirrorHerb": "Bag_Mirror_Herb_SV_Sprite.png",
+		"pungentRoot": "Curry_Ingredient_Pungent_Root_Sprite.png",
+		"laxIncense": "Dream_Lax_Incense_Sprite.png"
+	}
+}

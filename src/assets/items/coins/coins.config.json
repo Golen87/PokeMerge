@@ -1,0 +1,16 @@
+{
+	"name": "coins",
+	"trim": {
+		"enabled": true,
+		"alphaThreshold": 0
+	},
+	"padding": 2,
+	"extrude": 1,
+	"images": {
+		"coin1": "coin_1.png",
+		"coin2": "coin_2.png",
+		"coin3": "coin_4.png",
+		"coin4": "coin_8.png",
+		"coin5": "coin_32.png"
+	}
+}

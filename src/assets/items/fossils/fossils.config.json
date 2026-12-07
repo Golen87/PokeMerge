@@ -1,0 +1,23 @@
+{
+	"name": "fossils",
+	"trim": {
+		"enabled": true,
+		"alphaThreshold": 0
+	},
+	"padding": 2,
+	"extrude": 1,
+	"images": {
+		"rareBone": "Dream_Rare_Bone_Sprite.png",
+		"domeFossil": "Dream_Dome_Fossil_Sprite.png",
+		"helixFossil": "Dream_Helix_Fossil_Sprite.png",
+		"rootFossil": "Dream_Root_Fossil_Sprite.png",
+		"clawFossil": "Dream_Claw_Fossil_Sprite.png",
+		"skullFossil": "Dream_Skull_Fossil_Sprite.png",
+		"armorFossil": "Dream_Armor_Fossil_Sprite.png",
+		"coverFossil": "Dream_Cover_Fossil_Sprite.png",
+		"plumeFossil": "Dream_Plume_Fossil_Sprite.png",
+		"jawFossil": "Dream_Jaw_Fossil_Sprite.png",
+		"sailFossil": "Dream_Sail_Fossil_Sprite.png",
+		"oldAmber": "Dream_Old_Amber_Sprite.png"
+	}
+}

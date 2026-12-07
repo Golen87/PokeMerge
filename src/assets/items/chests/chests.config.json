@@ -1,0 +1,20 @@
+{
+	"name": "chests",
+	"trim": {
+		"enabled": true,
+		"alphaThreshold": 0
+	},
+	"padding": 2,
+	"extrude": 1,
+	"images": {
+		"whiteGift": "18496 - Mystery Gift.png",
+		"yellowGift": "32682 - Mystery Gift.png",
+		"chest_1": "1starrarecache.png",
+		"chest_2": "2starrarecache.png",
+		"chest_3": "3starrarecache.png",
+		"coins_1": "coins-1.png",
+		"coins_2": "coins-2.png",
+		"coins_3": "coins-3.png",
+		"coins_4": "coins-4.png"
+	}
+}

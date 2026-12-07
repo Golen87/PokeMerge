@@ -1,0 +1,18 @@
+{
+	"name": "potions",
+	"trim": {
+		"enabled": true,
+		"alphaThreshold": 0
+	},
+	"padding": 2,
+	"extrude": 1,
+	"images": {
+		"antidote": "Dream_Antidote_Sprite.png",
+		"potion": "Dream_Potion_Sprite.png",
+		"ether": "Dream_Ether_Sprite.png",
+		"maxPotion": "Dream_Max_Potion_Sprite.png",
+		"honey": "Dream_Honey_Sprite.png",
+		"revive": "Dream_Revive_Sprite.png",
+		"maxRevive": "Dream_Max_Revive_Sprite.png"
+	}
+}
