@@ -19,7 +19,7 @@ const berryDefinitions: ItemData[] = [
 		dispenser: {
 			depletable: true,
 			maxCharges: 1,
-			rechargeTime: 15 * 1000,
+			rechargeTime: 12 * 1000,
 			item: { category: "edible", tier: 1 },
 		},
 	},

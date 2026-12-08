@@ -645,8 +645,8 @@ export class Item extends Phaser.GameObjects.Container {
 	}
 
 	get canAutoMerge(): boolean {
-		const { generator, dispenser, ability } = this.itemData;
-		return !generator && !dispenser && !ability;
+		const { generator, ability } = this.itemData;
+		return !generator && !ability;
 	}
 
 	get chargeBlock(): boolean {
