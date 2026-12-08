@@ -139,9 +139,9 @@ const centerDefinitions: ItemData[] = [
 
 	{
 		// Tier 7
-		key: "vermilionPort",
-		name: "Vermilion Port Entrance",
-		scale: 1.09,
+		key: "centerBW",
+		name: "Pokémon Center (BW)",
+		scale: 1.01,
 		generator: {
 			maxCharges: 50,
 			rechargeCount: 12,
@@ -174,9 +174,9 @@ const centerDefinitions: ItemData[] = [
 
 	{
 		// Tier 8
-		key: "centerBW",
-		name: "Pokémon Center (BW)",
-		scale: 1.01,
+		key: "vermilionPort",
+		name: "Vermilion Port Entrance",
+		scale: 1.09,
 		generator: {
 			maxCharges: 60,
 			rechargeCount: 12,
@@ -206,9 +206,9 @@ const centerDefinitions: ItemData[] = [
 
 	{
 		// Tier 9
-		key: "pokemonLeague",
-		name: "Pokémon League",
-		scale: 1.08,
+		key: "pokemonLeagueHGSS",
+		name: "Pokémon League (HGSS)",
+		scale: 1.25,
 		generator: {
 			maxCharges: 70,
 			rechargeCount: 14,
@@ -234,6 +234,42 @@ const centerDefinitions: ItemData[] = [
 				{ category: "pokeball", tier: 3 },
 				{ category: "pokeball", tier: 3 },
 				{ category: "pokeball", tier: 4 },
+				{ category: "potion", tier: 3 },
+			],
+		},
+	},
+
+	{
+		// Tier 10
+		key: "pokemonLeagueDP",
+		name: "Pokémon League (DP)",
+		scale: 1.2,
+		generator: {
+			maxCharges: 80,
+			rechargeCount: 16,
+			rechargeTime: 20 * 60 * 1000,
+			items: [
+				{ category: "pokeball", tier: 1 },
+				{ category: "pokeball", tier: 2 },
+				{ category: "pokeball", tier: 3 },
+				{ category: "pokeball", tier: 3 },
+				{ category: "pokeball", tier: 2 },
+				{ category: "pokeball", tier: 3 },
+				{ category: "potion", tier: 1 },
+				{ category: "pokeball", tier: 2 },
+				{ category: "pokeball", tier: 3 },
+				{ category: "pokeball", tier: 3 },
+				{ category: "pokeball", tier: 4 },
+				{ category: "potion", tier: 2 },
+				{ category: "pokeball", tier: 2 },
+				{ category: "pokeball", tier: 3 },
+				{ category: "pokeball", tier: 4 },
+				{ category: "potion", tier: 2 },
+				{ category: "pokeball", tier: 3 },
+				{ category: "pokeball", tier: 4 },
+				{ category: "potion", tier: 3 },
+				{ category: "pokeball", tier: 4 },
+				{ category: "pokeball", tier: 5 },
 				{ category: "potion", tier: 3 },
 			],
 		},

@@ -21,7 +21,7 @@
 					"trimmed": true,
 					"spriteSourceSize": {
 						"x": 2,
-						"y": 238,
+						"y": 228,
 						"w": 253,
 						"h": 273
 					},
@@ -33,8 +33,8 @@
 				{
 					"filename": "centerDP",
 					"frame": {
-						"x": 260,
-						"y": 644,
+						"x": 262,
+						"y": 269,
 						"w": 243,
 						"h": 247
 					},
@@ -54,8 +54,8 @@
 				{
 					"filename": "centerHGSS",
 					"frame": {
-						"x": 262,
-						"y": 269,
+						"x": 476,
+						"y": 3,
 						"w": 242,
 						"h": 232
 					},
@@ -96,7 +96,7 @@
 				{
 					"filename": "pc",
 					"frame": {
-						"x": 476,
+						"x": 724,
 						"y": 3,
 						"w": 132,
 						"h": 231
@@ -115,7 +115,7 @@
 					}
 				},
 				{
-					"filename": "pokemonLeague",
+					"filename": "pokemonLeagueDP",
 					"frame": {
 						"x": 3,
 						"y": 3,
@@ -136,10 +136,31 @@
 					}
 				},
 				{
+					"filename": "pokemonLeagueHGSS",
+					"frame": {
+						"x": 260,
+						"y": 644,
+						"w": 248,
+						"h": 218
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 4,
+						"y": 30,
+						"w": 248,
+						"h": 218
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				},
+				{
 					"filename": "rotomPhone",
 					"frame": {
-						"x": 826,
-						"y": 3,
+						"x": 260,
+						"y": 868,
 						"w": 120,
 						"h": 148
 					},
@@ -159,8 +180,8 @@
 				{
 					"filename": "tent",
 					"frame": {
-						"x": 614,
-						"y": 3,
+						"x": 724,
+						"y": 240,
 						"w": 206,
 						"h": 226
 					},
@@ -189,7 +210,7 @@
 					"trimmed": true,
 					"spriteSourceSize": {
 						"x": 4,
-						"y": 247,
+						"y": 244,
 						"w": 247,
 						"h": 260
 					},

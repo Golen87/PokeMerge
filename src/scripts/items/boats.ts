@@ -37,13 +37,19 @@ const boatDefinitions: ItemData[] = [
 		key: "boat",
 		name: "Boat",
 		scale: 1.0,
+		generator: {
+			maxCharges: 8,
+			rechargeCount: 3,
+			rechargeTime: 180 * 60 * 1000,
+			items: [{ category: "shell", tier: 1 }],
+		},
 	},
 
 	{
 		// Tier 5
 		key: "yacht",
-		scale: 1.2,
 		name: "Yacht",
+		scale: 1.2,
 		generator: {
 			maxCharges: 10,
 			rechargeCount: 4,
@@ -55,8 +61,8 @@ const boatDefinitions: ItemData[] = [
 	{
 		// Tier 6
 		key: "kukuisBoat",
-		scale: 1.2,
 		name: "Kukui's Boat",
+		scale: 1.2,
 		generator: {
 			maxCharges: 12,
 			rechargeCount: 6,
@@ -68,8 +74,8 @@ const boatDefinitions: ItemData[] = [
 	{
 		// Tier 7
 		key: "aetherFoundationBoat",
-		scale: 1.2,
 		name: "Aether Foundation Boat",
+		scale: 1.2,
 		generator: {
 			maxCharges: 18,
 			rechargeCount: 8,
@@ -81,8 +87,8 @@ const boatDefinitions: ItemData[] = [
 	{
 		// Tier 8
 		key: "laprasBoat",
-		scale: 1.05,
 		name: "Lapras Boat",
+		scale: 1.05,
 		generator: {
 			maxCharges: 26,
 			rechargeCount: 10,
@@ -94,8 +100,8 @@ const boatDefinitions: ItemData[] = [
 	{
 		// Tier 9
 		key: "ssAqua",
-		scale: 1.15,
 		name: "S.S. Aqua",
+		scale: 1.15,
 		generator: {
 			maxCharges: 40,
 			rechargeCount: 16,
@@ -107,8 +113,8 @@ const boatDefinitions: ItemData[] = [
 	{
 		// Tier 10
 		key: "ssAnne",
-		scale: 1.35,
 		name: "S.S. Anne",
+		scale: 1.35,
 		generator: {
 			maxCharges: 60,
 			rechargeCount: 20,
