@@ -98,7 +98,7 @@ const nintendoDefinitions: ItemData[] = [
 		name: "Switch",
 		scale: 1.15,
 		generator: {
-			maxCharges: 60,
+			maxCharges: 6,
 			rechargeCount: 2,
 			rechargeTime: 8 * 60 * 60 * 1000,
 			items: [
