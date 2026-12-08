@@ -1,9 +1,9 @@
 import { GameScene } from "../scenes/GameScene";
 import { gameState } from "../GameState";
 import { Button } from "./Button";
+import { ItemImage } from "./ItemImage";
 import { RoundRectangle } from "./RoundRectangle";
 import { COLOR, DEPTH } from "../constants";
-import { itemData } from "../items";
 import { Task } from "./TaskManager";
 import type { TaskCheckResult } from "./TaskManager";
 
@@ -26,8 +26,7 @@ export class NavigationPanel extends Phaser.GameObjects.Container {
 	private mapIcon: Phaser.GameObjects.Image;
 
 	private queueButton: Button;
-	private queueIcon: Phaser.GameObjects.Image;
-	private queueItemScale: number;
+	private queueIcon: ItemImage;
 
 	private hintTween: Phaser.Tweens.Tween;
 	private hintAnimation: number;
@@ -39,7 +38,6 @@ export class NavigationPanel extends Phaser.GameObjects.Container {
 
 
 		this.hintAnimation = 1;
-		this.queueItemScale = 1;
 
 
 		this.debug = this.scene.add.graphics();
@@ -96,7 +94,7 @@ export class NavigationPanel extends Phaser.GameObjects.Container {
 
 		this.queueButton = new Button(this.scene, 0, 0);
 		this.add(this.queueButton);
-		this.queueIcon = this.scene.add.image(0, 0, "town_map2");
+		this.queueIcon = new ItemImage(this.scene, 0, 0, 1);
 		this.queueButton.setVisible(false);
 		this.queueButton.add(this.queueIcon);
 		this.queueButton.makeInteractive(this.queueIcon);
@@ -159,7 +157,7 @@ export class NavigationPanel extends Phaser.GameObjects.Container {
 		this.queueButton.width = queue.width;
 		this.queueButton.x = queue.centerX;
 		this.queueButton.y = queue.centerY;
-		this.queueIcon.setScale(this.queueItemScale * queue.width / this.queueIcon.width);
+		this.queueIcon.resize(1.2 * queue.width);
 
 		// Button backgrounds
 
@@ -289,19 +287,9 @@ export class NavigationPanel extends Phaser.GameObjects.Container {
 	private updateQueue() {
 		const item = gameState.nextQueuedItem;
 		if (item) {
-			if (!itemData[item.category]) {
-				return console.error(`Item not found (${item.category}:${item.tier})`);
-			}
-			const { scale, key } = itemData[item.category][item.tier - 1];
-			this.queueIcon.setTexture(key);
-			this.queueItemScale = (scale || 1) * 1.2;
-			this.queueIcon.setScale(this.queueItemScale * this.queueButton.width / this.queueIcon.width);
+			this.queueIcon.setItem(item.category, item.tier);
 			this.queueButton.setVisible(true);
 			this.scene.particles.showSun(this, this.queueButton, () => this.queueButton.width, this);
-
-			let h = Math.max(this.queueIcon.width, this.queueIcon.height);
-			let origY = 1 - this.queueIcon.width / h / 2;
-			this.queueIcon.setOrigin(0.5, origY);
 		}
 		else {
 			this.queueButton.setVisible(false);
