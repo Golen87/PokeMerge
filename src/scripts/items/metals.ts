@@ -34,9 +34,9 @@ const metalDefinitions: ItemData[] = [
 
 	{
 		// Tier 4
-		key: "dragonFang",
-		name: "Dragon Fang",
-		scale: 1.21,
+		key: "sharpBeak",
+		name: "Sharp Beak",
+		scale: 1.15,
 	},
 
 	{
@@ -50,11 +50,11 @@ const metalDefinitions: ItemData[] = [
 		// Tier 6
 		key: "sootheBell",
 		name: "Soothe Bell",
-		scale: 1.37,
+		scale: 1.3,
 	},
 ];
 
-export const metalItems: ItemData[] = metalDefinitions.map(data => ({
+export const metalItems: ItemData[] = metalDefinitions.map((data) => ({
 	...data,
 	textureKey: metalAtlas.key,
 	frame: data.key,

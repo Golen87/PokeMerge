@@ -15,8 +15,8 @@ const pearlDefinitions: ItemData[] = [
 	{ key: "bigPearl", name: "Big Pearl", scale: 1.14 },
 	{ key: "pearlString", name: "Pearl String", scale: 0.9 },
 	{ key: "nugget", name: "Nugget", scale: 0.88 },
-	{ key: "bigNugget", name: "Big Nugget", scale: 1.0 },
-	{ key: "starPiece", name: "Comet Shard", scale: 1.5 },
+	{ key: "bigNugget", name: "Big Nugget", scale: 0.95 },
+	{ key: "starPiece", name: "Comet Shard", scale: 1.35 },
 ];
 
 export const pearlItems: ItemData[] = pearlDefinitions.map(data => ({

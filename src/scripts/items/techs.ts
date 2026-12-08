@@ -48,15 +48,15 @@ const techDefinitions: ItemData[] = [
 	},
 
 	{
-		key: "scopeLens",
-		name: "Scope Lens",
-		scale: 1.11,
+		key: "wideLens",
+		name: "Wide Lens",
+		scale: 1.1,
 	},
 
 	{
-		key: "wideLens",
-		name: "Wide Lens",
-		scale: 1.19,
+		key: "scopeLens",
+		name: "Scope Lens",
+		scale: 1.2,
 	},
 ];
 

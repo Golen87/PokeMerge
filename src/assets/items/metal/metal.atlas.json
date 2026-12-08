@@ -10,27 +10,6 @@
 			"scale": 1,
 			"frames": [
 				{
-					"filename": "dragonFang",
-					"frame": {
-						"x": 184,
-						"y": 3,
-						"w": 76,
-						"h": 90
-					},
-					"rotated": false,
-					"trimmed": true,
-					"spriteSourceSize": {
-						"x": 26,
-						"y": 19,
-						"w": 76,
-						"h": 90
-					},
-					"sourceSize": {
-						"w": 128,
-						"h": 128
-					}
-				},
-				{
 					"filename": "gripClaw",
 					"frame": {
 						"x": 3,
@@ -75,8 +54,8 @@
 				{
 					"filename": "razorFang",
 					"frame": {
-						"x": 96,
-						"y": 3,
+						"x": 99,
+						"y": 99,
 						"w": 82,
 						"h": 90
 					},
@@ -94,10 +73,31 @@
 					}
 				},
 				{
+					"filename": "sharpBeak",
+					"frame": {
+						"x": 96,
+						"y": 3,
+						"w": 84,
+						"h": 90
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 22,
+						"y": 19,
+						"w": 84,
+						"h": 90
+					},
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					}
+				},
+				{
 					"filename": "sootheBell",
 					"frame": {
-						"x": 195,
-						"y": 99,
+						"x": 187,
+						"y": 89,
 						"w": 68,
 						"h": 90
 					},
@@ -117,8 +117,8 @@
 				{
 					"filename": "twistedSpoon",
 					"frame": {
-						"x": 99,
-						"y": 99,
+						"x": 186,
+						"y": 3,
 						"w": 90,
 						"h": 80
 					},
