@@ -1,0 +1,14 @@
+{
+	"name": "vending",
+	"trim": {
+		"enabled": true,
+		"alphaThreshold": 0
+	},
+	"padding": 2,
+	"extrude": 1,
+	"images": {
+		"vendingBW": "12019 Vending Machine BW.png",
+		"vendingDP": "15141 Vending Machine DP.png",
+		"vendingORAS": "12157 Vending Machine ORAS.png"
+	}
+}

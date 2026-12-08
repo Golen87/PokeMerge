@@ -1,18 +1,16 @@
-import Asset from "../assets/Asset";
+import type Atlas from "../assets/Atlas";
+import type ItemData from "./ItemData";
 
-import vendingDP from "../../assets/items/vending/15141 Vending Machine DP.png";
-import vendingBW from "../../assets/items/vending/12019 Vending Machine BW.png";
-import vendingORAS from "../../assets/items/vending/12157 Vending Machine ORAS.png";
+import vendingImage from "../../assets/items/vending/vending.png";
+import vendingAtlasData from "../../assets/items/vending/vending.atlas.json";
 
-export const vendingAssets: Asset[] = [
-	{ key: "vendingDP", path: vendingDP },
-	{ key: "vendingBW", path: vendingBW },
-	{ key: "vendingORAS", path: vendingORAS },
-];
+export const vendingAtlas: Atlas = {
+	key: "vending",
+	path: vendingImage,
+	data: vendingAtlasData,
+};
 
-import ItemData from "./ItemData";
-
-export const vendingItems: ItemData[] = [
+const vendingDefinitions: ItemData[] = [
 	{
 		// Tier 1
 		key: "vendingBW",
@@ -32,7 +30,18 @@ export const vendingItems: ItemData[] = [
 		key: "vendingORAS",
 		name: "Vending Machine (ORAS)",
 		scale: 0.9,
-		// charges: 6,
-		// generates: [{ category: "drink", tier: 1 }],
+		generator: {
+			depletable: true,
+			maxCharges: 6,
+			rechargeCount: 6,
+			rechargeTime: 10 * 1000,
+			items: [{ category: "drink", tier: 1 }],
+		},
 	},
 ];
+
+export const vendingItems: ItemData[] = vendingDefinitions.map(data => ({
+	...data,
+	textureKey: vendingAtlas.key,
+	frame: data.key,
+}));

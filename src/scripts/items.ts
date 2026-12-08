@@ -1,36 +1,51 @@
 import type ItemData from "./items/ItemData";
-import { martItems } from "./items/marts";
-import { ruinItems } from "./items/ruins";
-import { constructionItems } from "./items/constructions";
+import { pokemonGroups } from "./items/pokemons";
+
+import { centerItems } from "./items/centers";
 import { pokeballItems } from "./items/pokeballs";
+import { potionItems } from "./items/potions";
+
+import { martItems } from "./items/marts";
+import { vendingItems } from "./items/vendings";
+import { drinkItems } from "./items/drinks";
+
+import { ruinItems } from "./items/ruins";
+import { fossilItems } from "./items/fossils";
+import { stoneItems } from "./items/stones";
+
+import { constructionItems } from "./items/constructions";
+import { driveItems } from "./items/drives";
 import { techItems } from "./items/techs";
 import { metalItems } from "./items/metals";
-import { driveItems } from "./items/drives";
-import { stoneItems } from "./items/stones";
-import { fossilItems } from "./items/fossils";
-import { potionItems } from "./items/potions";
-import { nintendoItems } from "./items/nintendo";
-import { pearlItems } from "./items/pearls";
-import { drinkItems } from "./items/drinks";
-import { boatItems } from "./items/boats";
-import { shellItems } from "./items/shells";
-import { centerItems } from "./items/centers";
+
 import { treeItems } from "./items/trees";
 import { berryItems } from "./items/berries";
 import { edibleItems } from "./items/edibles";
 import { herbItems } from "./items/herbs";
-import { pokemonGroups } from "./items/pokemons";
+
+import { boatItems } from "./items/boats";
+import { shellItems } from "./items/shells";
+import { pearlItems } from "./items/pearls";
+
+import { nintendoItems } from "./items/nintendo";
+
 import { experienceItems } from "./items/experience";
 import { coinItems } from "./items/coins";
+
 import { coinChestItems } from "./items/coinChests";
 
 
 
 const itemData = {
+	...pokemonGroups,
 
-	mart: martItems,
+	center: centerItems,
 	pokeball: pokeballItems,
 	potion: potionItems,
+
+	mart: martItems,
+	vending: vendingItems,
+	drink: drinkItems,
 
 	ruin: ruinItems,
 	fossil: fossilItems,
@@ -41,23 +56,16 @@ const itemData = {
 	tech: techItems,
 	metal: metalItems,
 
-	// vending: vendingItems,
-
-	center: centerItems,
-
 	tree: treeItems,
 	berry: berryItems,
 	edible: edibleItems,
 	herb: herbItems,
 
-	nintendo: nintendoItems,
-
 	boat: boatItems,
 	shell: shellItems,
-	drink: drinkItems,
 	pearl: pearlItems,
 
-	...pokemonGroups,
+	nintendo: nintendoItems,
 
 
 	/* Chest */

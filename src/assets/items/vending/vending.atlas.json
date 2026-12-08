@@ -1,0 +1,83 @@
+{
+	"textures": [
+		{
+			"image": "vending.png",
+			"format": "RGBA8888",
+			"size": {
+				"w": 512,
+				"h": 512
+			},
+			"scale": 1,
+			"frames": [
+				{
+					"filename": "vendingBW",
+					"frame": {
+						"x": 3,
+						"y": 267,
+						"w": 164,
+						"h": 242
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 42,
+						"y": 264,
+						"w": 164,
+						"h": 242
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 512
+					}
+				},
+				{
+					"filename": "vendingDP",
+					"frame": {
+						"x": 233,
+						"y": 3,
+						"w": 145,
+						"h": 244
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 57,
+						"y": 259,
+						"w": 145,
+						"h": 244
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 512
+					}
+				},
+				{
+					"filename": "vendingORAS",
+					"frame": {
+						"x": 3,
+						"y": 3,
+						"w": 224,
+						"h": 258
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 16,
+						"y": 252,
+						"w": 224,
+						"h": 258
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 512
+					}
+				}
+			]
+		}
+	],
+	"meta": {
+		"app": "PokeMerge atlas generator",
+		"version": "1",
+		"name": "vending"
+	}
+}

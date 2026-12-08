@@ -5,28 +5,28 @@ import Spritesheet from "./Spritesheet";
 import misc from "./misc";
 import { pokemonAtlas } from "../items/pokemons";
 
-import { martAtlas } from "../items/marts";
+import { centerAtlas } from "../items/centers";
 import { pokeballAtlas } from "../items/pokeballs";
 import { potionAtlas } from "../items/potions";
+
+import { martAtlas } from "../items/marts";
+import { vendingAtlas } from "../items/vendings";
+import { drinkAtlas } from "../items/drinks";
 
 import { ruinAtlas } from "../items/ruins";
 import { fossilAtlas } from "../items/fossils";
 import { stoneAtlas } from "../items/stones";
 
 import { constructionAtlas } from "../items/constructions";
-// import { vendingAssets } from "../items/vendings";
-import { drinkAtlas } from "../items/drinks";
-
-import { centerAtlas } from "../items/centers";
+import { driveAtlas } from "../items/drives";
+import { techAtlas } from "../items/techs";
+import { metalAtlas } from "../items/metals";
 
 import { treeAtlas } from "../items/trees";
 import { berryAtlas } from "../items/berries";
 import { edibleAtlas } from "../items/edibles";
 import { herbAtlas } from "../items/herbs";
 
-import { driveAtlas } from "../items/drives";
-import { techAtlas } from "../items/techs";
-import { metalAtlas } from "../items/metals";
 import { boatAtlas } from "../items/boats";
 import { shellAtlas } from "../items/shells";
 import { pearlAtlas } from "../items/pearls";
@@ -37,33 +37,33 @@ import { chestAtlas } from "../items/chests";
 import { experienceAtlas } from "../items/experience";
 import { coinAtlas } from "../items/coins";
 
-const images: Asset[] = misc;
+const images: Asset[] = [...misc];
 
 const atlases: Atlas[] = [
 	pokemonAtlas,
 
-	martAtlas,
+	centerAtlas,
 	pokeballAtlas,
 	potionAtlas,
+
+	martAtlas,
+	vendingAtlas,
+	drinkAtlas,
 
 	ruinAtlas,
 	fossilAtlas,
 	stoneAtlas,
 
 	constructionAtlas,
-	// vendingAssets,
-	drinkAtlas,
-
-	centerAtlas,
+	driveAtlas,
+	techAtlas,
+	metalAtlas,
 
 	treeAtlas,
 	berryAtlas,
 	edibleAtlas,
 	herbAtlas,
 
-	driveAtlas,
-	techAtlas,
-	metalAtlas,
 	boatAtlas,
 	shellAtlas,
 	pearlAtlas,

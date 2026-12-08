@@ -6,14 +6,25 @@ interface CategoryDetailsSection {
 }
 
 export const itemCategoryDetails: Partial<Record<ItemCategory, CategoryDetailsSection[]>> = {
-	mart: [
+	center: [
 		{ title: "Produces:", categories: ["pokeball", "potion"] },
 	],
 	pokeball: [
-		{ title: "Comes from:", categories: ["mart", "center"] },
+		{ title: "Comes from:", categories: ["center"] },
 	],
 	potion: [
-		{ title: "Comes from:", categories: ["mart", "center"] },
+		{ title: "Comes from:", categories: ["center"] },
+	],
+
+	mart: [
+		{ title: "Produces:", categories: ["vending"] },
+	],
+	vending: [
+		{ title: "Produces:", categories: ["drink"] },
+		{ title: "Comes from:", categories: ["mart"] },
+	],
+	drink: [
+		{ title: "Comes from:", categories: ["vending"] },
 	],
 
 	ruin: [
@@ -40,10 +51,6 @@ export const itemCategoryDetails: Partial<Record<ItemCategory, CategoryDetailsSe
 		{ title: "Comes from:", categories: ["drive"] },
 	],
 
-	center: [
-		{ title: "Produces:", categories: ["pokeball", "potion"] },
-	],
-
 	tree: [
 		{ title: "Produces:", categories: ["berry", "herb"] },
 	],
@@ -56,10 +63,6 @@ export const itemCategoryDetails: Partial<Record<ItemCategory, CategoryDetailsSe
 	],
 	herb: [
 		{ title: "Comes from:", categories: ["tree"] },
-	],
-
-	nintendo: [
-		{ title: "Produces:", categories: ["mart", "center", "ruin", "construction", "boat", "tree"] },
 	],
 
 	boat: [
@@ -76,7 +79,9 @@ export const itemCategoryDetails: Partial<Record<ItemCategory, CategoryDetailsSe
 		{ title: "Comes from:", categories: ["shell"] },
 	],
 
-	pidgey: [],
+	nintendo: [
+		{ title: "Produces:", categories: ["mart", "center", "ruin", "construction", "boat", "tree"] },
+	],
 
 	experience: [],
 	coin: [
