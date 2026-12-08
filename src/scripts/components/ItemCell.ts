@@ -157,9 +157,9 @@ export class ItemCell extends Phaser.GameObjects.Container {
 		return this;
 	}
 
-	setExplored(discovered: boolean): this {
-		this.image.setTint(discovered ? 0xffffff : 0);
-		this.image.setAlpha(discovered ? 1.0 : 0.5);
+	setExplored(discovered: boolean, showSilhouette = true): this {
+		this.image.setExplored(discovered, showSilhouette);
+		this.updateInteractivity();
 		return this;
 	}
 
@@ -186,7 +186,7 @@ export class ItemCell extends Phaser.GameObjects.Container {
 
 	private updateInteractivity() {
 		const enabled =
-			this.interactive && this.known && this.detailsCategory !== undefined;
+			this.interactive && this.known && !this.image.isQuestion && this.detailsCategory !== undefined;
 		this.infoButton.setEnabled(enabled);
 	}
 }

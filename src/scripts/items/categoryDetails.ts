@@ -2,90 +2,201 @@ import type { ItemCategory } from "../items";
 
 interface CategoryDetailsSection {
 	title: string;
+	produces: boolean;
 	categories: ItemCategory[];
 }
 
-export const itemCategoryDetails: Partial<Record<ItemCategory, CategoryDetailsSection[]>> = {
+export const itemCategoryDetails: Partial<
+	Record<ItemCategory, CategoryDetailsSection[]>
+> = {
 	center: [
-		{ title: "Produces:", categories: ["pokeball", "potion"] },
+		{
+			produces: true,
+			title: "Produces:",
+			categories: ["pokeball", "potion"],
+		},
 	],
 	pokeball: [
-		{ title: "Comes from:", categories: ["center"] },
+		{
+			produces: false,
+			title: "Comes from:",
+			categories: ["center"],
+		},
 	],
 	potion: [
-		{ title: "Comes from:", categories: ["center"] },
+		{
+			produces: false,
+			title: "Comes from:",
+			categories: ["center"],
+		},
 	],
 
 	mart: [
-		{ title: "Produces:", categories: ["vending"] },
+		{
+			produces: true,
+			title: "Produces:",
+			categories: ["vending"],
+		},
 	],
 	vending: [
-		{ title: "Produces:", categories: ["drink"] },
-		{ title: "Comes from:", categories: ["mart"] },
+		{
+			produces: true,
+			title: "Produces:",
+			categories: ["drink"],
+		},
+		{
+			produces: false,
+			title: "Comes from:",
+			categories: ["mart"],
+		},
 	],
 	drink: [
-		{ title: "Comes from:", categories: ["vending"] },
+		{
+			produces: false,
+			title: "Comes from:",
+			categories: ["vending"],
+		},
 	],
 
 	ruin: [
-		{ title: "Produces:", categories: ["fossil", "stone"] },
+		{
+			produces: true,
+			title: "Produces:",
+			categories: ["fossil", "stone"],
+		},
 	],
 	fossil: [
-		{ title: "Comes from:", categories: ["ruin"] },
+		{
+			produces: false,
+			title: "Comes from:",
+			categories: ["ruin"],
+		},
 	],
 	stone: [
-		{ title: "Comes from:", categories: ["ruin"] },
+		{
+			produces: false,
+			title: "Comes from:",
+			categories: ["ruin"],
+		},
 	],
 
 	construction: [
-		{ title: "Produces:", categories: ["drive"] },
+		{
+			produces: true,
+			title: "Produces:",
+			categories: ["drive"],
+		},
 	],
 	drive: [
-		{ title: "Produces:", categories: ["tech", "metal"] },
-		{ title: "Comes from:", categories: ["construction"] },
+		{
+			produces: true,
+			title: "Produces:",
+			categories: ["tech", "metal"],
+		},
+		{
+			produces: false,
+			title: "Comes from:",
+			categories: ["construction"],
+		},
 	],
 	tech: [
-		{ title: "Comes from:", categories: ["drive"] },
+		{
+			produces: false,
+			title: "Comes from:",
+			categories: ["drive"],
+		},
 	],
 	metal: [
-		{ title: "Comes from:", categories: ["drive"] },
+		{
+			produces: false,
+			title: "Comes from:",
+			categories: ["drive"],
+		},
 	],
 
 	tree: [
-		{ title: "Produces:", categories: ["berry", "herb"] },
+		{
+			produces: true,
+			title: "Produces:",
+			categories: ["berry", "herb"],
+		},
 	],
 	berry: [
-		{ title: "Produces:", categories: ["edible"] },
-		{ title: "Comes from:", categories: ["tree"] },
+		{
+			produces: true,
+			title: "Produces:",
+			categories: ["edible"],
+		},
+		{
+			produces: false,
+			title: "Comes from:",
+			categories: ["tree"],
+		},
 	],
 	edible: [
-		{ title: "Comes from:", categories: ["berry"] },
+		{
+			produces: false,
+			title: "Comes from:",
+			categories: ["berry"],
+		},
 	],
 	herb: [
-		{ title: "Comes from:", categories: ["tree"] },
+		{
+			produces: false,
+			title: "Comes from:",
+			categories: ["tree"],
+		},
 	],
 
 	boat: [
-		{ title: "Produces:", categories: ["shell"] },
+		{
+			produces: true,
+			title: "Produces:",
+			categories: ["shell"],
+		},
 	],
 	shell: [
-		{ title: "Produces:", categories: ["pearl"] },
-		{ title: "Comes from:", categories: ["boat"] },
+		{
+			produces: true,
+			title: "Produces:",
+			categories: ["pearl"],
+		},
+		{
+			produces: false,
+			title: "Comes from:",
+			categories: ["boat"],
+		},
 	],
 	pearl: [
-		{ title: "Comes from:", categories: ["shell"] },
+		{
+			produces: false,
+			title: "Comes from:",
+			categories: ["shell"],
+		},
 	],
 
 	nintendo: [
-		{ title: "Produces:", categories: ["mart", "center", "ruin", "construction", "boat", "tree"] },
+		{
+			produces: true,
+			title: "Produces:",
+			categories: ["mart", "center", "ruin", "construction", "boat", "tree"],
+		},
 	],
 
 	experience: [],
 	coin: [
-		{ title: "Comes from:", categories: ["coinChest"] },
+		{
+			produces: false,
+			title: "Comes from:",
+			categories: ["coinChest"],
+		},
 	],
 
 	coinChest: [
-		{ title: "Produces:", categories: ["coin"] },
+		{
+			produces: true,
+			title: "Produces:",
+			categories: ["coin"],
+		},
 	],
 };

@@ -95,6 +95,13 @@ export class ItemDetailsModal extends Modal {
 		});
 
 		this.chainLength = itemData[category].length;
+		let highestDiscoveredTier = 0;
+		itemData[category].forEach((_, index) => {
+			if (gameState.isDiscovered(category, index + 1)) {
+				highestDiscoveredTier = index + 1;
+			}
+		});
+
 		itemData[category].forEach((item, index) => {
 			if (!this.chainItems[index]) {
 				const box = this.createPreview();
@@ -112,7 +119,10 @@ export class ItemDetailsModal extends Modal {
 			}
 			const { box, tierLabel } = this.chainItems[index];
 			box.setItem(item).setVisible(true);
-			box.setExplored(gameState.isDiscovered(category, index + 1));
+			box.setExplored(
+				gameState.isDiscovered(category, index + 1),
+				index + 1 <= highestDiscoveredTier,
+			);
 			tierLabel.setVisible(true);
 		});
 
@@ -139,14 +149,16 @@ export class ItemDetailsModal extends Modal {
 
 			const boxes = details.categories.map((relatedCategory) => {
 				const items = itemData[relatedCategory];
-				let tier = items.length;
-				while (tier > 1 && !gameState.isDiscovered(relatedCategory, tier)) {
-					tier--;
-				}
+				const tier = details.produces
+					? 1
+					: Math.max(1, items.findIndex(item => item.generator || item.dispenser) + 1);
 
 				const box = this.createPreview();
 				box.setItem(items[tier - 1], { category: relatedCategory });
-				box.setExplored(gameState.isDiscovered(relatedCategory, tier));
+				box.setExplored(
+					gameState.isDiscovered(relatedCategory, tier),
+					!details.produces,
+				);
 				box.on("showDetails", () => {
 					if (this.isOpen) {
 						this.setCategory(relatedCategory);
