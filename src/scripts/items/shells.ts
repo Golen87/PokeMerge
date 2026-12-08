@@ -16,22 +16,6 @@ const shellDefinitions: ItemData[] = [
 		key: "shellBell",
 		name: "Shell Bell",
 		scale: 1.07,
-		generator: {
-			depletable: true,
-			maxCharges: 1,
-			rechargeTime: 10 * 1000,
-			items: [
-				{ category: "drink", tier: 1 },
-				{ category: "drink", tier: 1 },
-				{ category: "drink", tier: 1 },
-				{ category: "drink", tier: 1 },
-				{ category: "drink", tier: 1 },
-				{ category: "drink", tier: 1 },
-				{ category: "drink", tier: 1 },
-				{ category: "pearl", tier: 1 },
-			],
-			shuffleItems: true,
-		},
 	},
 
 	{
@@ -91,8 +75,34 @@ const shellDefinitions: ItemData[] = [
 	},
 ];
 
-export const shellItems: ItemData[] = shellDefinitions.map(data => ({
+export const shellItems: ItemData[] = shellDefinitions.map((data) => ({
 	...data,
 	textureKey: shellAtlas.key,
 	frame: data.key,
 }));
+
+export const filledShellItems: ItemData[] = [
+	{
+		key: "filledShell",
+		name: "Filled Shell",
+		scale: 1.07,
+		categoryAlias: "shell",
+		generator: {
+			depletable: true,
+			depleteDrop: { category: "shell", tier: 1 },
+			maxCharges: 1,
+			rechargeTime: 10 * 1000,
+			items: [
+				{ category: "pearl", tier: 1 },
+				{ category: "pearl", tier: 1 },
+				{ category: "pearl", tier: 1 },
+				{ category: "pearl", tier: 1 },
+				{ category: "pearl", tier: 1 },
+				{ category: "pearl", tier: 1 },
+				{ category: "pearl", tier: 1 },
+				{ category: "pearl", tier: 2 }, // 12.5%
+			],
+			shuffleItems: true,
+		},
+	},
+];

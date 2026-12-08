@@ -1,6 +1,7 @@
 import { GameScene } from "../scenes/GameScene";
 import { gameState } from "../GameState";
 import { Item } from "./Item";
+import { itemData } from "../items";
 import { RoundRectangle } from "./RoundRectangle";
 import { ItemCell } from "./ItemCell";
 import { WideButton } from "./WideButton";
@@ -213,8 +214,9 @@ export class ItemInfoPanel extends Phaser.GameObjects.Container {
 
 		// Fill in selected data
 		if (this.selected) {
+			const data = itemData[this.selected.category][this.selected.tier - 1];
 
-			this.itemName.setText(this.selected.itemData.name);
+			this.itemName.setText(data.name);
 			this.emptyText.setVisible(false);
 			this.rechargeButton.enabled = this.selected.chargeBlock;
 
@@ -223,7 +225,7 @@ export class ItemInfoPanel extends Phaser.GameObjects.Container {
 			let next = this.selected.nextTier;
 			if (next) {
 				this.preview_left.setVisible(true);
-				this.preview_left.setItem(this.selected.itemData, { tier: this.selected.tier, category: this.selected.category });
+				this.preview_left.setItem(data, { tier: this.selected.tier, category: this.selected.category });
 				this.preview_right.setVisible(true);
 				this.preview_right.setItem(next, { tier: this.selected.tier + 1, category: this.selected.category });
 				this.preview_right.setExplored(gameState.isDiscovered(this.selected.category, this.selected.tier + 1));
@@ -231,10 +233,10 @@ export class ItemInfoPanel extends Phaser.GameObjects.Container {
 			}
 			else {
 				this.preview_center.setVisible(true);
-				this.preview_center.setItem(this.selected.itemData, { tier: this.selected.tier, category: this.selected.category });
+				this.preview_center.setItem(data, { tier: this.selected.tier, category: this.selected.category });
 			}
 
-			const collectible = this.selected.itemData.collectible;
+			const collectible = data.collectible;
 			if (collectible) {
 				const resourceName = collectible.resource == "gold" ? "Gold" : "Experience";
 				const reward = `${collectible.amount} ${resourceName}`;

@@ -69,11 +69,8 @@ export const itemCategoryDetails: Partial<Record<ItemCategory, CategoryDetailsSe
 		{ title: "Produces:", categories: ["shell"] },
 	],
 	shell: [
-		{ title: "Produces:", categories: ["drink", "pearl"] },
+		{ title: "Produces:", categories: ["pearl"] },
 		{ title: "Comes from:", categories: ["boat"] },
-	],
-	drink: [
-		{ title: "Comes from:", categories: ["shell"] },
 	],
 	pearl: [
 		{ title: "Comes from:", categories: ["shell"] },

@@ -13,6 +13,7 @@ export default interface ItemData {
 	frame?: string | number;
 	name: string;
 	scale?: number;
+	categoryAlias?: ItemCategory; // Make item act as another category.
 	generator?: {
 		maxCharges: number;
 		rechargeCount?: number;

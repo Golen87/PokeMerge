@@ -24,7 +24,7 @@ import { edibleItems } from "./items/edibles";
 import { herbItems } from "./items/herbs";
 
 import { boatItems } from "./items/boats";
-import { shellItems } from "./items/shells";
+import { shellItems, filledShellItems } from "./items/shells";
 import { pearlItems } from "./items/pearls";
 
 import { nintendoItems } from "./items/nintendo";
@@ -63,6 +63,7 @@ const itemData = {
 
 	boat: boatItems,
 	shell: shellItems,
+	filledShell: filledShellItems,
 	pearl: pearlItems,
 
 	nintendo: nintendoItems,

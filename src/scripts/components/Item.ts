@@ -41,7 +41,7 @@ export class Item extends Phaser.GameObjects.Container {
 	private wobbleAnimation: number;
 
 	private _slot: Slot;
-	public category: ItemCategory;
+	private _category: ItemCategory;
 	public tier: number;
 	public cycle: number;
 	public charges: number;
@@ -70,7 +70,7 @@ export class Item extends Phaser.GameObjects.Container {
 		this.clickBlock = false;
 
 		this._slot = new Slot(0, 0);
-		this.category = category;
+		this._category = category;
 		this.tier = tier;
 		this.blocked = blocked;
 		this.sightBlocked = blocked;
@@ -344,6 +344,7 @@ export class Item extends Phaser.GameObjects.Container {
 	}
 
 	upgrade(other: Item) {
+		this._category = this.category;
 		this.tier += 1;
 
 		this.bolt.setVisible(false);
@@ -351,11 +352,8 @@ export class Item extends Phaser.GameObjects.Container {
 		this.generatorTimer.setVisible(false);
 		this.dispenserTimer.setVisible(false);
 
-		if (this.itemData.generator) {
-			// this.charges + other.charges
-			this.charges = this.itemData.generator.maxCharges;
-			this.rechargeTimestamp = 0;
-		}
+		this.charges = this.itemData.generator?.maxCharges ?? 0;
+		this.rechargeTimestamp = 0;
 
 		if (this.itemData.dispenser) {
 			this.dispenserCharges = Math.min(
@@ -678,10 +676,14 @@ export class Item extends Phaser.GameObjects.Container {
 		return this.tier == itemData[this.category].length;
 	}
 
+	get category(): ItemCategory {
+		return this.itemData.categoryAlias ?? this._category;
+	}
+
 	get itemData(): ItemData {
-		let d = itemData[this.category][this.tier-1];
+		let d = itemData[this._category][this.tier-1];
 		if (d === undefined) {
-			console.warn(`Item: Cannot find itemData for (${this.category}:${this.tier})`);
+			console.warn(`Item: Cannot find itemData for (${this._category}:${this.tier})`);
 		}
 		return d;
 	}
@@ -829,7 +831,7 @@ export class Item extends Phaser.GameObjects.Container {
 
 	serialize(): ItemState {
 		const data: ItemState = {
-			category: this.category,
+			category: this._category,
 			tier: this.tier,
 		};
 		if (this.blocked) { data.blocked = true; }
