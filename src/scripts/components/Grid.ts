@@ -185,6 +185,8 @@ export class Grid extends Phaser.GameObjects.Container {
 		this.items.forEach((item: Item) => {
 
 			item.update(time, delta);
+			if (!this.ownsItem(item)) { return; }
+
 			const baseDepth = item.holdSmooth > 0 || item.spawnBlocked ? DEPTH.RAISED_ITEMS : DEPTH.ITEMS;
 			const sortOffset = item.y - item.x/2 + this.scene.GRID_SIZE * (item.holdSmooth + (item.spawnBlocked ? 1 : 0));
 			const sortRange = this.scene.W + this.scene.H + 3*this.scene.GRID_SIZE;
@@ -452,7 +454,9 @@ export class Grid extends Phaser.GameObjects.Container {
 			if (!canRecharge) {
 				this.items.delete(item.slot.toKey());
 				item.destroy();
-				this.selected = undefined;
+				if (this.selected == item) {
+					this.selected = undefined;
+				}
 
 				const depleteItem = item.depleteDrop;
 				if (depleteItem) {
@@ -482,13 +486,18 @@ export class Grid extends Phaser.GameObjects.Container {
 
 		listen("dispense", (pos: Phaser.Math.Vector2) => {
 			// Dispense
-			if (!item.blocked && !item.hold) {
+			if (!item.blocked && !item.hold && !item.spawnBlocked) {
+				const inSlot = item.canDispenseInSlot;
 				// Generate
-				if (!this.isBoardFull()) {
+				if (!this.isBoardFull() || inSlot) {
 					let data = item.itemData.dispenser?.item;
 					if (data) {
-						let slot = this.getClosestFreeSlot(item.slot);
+						let slot = inSlot ? item.slot : this.getClosestFreeSlot(item.slot);
 						if (item.slot.distanceTo(slot) < 2) {
+							const oldPos = this.toCoords(item.slot);
+							const selectDrop = inSlot && this.selected == item;
+							item.dispense();
+
 							let newItem = this.createItem(
 								slot.x,
 								slot.y,
@@ -497,10 +506,10 @@ export class Grid extends Phaser.GameObjects.Container {
 							);
 
 							if (newItem) {
-								item.dispense();
-
-								let oldPos = this.toCoords(item.slot);
 								newItem.setSpawn(oldPos);
+								if (selectDrop) {
+									this.selected = newItem;
+								}
 							}
 						}
 					}

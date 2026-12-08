@@ -16,11 +16,11 @@ const berryDefinitions: ItemData[] = [
 		key: "leppaBerry",
 		name: "Leppa Berry",
 		scale: 1.08,
-		generator: {
+		dispenser: {
 			depletable: true,
 			maxCharges: 1,
-			rechargeTime: 10 * 1000,
-			items: [{ category: "edible", tier: 1 }],
+			rechargeTime: 15 * 1000,
+			item: { category: "edible", tier: 1 },
 		},
 	},
 

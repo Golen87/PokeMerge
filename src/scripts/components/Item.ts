@@ -506,6 +506,10 @@ export class Item extends Phaser.GameObjects.Container {
 			if (this.dispenserTimestamp == 0) {
 				this.dispenserTimestamp = Date.now() + this.itemData.dispenser.rechargeTime;
 			}
+
+			if (this.dispenserCharges <= 0 && this.itemData.dispenser.depletable) {
+				this.emit("depleted", false);
+			}
 		}
 	}
 
@@ -664,6 +668,10 @@ export class Item extends Phaser.GameObjects.Container {
 			return this.charges == 1 && !!generator.depletable && !generator.depleteDrop && generator.depleteInSlot !== false;
 		}
 		return false;
+	}
+
+	get canDispenseInSlot(): boolean {
+		return this.dispenserCharges == 1 && !!this.itemData.dispenser?.depletable;
 	}
 
 	get isFinal(): boolean {

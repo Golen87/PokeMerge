@@ -27,6 +27,7 @@ export default interface ItemData {
 		maxCharges: number;
 		rechargeCount?: number;
 		rechargeTime: number;
+		depletable?: boolean;
 		item: Item;
 	};
 	collectible?: {
