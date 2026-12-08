@@ -100,7 +100,9 @@ export const filledShellItems: ItemData[] = [
 				{ category: "pearl", tier: 1 },
 				{ category: "pearl", tier: 1 },
 				{ category: "pearl", tier: 1 },
-				{ category: "pearl", tier: 2 }, // 12.5%
+				{ category: "pearl", tier: 1 },
+				{ category: "pearl", tier: 1 },
+				{ category: "pearl", tier: 2 }, // 10%
 			],
 			shuffleItems: true,
 		},
