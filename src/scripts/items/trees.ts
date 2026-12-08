@@ -37,12 +37,12 @@ const treeDefinitions: ItemData[] = [
 		generator: {
 			maxCharges: 8,
 			rechargeCount: 4,
-			rechargeTime: 120 * 1000,
+			rechargeTime: 100 * 60 * 1000,
 			items: [{ category: "berry", tier: 1 }],
 		},
 		dispenser: {
 			maxCharges: 8,
-			rechargeTime: 190 * 1000,
+			rechargeTime: 80 * 60 * 1000,
 			item: { category: "herb", tier: 1 },
 		},
 	},
@@ -54,12 +54,12 @@ const treeDefinitions: ItemData[] = [
 		generator: {
 			maxCharges: 10,
 			rechargeCount: 6,
-			rechargeTime: 60 * 1000,
+			rechargeTime: 70 * 60 * 1000,
 			items: [{ category: "berry", tier: 1 }],
 		},
 		dispenser: {
 			maxCharges: 8,
-			rechargeTime: 110 * 1000,
+			rechargeTime: 30 * 60 * 1000,
 			item: { category: "herb", tier: 1 },
 		},
 	},
@@ -71,12 +71,12 @@ const treeDefinitions: ItemData[] = [
 		generator: {
 			maxCharges: 12,
 			rechargeCount: 6,
-			rechargeTime: 60 * 1000,
+			rechargeTime: 45 * 60 * 1000,
 			items: [{ category: "berry", tier: 1 }],
 		},
 		dispenser: {
 			maxCharges: 8,
-			rechargeTime: 60 * 1000,
+			rechargeTime: 12 * 60 * 1000,
 			item: { category: "herb", tier: 1 },
 		},
 	},
@@ -88,12 +88,12 @@ const treeDefinitions: ItemData[] = [
 		generator: {
 			maxCharges: 16,
 			rechargeCount: 6,
-			rechargeTime: 60 * 1000,
+			rechargeTime: 30 * 60 * 1000,
 			items: [{ category: "berry", tier: 1 }],
 		},
 		dispenser: {
 			maxCharges: 8,
-			rechargeTime: 35 * 1000,
+			rechargeTime: 5 * 60 * 1000,
 			item: { category: "herb", tier: 1 },
 		},
 	},
@@ -105,12 +105,12 @@ const treeDefinitions: ItemData[] = [
 		generator: {
 			maxCharges: 20,
 			rechargeCount: 6,
-			rechargeTime: 60 * 1000,
+			rechargeTime: 20 * 60 * 1000,
 			items: [{ category: "berry", tier: 1 }],
 		},
 		dispenser: {
 			maxCharges: 8,
-			rechargeTime: 20 * 1000,
+			rechargeTime: 2 * 60 * 1000,
 			item: { category: "herb", tier: 1 },
 		},
 	},

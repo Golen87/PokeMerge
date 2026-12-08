@@ -40,7 +40,7 @@ const nintendoDefinitions: ItemData[] = [
 		generator: {
 			maxCharges: 2,
 			rechargeCount: 2,
-			rechargeTime: 24 * 60 * 1000,
+			rechargeTime: 24 * 60 * 60 * 1000,
 			items: [
 				{ category: "mart", tier: 1 },
 				{ category: "center", tier: 1 },
@@ -60,7 +60,7 @@ const nintendoDefinitions: ItemData[] = [
 		generator: {
 			maxCharges: 3,
 			rechargeCount: 2,
-			rechargeTime: 18 * 60 * 1000,
+			rechargeTime: 18 * 60 * 60 * 1000,
 			items: [
 				{ category: "mart", tier: 1 },
 				{ category: "center", tier: 1 },
@@ -80,7 +80,7 @@ const nintendoDefinitions: ItemData[] = [
 		generator: {
 			maxCharges: 4,
 			rechargeCount: 2,
-			rechargeTime: 12 * 60 * 1000,
+			rechargeTime: 12 * 60 * 60 * 1000,
 			items: [
 				{ category: "mart", tier: 1 },
 				{ category: "center", tier: 1 },
@@ -100,7 +100,7 @@ const nintendoDefinitions: ItemData[] = [
 		generator: {
 			maxCharges: 60,
 			rechargeCount: 2,
-			rechargeTime: 8 * 60 * 1000,
+			rechargeTime: 8 * 60 * 60 * 1000,
 			items: [
 				{ category: "mart", tier: 1 },
 				{ category: "center", tier: 1 },

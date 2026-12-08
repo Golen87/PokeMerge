@@ -131,7 +131,7 @@ const pokemonDefinitions = {
 		ability: {
 			type: "autoMerge",
 			maxTier: 3,
-			rechargeTime: 3000,
+			rechargeTime: 2000,
 			mergeTime: 3000,
 		},
 	},
@@ -141,8 +141,9 @@ const pokemonDefinitions = {
 		ability: {
 			type: "autoMerge",
 			maxTier: 4,
-			rechargeTime: 1000,
+			rechargeTime: 1500,
 			mergeTime: 2500,
+			maxJobs: 1,
 		},
 	},
 	alakazam: {
@@ -151,8 +152,9 @@ const pokemonDefinitions = {
 		ability: {
 			type: "autoMerge",
 			maxTier: 5,
-			rechargeTime: 500,
-			mergeTime: 1500,
+			rechargeTime: 1500,
+			mergeTime: 2000,
+			maxJobs: 2,
 		},
 	},
 
@@ -174,8 +176,26 @@ const pokemonDefinitions = {
 	ponyta: { key: "ponyta", name: "Ponyta" },
 	rapidash: { key: "rapidash", name: "Rapidash" },
 
-	slowpoke: { key: "slowpoke", name: "Slowpoke" },
-	slowbro: { key: "slowbro", name: "Slowbro" },
+	slowpoke: {
+		key: "slowpoke",
+		name: "Slowpoke",
+		ability: {
+			type: "autoMerge",
+			maxTier: 5,
+			rechargeTime: 6000,
+			mergeTime: 2000,
+		},
+	},
+	slowbro: {
+		key: "slowbro",
+		name: "Slowbro",
+		ability: {
+			type: "autoMerge",
+			maxTier: 6,
+			rechargeTime: 3000,
+			mergeTime: 2000,
+		},
+	},
 
 	magnemite: { key: "magnemite", name: "Magnemite" },
 	magneton: { key: "magneton", name: "Magneton" },
@@ -293,7 +313,17 @@ const pokemonDefinitions = {
 	dragonair: { key: "dragonair", name: "Dragonair" },
 	dragonite: { key: "dragonite", name: "Dragonite" },
 
-	mewtwo: { key: "mewtwo", name: "Mewtwo" },
+	mewtwo: {
+		key: "mewtwo",
+		name: "Mewtwo",
+		ability: {
+			type: "autoMerge",
+			maxTier: Infinity,
+			rechargeTime: 1000,
+			mergeTime: 2000,
+			maxJobs: 8,
+		},
+	},
 
 	mew: {
 		key: "mew",

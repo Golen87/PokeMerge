@@ -40,7 +40,7 @@ const constructionDefinitions: ItemData[] = [
 		generator: {
 			maxCharges: 6,
 			rechargeCount: 4,
-			rechargeTime: 240 * 1000,
+			rechargeTime: 240 * 60 * 1000,
 			items: [{ category: "drive", tier: 1 }],
 		},
 	},
@@ -53,7 +53,7 @@ const constructionDefinitions: ItemData[] = [
 		generator: {
 			maxCharges: 8,
 			rechargeCount: 4,
-			rechargeTime: 180 * 1000,
+			rechargeTime: 180 * 60 * 1000,
 			items: [{ category: "drive", tier: 1 }],
 		},
 	},
@@ -66,7 +66,7 @@ const constructionDefinitions: ItemData[] = [
 		generator: {
 			maxCharges: 10,
 			rechargeCount: 4,
-			rechargeTime: 120 * 1000,
+			rechargeTime: 120 * 60 * 1000,
 			items: [{ category: "drive", tier: 1 }],
 		},
 	},
@@ -79,7 +79,7 @@ const constructionDefinitions: ItemData[] = [
 		generator: {
 			maxCharges: 12,
 			rechargeCount: 6,
-			rechargeTime: 82 * 1000,
+			rechargeTime: 82 * 60 * 1000,
 			items: [{ category: "drive", tier: 1 }],
 		},
 	},
@@ -92,7 +92,7 @@ const constructionDefinitions: ItemData[] = [
 		generator: {
 			maxCharges: 18,
 			rechargeCount: 8,
-			rechargeTime: 52 * 1000,
+			rechargeTime: 52 * 60 * 1000,
 			items: [{ category: "drive", tier: 1 }],
 		},
 	},
@@ -105,7 +105,7 @@ const constructionDefinitions: ItemData[] = [
 		generator: {
 			maxCharges: 26,
 			rechargeCount: 8,
-			rechargeTime: 35 * 1000,
+			rechargeTime: 35 * 60 * 1000,
 			items: [
 				{ category: "drive", tier: 1 },
 				{ category: "drive", tier: 1 },
@@ -129,7 +129,7 @@ const constructionDefinitions: ItemData[] = [
 		generator: {
 			maxCharges: 40,
 			rechargeCount: 8,
-			rechargeTime: 24 * 1000,
+			rechargeTime: 24 * 60 * 1000,
 			items: [
 				{ category: "drive", tier: 1 },
 				{ category: "drive", tier: 1 },
