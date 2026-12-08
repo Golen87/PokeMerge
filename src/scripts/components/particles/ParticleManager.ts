@@ -4,7 +4,6 @@ import type { Grid } from "../Grid";
 import type { Item } from "../Item";
 import { SunEffect } from "../SunEffect";
 import type { AutoMergeEffect, ManagedAutoMergeEffect } from "./AutoMergeEffect";
-import { createAuraEffect } from "./AuraEffect";
 import { createConnectionEffect } from "./ConnectionEffect";
 
 const COLLECTION_TEXTURES: Record<CollectionResource, string> = {
@@ -184,16 +183,6 @@ export class ParticleManager extends Phaser.Events.EventEmitter {
 		// the item that triggered the ring has already been consumed.
 		const size = grid.scene.GRID_SIZE;
 		effects.rings.push({ x: (x - grid.x) / size, y: (y - grid.y) / size, time: this.scene.time.now });
-	}
-
-	createAura(grid: Grid, item: Item): AutoMergeEffect | undefined {
-		if (this.disposed || !grid.visible || !grid.ownsItem(item)) { return; }
-		const effect = createAuraEffect(this.scene, item, () => grid.scene.GRID_SIZE,
-			() => grid.visible && grid.ownsItem(item) && item.visible,
-			effect => this.autoMergeEffects.delete(effect));
-		this.autoMergeEffects.set(effect, { grid, targets: [item] });
-		effect.update(0);
-		return effect;
 	}
 
 	createConnection(

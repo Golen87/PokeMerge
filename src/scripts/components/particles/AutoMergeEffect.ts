@@ -1,6 +1,5 @@
 /** Presentation only. Ending an effect never changes its merge job or reservations. */
 export interface AutoMergeEffect {
-	readonly isDestroyed: boolean;
 	update(progress: number): void;
 	complete(): void;
 	interrupt(): void;
@@ -27,7 +26,6 @@ export function createAutoMergeEffect(
 	let fadeAlpha: number[] = [];
 
 	const effect: ManagedAutoMergeEffect = {
-		get isDestroyed() { return destroyed; },
 		update: (value) => {
 			if (destroyed || fadeStart !== undefined) {
 				return;

@@ -2,6 +2,7 @@ import type { AutoMergeJob } from "../AutoMergeController";
 import type { Grid } from "../Grid";
 import type { Item } from "../Item";
 import type { AutoMergeEffect } from "../particles/AutoMergeEffect";
+import { AuraEffect } from "../particles/AuraEffect";
 import type { AbilityBehavior } from ".";
 
 export interface AutoMergeAbility {
@@ -20,12 +21,13 @@ export class AutoMergeBehavior implements AbilityBehavior {
 	private jobs = new Map<number, { connection?: AutoMergeEffect }>();
 	private awake = true;
 	private disposed = false;
-	private aura?: AutoMergeEffect;
+	private aura: AuraEffect;
 
 	constructor(item: Item, grid: Grid, definition: AutoMergeAbility) {
 		this.item = item;
 		this.grid = grid;
 		this.definition = definition;
+		this.aura = new AuraEffect(item, () => item.scene.GRID_SIZE);
 		grid.on("changed", this.wake, this);
 		grid.on("tasksChanged", this.wake, this);
 		grid.on("selection", this.wake, this);
@@ -42,8 +44,11 @@ export class AutoMergeBehavior implements AbilityBehavior {
 
 	// Called every frame by the Pokemon (Item)
 	update() {
+		if (this.disposed) { return; }
+		this.aura.update(this.jobs.size > 0);
+
 		const maxJobs = this.definition.maxJobs ?? 1;
-		if (this.disposed || !this.awake || this.jobs.size >= maxJobs) {
+		if (!this.awake || this.jobs.size >= maxJobs) {
 			return;
 		}
 		this.awake = false;
@@ -101,8 +106,7 @@ export class AutoMergeBehavior implements AbilityBehavior {
 			effects.connection?.destroy();
 		}
 		this.jobs.clear();
-		this.aura?.destroy();
-		this.aura = undefined;
+		this.aura.destroy();
 	}
 
 	private onJob(job: AutoMergeJob) {
@@ -114,7 +118,6 @@ export class AutoMergeBehavior implements AbilityBehavior {
 			return;
 		}
 
-		this.updateAura();
 		if (job.phase == "merging") {
 			effects.connection ??= this.item.scene.particles.createConnection(
 				this.grid,
@@ -137,20 +140,9 @@ export class AutoMergeBehavior implements AbilityBehavior {
 		if (effects) {
 			effects.connection?.[job.phase == "completed" ? "complete" : "destroy"]();
 			this.jobs.delete(job.id);
-			this.updateAura();
 		}
 		// Released inputs may also wake another Pokemon whose search had failed.
 		// Defer requests until update(), outside cancellation and board mutations.
 		this.wake();
-	}
-
-	private updateAura() {
-		if (this.aura?.isDestroyed) {
-			this.aura = undefined;
-		}
-		if (this.jobs.size > 0) {
-			this.aura ??= this.item.scene.particles.createAura(this.grid, this.item);
-		}
-		this.aura?.update(this.jobs.size > 0 ? 1 : 0);
 	}
 }
