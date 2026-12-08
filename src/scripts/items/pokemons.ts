@@ -60,8 +60,32 @@ const pokemonDefinitions = {
 	nidorino: { key: "nidorino", name: "Nidorino" },
 	nidoking: { key: "nidoking", name: "Nidoking" },
 
-	clefairy: { key: "clefairy", name: "Clefairy" },
-	clefable: { key: "clefable", name: "Clefable" },
+	clefairy: {
+		key: "clefairy",
+		name: "Clefairy",
+		generator: {
+			maxCharges: 1,
+			rechargeTime: 8 * 60 * 60 * 1000,
+			items: [],
+			shuffleItems: true,
+		},
+		ability: {
+			type: "metronome",
+		},
+	},
+	clefable: {
+		key: "clefable",
+		name: "Clefable",
+		generator: {
+			maxCharges: 3,
+			rechargeTime: 8 * 60 * 60 * 1000,
+			items: [],
+			shuffleItems: true,
+		},
+		ability: {
+			type: "metronome",
+		},
+	},
 
 	vulpix: { key: "vulpix", name: "Vulpix" },
 	ninetales: { key: "ninetales", name: "Ninetales" },
@@ -271,7 +295,19 @@ const pokemonDefinitions = {
 
 	mewtwo: { key: "mewtwo", name: "Mewtwo" },
 
-	mew: { key: "mew", name: "Mew" },
+	mew: {
+		key: "mew",
+		name: "Mew",
+		generator: {
+			maxCharges: 10,
+			rechargeTime: 100,
+			items: [],
+			shuffleItems: true,
+		},
+		ability: {
+			type: "metronome",
+		},
+	},
 } satisfies Record<string, ItemData>;
 
 export type PokemonSpecies = keyof typeof pokemonDefinitions;

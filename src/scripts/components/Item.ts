@@ -484,7 +484,7 @@ export class Item extends Phaser.GameObjects.Container {
 
 	use() {
 		if (this.itemData.generator) {
-			this.cycle = (this.cycle + 1) % this.itemData.generator.items.length;
+			this.cycle = (this.cycle + 1) % (this.itemData.generator.items.length || 1);
 			this.charges -= 1;
 			this.updateText();
 
@@ -679,7 +679,7 @@ export class Item extends Phaser.GameObjects.Container {
 	}
 
 	get drops() {
-		return this.itemData.generator?.items;
+		return this.ability?.drops ?? this.itemData.generator?.items;
 	}
 
 	get depleteDrop() {

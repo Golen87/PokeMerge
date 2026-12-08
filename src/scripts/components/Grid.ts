@@ -366,7 +366,7 @@ export class Grid extends Phaser.GameObjects.Container {
 			if (this.selected == item && !item.blocked) {
 				let drops = item.drops;
 				// Generate
-				if (!item.chargeBlock && drops && item.charges > 0 && (!this.isBoardFull() || item.canDepleteInSlot)) {
+				if (!item.chargeBlock && drops?.length && item.charges > 0 && (!this.isBoardFull() || item.canDepleteInSlot)) {
 					let data = drops[item.cycle % drops.length];
 					if (item.itemData.generator?.shuffleItems) {
 						data = drops[Math.floor(Math.random() * drops.length)];
@@ -954,7 +954,7 @@ export class Grid extends Phaser.GameObjects.Container {
 			item.showCheckmark(false);
 			let cell = this.cells.get(item.slot.toKey());
 			if (cell && !item.blocked) {
-				if (item.drops && !item.chargeBlock) {
+				if (item.drops?.length && !item.chargeBlock) {
 					cell.setTint(COLOR.GENERATOR);
 				} else if (item.itemData.dispenser && item.dispenserCharges > 0) {
 					cell.setTint(COLOR.DISPENSER);
