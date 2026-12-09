@@ -1,6 +1,6 @@
 import { GameScene } from "../scenes/GameScene";
-import tilemap from "../tilemap";
 import { MapPaths } from "./MapPaths";
+import { MapTerrain } from "./MapTerrain";
 import type { TaskCheckResult, TaskId } from "./TaskManager";
 
 // https://github.com/huderlem/porymap
@@ -11,13 +11,10 @@ export class Map extends Phaser.GameObjects.Container {
 
 	private overlay: Phaser.GameObjects.Rectangle;
 
-	private gridContainer: Phaser.GameObjects.Container;
-	private tileInstances: Phaser.GameObjects.Image[];
-	private grid: Phaser.GameObjects.Image[][];
+	private terrain: MapTerrain;
+	private terrainOverlay: Phaser.GameObjects.Rectangle;
 
 	private tileSize: number;
-	private tileColumns: number;
-	private tileRows: number;
 	private minTileSize: number;
 	private maxTileSize: number;
 	private targetTileSize: number;
@@ -59,14 +56,14 @@ export class Map extends Phaser.GameObjects.Container {
 		this.tileSize = 50;
 		this.targetTileSize = this.tileSize;
 		this.smoothTileSize = this.tileSize;
-		this.tileColumns = Math.floor(scene.W / this.tileSize) + 1;
-		this.tileRows = Math.floor(scene.H / this.tileSize) + 1;
 
-		this.gridContainer = scene.add.container();
-		this.add(this.gridContainer);
-		this.tileInstances = [];
-		this.grid = [];
-		this.populateGrid();
+		this.terrain = new MapTerrain(scene);
+		this.add(this.terrain);
+
+		this.terrainOverlay = scene.add.rectangle(0, 0, scene.W, scene.H, 0x000000);
+		this.terrainOverlay.setOrigin(0);
+		this.add(this.terrainOverlay);
+		this.setTerrainBrightness(0.7);
 
 		this.cameraTargetX = 0;
 		this.cameraTargetY = 0;
@@ -93,33 +90,8 @@ export class Map extends Phaser.GameObjects.Container {
 		this.paths.visualizeTasks(result);
 	}
 
-	private newTile() {
-		const tile = this.scene.add.image(0, 0, "tileset", 0);
-		tile.setOrigin(0);
-		this.gridContainer.add(tile);
-		this.tileInstances.push(tile);
-
-		return tile;
-	}
-
-	populateGrid() {
-		const tilesNeeded = this.tileRows * this.tileColumns;
-		while (this.tileInstances.length < tilesNeeded) {
-			this.newTile();
-		}
-		this.tileInstances.forEach((tile) => tile.setVisible(false));
-
-		this.grid = [];
-		for (let iy = 0; iy < this.tileRows; iy++) {
-			this.grid[iy] = [];
-			for (let ix = 0; ix < this.tileColumns; ix++) {
-				const tile = this.tileInstances[iy + ix * this.tileRows];
-				tile.setVisible(true);
-				tile.setScale(this.tileSize / 64);
-				tile.setTint(0xAAAAAA);
-				this.grid[iy][ix] = tile;
-			}
-		}
+	setTerrainBrightness(brightness: number) {
+		this.terrainOverlay.setAlpha(1 - Phaser.Math.Clamp(brightness, 0, 1));
 	}
 
 	onScreenResize(screenWidth: number, screenHeight: number) {
@@ -128,7 +100,7 @@ export class Map extends Phaser.GameObjects.Container {
 		const tileCount = 25 * 25;
 		const baseTileSize = Math.sqrt((width * height) / tileCount);
 
-		this.minTileSize = baseTileSize * 0.5; // Allow zooming out 50%
+		this.minTileSize = baseTileSize * 0.25; // Allow zooming out 25%
 		this.maxTileSize = baseTileSize * 3.0; // Allow zooming in 300%
 		this.targetTileSize = Math.min(
 			Math.max(baseTileSize, this.minTileSize),
@@ -137,13 +109,11 @@ export class Map extends Phaser.GameObjects.Container {
 		this.smoothTileSize = this.targetTileSize;
 		this.tileSize = this.targetTileSize;
 
-		this.tileColumns = Math.ceil(screenWidth / this.tileSize) + 1;
-		this.tileRows = Math.ceil(screenHeight / this.tileSize) + 1;
-
-		this.populateGrid();
+		this.terrain.onScreenResize(screenWidth, screenHeight, this.minTileSize);
 		this.drawMap();
 
 		this.overlay.setSize(screenWidth, screenHeight);
+		this.terrainOverlay.setSize(screenWidth, screenHeight);
 	}
 
 	update(time: number, delta: number) {
@@ -166,9 +136,6 @@ export class Map extends Phaser.GameObjects.Container {
 		if (sizeDiff > 0.1) {
 			this.smoothTileSize += (this.targetTileSize - this.smoothTileSize) * 0.2;
 			this.tileSize = this.smoothTileSize;
-			this.tileColumns = Math.ceil(this.scene.W / this.tileSize) + 1;
-			this.tileRows = Math.ceil(this.scene.H / this.tileSize) + 1;
-			this.populateGrid();
 			needsRedraw = true;
 		}
 
@@ -393,38 +360,7 @@ export class Map extends Phaser.GameObjects.Container {
 	// (Pinch handlers removed — we rely on pointerdown/pointermove/pointerup multi-touch)
 
 	drawMap() {
-		const left = this.cameraSmoothX - this.scene.CX / this.tileSize;
-		const top = this.cameraSmoothY - this.scene.CY / this.tileSize;
-
-		for (let iy = 0; iy < this.tileRows; iy++) {
-			for (let ix = 0; ix < this.tileColumns; ix++) {
-				const x =
-					(ix - 1) * this.tileSize +
-					((((-left * this.tileSize) % this.tileSize) + this.tileSize) %
-						this.tileSize);
-				const y =
-					(iy - 1) * this.tileSize +
-					((((-top * this.tileSize) % this.tileSize) + this.tileSize) %
-						this.tileSize);
-				let jx = ix - 1 + Math.ceil(left);
-				let jy = iy - 1 + Math.ceil(top);
-
-				// If the tile is off the screen, loop the last two tiles
-				if (jx < 0) jx = ((jx - 1) % 2) + 1;
-				if (jy < 0) jy = ((jy - 1) % 2) + 1;
-				if (jx >= tilemap[0].length) jx = tilemap[0].length - 1;
-				if (jy >= tilemap.length) jy = tilemap.length - 1;
-
-				const frame = tilemap[jy][jx];
-
-				if (this.grid[iy] && this.grid[iy][ix]) {
-					this.grid[iy][ix].x = x;
-					this.grid[iy][ix].y = y;
-					this.grid[iy][ix].setFrame(frame);
-					this.grid[iy][ix].setVisible(true);
-				}
-			}
-		}
+		this.terrain.updateView(this.cameraSmoothX, this.cameraSmoothY, this.tileSize);
 
 		this.paths.updateCamera(
 			this.cameraSmoothX,

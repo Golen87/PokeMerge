@@ -37,7 +37,9 @@ import { chestAtlas } from "../items/chests";
 import { experienceAtlas } from "../items/experience";
 import { coinAtlas } from "../items/coins";
 
-const images: Asset[] = [...misc];
+import { mapTileset } from "./map";
+
+const images: Asset[] = [...misc, mapTileset];
 
 const atlases: Atlas[] = [
 	pokemonAtlas,
@@ -75,20 +77,11 @@ const atlases: Atlas[] = [
 	coinAtlas,
 ];
 
-import tileset from "../../assets/misc/tileset64.png";
 import timerArc from "../../assets/misc/timer/timer_arc.png";
 import coinSpin from "../../assets/misc/coin_spin.png";
 import experienceSpin from "../../assets/misc/experience_spin.png";
 
 const spritesheets: Spritesheet[] = [
-	{
-		key: "tileset",
-		path: tileset,
-		width: 64,
-		height: 64,
-		margin: 1,
-		spacing: 2,
-	},
 	{
 		key: "timer_arc",
 		path: timerArc,
