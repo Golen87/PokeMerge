@@ -52,7 +52,7 @@ const constructionDefinitions: ItemData[] = [
 		scale: 1.0,
 		generator: {
 			maxCharges: 8,
-			rechargeCount: 4,
+			rechargeCount: 6,
 			rechargeTime: 180 * 60 * 1000,
 			items: [{ category: "drive", tier: 1 }],
 		},
@@ -65,9 +65,21 @@ const constructionDefinitions: ItemData[] = [
 		scale: 1.15,
 		generator: {
 			maxCharges: 10,
-			rechargeCount: 4,
+			rechargeCount: 8,
 			rechargeTime: 120 * 60 * 1000,
-			items: [{ category: "drive", tier: 1 }],
+			items: [
+				{ category: "drive", tier: 1 },
+				{ category: "drive", tier: 1 },
+				{ category: "drive", tier: 1 },
+				{ category: "drive", tier: 1 },
+				{ category: "drive", tier: 1 },
+				{ category: "drive", tier: 1 },
+				{ category: "drive", tier: 1 },
+				{ category: "drive", tier: 1 },
+				{ category: "drive", tier: 1 },
+				{ category: "drive", tier: 1 },
+				{ category: "drive", tier: 2 },
+			],
 		},
 	},
 
@@ -78,9 +90,21 @@ const constructionDefinitions: ItemData[] = [
 		scale: 1.0,
 		generator: {
 			maxCharges: 12,
-			rechargeCount: 6,
+			rechargeCount: 10,
 			rechargeTime: 82 * 60 * 1000,
-			items: [{ category: "drive", tier: 1 }],
+			items: [
+				{ category: "drive", tier: 1 },
+				{ category: "drive", tier: 1 },
+				{ category: "drive", tier: 1 },
+				{ category: "drive", tier: 1 },
+				{ category: "drive", tier: 1 },
+				{ category: "drive", tier: 2 },
+				{ category: "drive", tier: 1 },
+				{ category: "drive", tier: 1 },
+				{ category: "drive", tier: 1 },
+				{ category: "drive", tier: 1 },
+				{ category: "drive", tier: 2 },
+			],
 		},
 	},
 
@@ -91,21 +115,8 @@ const constructionDefinitions: ItemData[] = [
 		scale: 1.1,
 		generator: {
 			maxCharges: 18,
-			rechargeCount: 8,
+			rechargeCount: 12,
 			rechargeTime: 52 * 60 * 1000,
-			items: [{ category: "drive", tier: 1 }],
-		},
-	},
-
-	{
-		// Tier 9
-		key: "fuegoIronworks",
-		name: "Fuego Ironworks",
-		scale: 1.07,
-		generator: {
-			maxCharges: 26,
-			rechargeCount: 8,
-			rechargeTime: 35 * 60 * 1000,
 			items: [
 				{ category: "drive", tier: 1 },
 				{ category: "drive", tier: 1 },
@@ -122,13 +133,37 @@ const constructionDefinitions: ItemData[] = [
 	},
 
 	{
+		// Tier 9
+		key: "fuegoIronworks",
+		name: "Fuego Ironworks",
+		scale: 1.07,
+		generator: {
+			maxCharges: 26,
+			rechargeCount: 14,
+			rechargeTime: 35 * 60 * 1000,
+			items: [
+				{ category: "drive", tier: 1 },
+				{ category: "drive", tier: 1 },
+				{ category: "drive", tier: 2 },
+				{ category: "drive", tier: 1 },
+				{ category: "drive", tier: 1 },
+				{ category: "drive", tier: 1 },
+				{ category: "drive", tier: 2 },
+				{ category: "drive", tier: 1 },
+				{ category: "drive", tier: 2 },
+				{ category: "drive", tier: 3 },
+			],
+		},
+	},
+
+	{
 		// Tier 10
 		key: "kantoPowerPlant",
 		name: "Kanto Power Plant",
 		scale: 1.15,
 		generator: {
 			maxCharges: 40,
-			rechargeCount: 8,
+			rechargeCount: 16,
 			rechargeTime: 24 * 60 * 1000,
 			items: [
 				{ category: "drive", tier: 1 },
@@ -146,8 +181,10 @@ const constructionDefinitions: ItemData[] = [
 	},
 ];
 
-export const constructionItems: ItemData[] = constructionDefinitions.map(data => ({
-	...data,
-	textureKey: constructionAtlas.key,
-	frame: data.key,
-}));
+export const constructionItems: ItemData[] = constructionDefinitions.map(
+	(data) => ({
+		...data,
+		textureKey: constructionAtlas.key,
+		frame: data.key,
+	}),
+);
