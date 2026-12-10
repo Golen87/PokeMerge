@@ -2,6 +2,7 @@ import { ItemCategory, itemData } from "../items";
 import { GameScene } from "../scenes/GameScene";
 import { gameState } from "../GameState";
 import type { NodeData, SaveState } from "./MapPaths";
+import { MapTerrain } from "./MapTerrain";
 import pathData from "../assets/paths.json";
 
 export type TaskId = string;
@@ -37,28 +38,28 @@ const taskList: { [key in TaskId]: Task } = {
 	"abra_quest": {
 		id: "abra_quest",
 		name: "Abra test",
-		location: "Route whatever",
+		location: "Route 22",
 		items: [{ category: "pokeball", tier: 9 }],
 		reward: [{ category: "abra", tier: 1 }],
 	},
 
-	"route1_1": {
-		id: "route1_1",
+	"1.1": {
+		id: "1.1",
 		name: "Route 1 test",
-		location: "Route 1 description",
+		location: "Route 1",
 		items: [{ category: "pokeball", tier: 5 }],
 		reward: [{ category: "coinChest", tier: 1 }],
-		requires: ["pallet_3"],
+		requires: ["pallet.3"],
 	},
-	"route21_1": {
-		id: "route21_1",
+	"21.1": {
+		id: "21.1",
 		name: "Route 21 test",
-		location: "Route 1 description",
+		location: "Route 21",
 		items: [{ category: "pokeball", tier: 6 }],
 		reward: [
 			{ category: "coinChest", tier: 1 },
 		],
-		requires: ["route1_1"],
+		requires: ["1.1"],
 	},
 
 	"0a": {
@@ -1697,7 +1698,7 @@ export class TaskManager extends Phaser.GameObjects.Container {
 	private currentTasks: TaskId[] = [];
 	private completedTasks: Set<TaskId>;
 	private generatedTasks = new Map<TaskId, Task>();
-	private nodes = new Map<number, NodeData>();
+	private nodes = new Map<number, NodeData & { location: string }>();
 	private children = new Map<number, number[]>();
 	private mapTaskIds = new Set<TaskId>();
 	private rootId?: number;
@@ -1740,6 +1741,7 @@ export class TaskManager extends Phaser.GameObjects.Container {
 			task = generateRandomTask(taskId);
 			this.generatedTasks.set(taskId, task);
 		}
+		task.location = node.location;
 		return task;
 	}
 
@@ -1755,7 +1757,10 @@ export class TaskManager extends Phaser.GameObjects.Container {
 
 	setMapPaths(state: SaveState) {
 		this.rootId = state.nodes[0]?.id;
-		this.nodes = new Map(state.nodes.map(node => [node.id, { ...node }]));
+		this.nodes = new Map(state.nodes.map(node => [node.id, {
+			...node,
+			location: MapTerrain.getAreaName(node.x, node.y) ?? "",
+		}]));
 		this.mapTaskIds = new Set(state.nodes.flatMap(node => node.taskId ? [node.taskId] : []));
 		this.children.clear();
 		for (const { source, target } of state.edges) {

@@ -1,4 +1,5 @@
 import { createMap, mapTileset } from "../assets/map";
+import tiledMap from "../../assets/tiled/Map.json";
 
 export class MapTerrain extends Phaser.GameObjects.Container {
 	private map: Phaser.Tilemaps.Tilemap;
@@ -13,6 +14,11 @@ export class MapTerrain extends Phaser.GameObjects.Container {
 	private borderTop?: number;
 	private screenWidth = 0;
 	private screenHeight = 0;
+
+	private static readonly areas = [
+		...(tiledMap.layers.find((layer) => layer.name === "CustomAreas")?.objects ?? []),
+		...(tiledMap.layers.find((layer) => layer.name === "Areas")?.objects ?? []),
+	];
 
 	constructor(scene: Phaser.Scene) {
 		super(scene, 0, 0);
@@ -69,6 +75,21 @@ export class MapTerrain extends Phaser.GameObjects.Container {
 			layer.layerDataTexture.destroy(),
 		);
 		return layer;
+	}
+
+	static getAreaName(x: number, y: number): string | undefined {
+		// Path nodes are centered on tiles; Tiled rectangles use source-map pixels.
+		const pixelX = (x + 0.5) * tiledMap.tilewidth;
+		const pixelY = (y + 0.5) * tiledMap.tileheight;
+		const area = this.areas.find(
+			(area) =>
+				pixelX >= area.x &&
+				pixelX < area.x + area.width &&
+				pixelY >= area.y &&
+				pixelY < area.y + area.height,
+		);
+
+		return area?.properties?.find((property) => property.name === "title")?.value;
 	}
 
 	onScreenResize(width: number, height: number, minTileSize: number) {
