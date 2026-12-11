@@ -1,4 +1,5 @@
 import { GameScene } from "../scenes/GameScene";
+import { MapEntities } from "./MapEntities";
 import { MapPaths } from "./MapPaths";
 import { MapTerrain } from "./MapTerrain";
 import type { TaskCheckResult, TaskId } from "./TaskManager";
@@ -13,6 +14,7 @@ export class Map extends Phaser.GameObjects.Container {
 
 	private terrain: MapTerrain;
 	private terrainOverlay: Phaser.GameObjects.Rectangle;
+	private entities: MapEntities;
 
 	private tileSize: number;
 	private minTileSize: number;
@@ -64,6 +66,9 @@ export class Map extends Phaser.GameObjects.Container {
 		this.terrainOverlay.setOrigin(0);
 		this.add(this.terrainOverlay);
 		this.setTerrainBrightness(0.7);
+
+		this.entities = new MapEntities(scene);
+		this.add(this.entities);
 
 		this.cameraTargetX = 0;
 		this.cameraTargetY = 0;
@@ -361,6 +366,14 @@ export class Map extends Phaser.GameObjects.Container {
 
 	drawMap() {
 		this.terrain.updateView(this.cameraSmoothX, this.cameraSmoothY, this.tileSize);
+
+		this.entities.updateView(
+			this.cameraSmoothX,
+			this.cameraSmoothY,
+			this.tileSize,
+			this.scene.W,
+			this.scene.H
+		);
 
 		this.paths.updateCamera(
 			this.cameraSmoothX,

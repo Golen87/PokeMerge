@@ -37,7 +37,7 @@ import { chestAtlas } from "../items/chests";
 import { experienceAtlas } from "../items/experience";
 import { coinAtlas } from "../items/coins";
 
-import { mapTileset } from "./map";
+import { mapTileset, entitiesAtlas } from "./map";
 
 const images: Asset[] = [...misc, mapTileset];
 
@@ -75,6 +75,8 @@ const atlases: Atlas[] = [
 	chestAtlas,
 	experienceAtlas,
 	coinAtlas,
+
+	entitiesAtlas,
 ];
 
 import timerArc from "../../assets/misc/timer/timer_arc.png";

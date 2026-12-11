@@ -89,7 +89,8 @@ export class MapTerrain extends Phaser.GameObjects.Container {
 				pixelY < area.y + area.height,
 		);
 
-		return area?.properties?.find((property) => property.name === "title")?.value;
+		const title = area?.properties?.find((property) => property.name === "title")?.value;
+		return typeof title === "string" ? title : undefined;
 	}
 
 	onScreenResize(width: number, height: number, minTileSize: number) {

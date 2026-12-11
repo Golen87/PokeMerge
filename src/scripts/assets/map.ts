@@ -1,5 +1,7 @@
-import tiledMap from "../../assets/tiled/Map.json";
-import tileset from "../../assets/misc/tileset64.png";
+import tiledMap from "@/assets/tiled/Map.json";
+import tileset from "@/assets/misc/tileset64.png";
+import entitiesImage from "@/assets/tiled/entities64.png";
+import entitiesAtlasData from "@/assets/tiled/entities.atlas.json";
 
 export const mapTileset = {
 	key: "tileset",
@@ -9,6 +11,12 @@ export const mapTileset = {
 	height: 64,
 	margin: 1,
 	spacing: 2,
+};
+
+export const entitiesAtlas = {
+	key: "entitiesTileset",
+	path: entitiesImage,
+	data: entitiesAtlasData,
 };
 
 export function createMap(scene: Phaser.Scene) {
