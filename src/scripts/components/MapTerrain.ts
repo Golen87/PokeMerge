@@ -57,6 +57,18 @@ export class MapTerrain extends Phaser.GameObjects.Container {
 						shaderName: "PaddedTilemap",
 					},
 				);
+			// Mobile samplers can return approximate normalized bytes. Round each
+			// channel before decoding IDs and flags to avoid fractional tile offsets.
+			const { vertexSource, fragmentSource } = node.defaultConfig;
+			node.programManager.setBaseShader(
+				"PaddedTilemap",
+				vertexSource!,
+				fragmentSource!.replace(
+					"float flags = texel.a;",
+					"texel = floor(texel + 0.5);\n    float flags = texel.a;",
+				),
+			);
+
 			// Phaser 4.2.1 uses margin instead of spacing for the GPU tile stride.
 			// Preserve the 1px inset, but advance by 64 + 2 pixels between tiles.
 			node.programManager.addAddition({
