@@ -45,11 +45,19 @@ const taskList: { [key in TaskId]: Task } = {
 
 	"1.1": {
 		id: "1.1",
-		name: "Route 1 test",
+		name: "Route 1 start",
 		location: "Route 1",
 		items: [{ category: "pokeball", tier: 5 }],
 		reward: [{ category: "coinChest", tier: 1 }],
 		requires: ["pallet.3"],
+	},
+	"3.1": {
+		id: "3.1",
+		name: "Route 3 start",
+		location: "Route 1",
+		items: [{ category: "pokeball", tier: 5 }],
+		reward: [{ category: "coinChest", tier: 1 }],
+		requires: ["brock"],
 	},
 	"21.1": {
 		id: "21.1",
