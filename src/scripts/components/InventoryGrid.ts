@@ -16,5 +16,8 @@ export class InventoryGrid extends Grid {
 			}
 		}
 		this.openAllSight();
+
+		this.createItem(0, 0, "abra", 1);
+		this.createItem(1, 1, "abra", 1);
 	}
 }
