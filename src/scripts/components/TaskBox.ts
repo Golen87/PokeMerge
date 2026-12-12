@@ -2,6 +2,7 @@ import { GameScene } from "../scenes/GameScene";
 import { Button } from "./Button";
 import { RoundRectangle } from "./RoundRectangle";
 import { ItemCell } from "./ItemCell";
+import { TaskActionButton } from "./TaskActionButton";
 import { itemData } from "../items";
 import { colorToString } from "../utils";
 import { COLOR } from "../constants";
@@ -14,6 +15,7 @@ export class TaskBox extends Button {
 	private title: Phaser.GameObjects.Text;
 
 	private taskBoxImages: ItemCell[];
+	private goButton: TaskActionButton;
 
 	private taskId: TaskId;
 	private taskItemCount: number;
@@ -48,6 +50,10 @@ export class TaskBox extends Button {
 			this.taskBoxImages.push(image);
 		}
 
+		this.goButton = new TaskActionButton(scene, 0, 0, 100, 40, "Go");
+		this.goButton.on("click", () => this.emit("selectTask", this.taskId));
+		this.add(this.goButton);
+
 		this.makeInteractive(this.background);
 		this.on("click", () => {
 			this.emit("selectTask", this.taskId);
@@ -57,6 +63,7 @@ export class TaskBox extends Button {
 	update(time, delta) {
 		this.setScale(1.0 - 0.1 * this.holdSmooth);
 		this.taskBoxImages.forEach((box) => box.update(time, delta));
+		this.goButton.update(time, delta);
 	}
 
 
@@ -68,6 +75,15 @@ export class TaskBox extends Button {
 		this.background.setWidth(this.width);
 		this.background.setHeight(this.height);
 		this.background.input!.hitArea.setTo(0, 0, this.width, this.height);
+
+		const buttonWidth = 16*unit;
+		const buttonHeight = 8*unit;
+		this.goButton.resize(buttonWidth, buttonHeight, unit);
+		this.goButton.setPosition(
+			// bounds.right - 2*unit - buttonWidth/2,
+			bounds.right - 0.4 * buttonWidth,
+			bounds.bottom - 0.25 * buttonHeight
+		);
 
 		const inner = new Phaser.Geom.Rectangle(
 			bounds.left + 3*unit,
@@ -107,7 +123,7 @@ export class TaskBox extends Button {
 	}
 
 	setTask(task: Task) {
-		this.title.setText(`${task.name} - (${task.id})` || "Mission");
+		this.title.setText(`${task.location} — ${task.name}`);
 		this.taskId = task.id;
 		this.taskItemCount = task.items.length;
 

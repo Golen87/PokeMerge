@@ -1,6 +1,7 @@
 import { GameScene } from "../scenes/GameScene";
 import { COLOR } from "../constants";
 import { itemData } from "../items";
+import { gameState } from "../GameState";
 import { Modal } from "./Modal";
 import { RoundRectangle } from "./RoundRectangle";
 import { TaskActionButton } from "./TaskActionButton";
@@ -211,6 +212,10 @@ export class TaskModal extends Modal {
 				count: reward ? item.amount ?? 1 : 0,
 				maxCount: reward ? undefined : item.amount ?? 1,
 			});
+			if (reward) {
+				box.setLabels({ count: (item.amount ?? 1) !== 1 });
+				box.setExplored(gameState.isDiscovered(item.category, tier));
+			}
 		}
 		box.on("showDetails", (category) => {
 			if (this.isOpen && !this.scene.itemDetailsModal.isOpen) {

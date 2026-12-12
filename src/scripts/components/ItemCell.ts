@@ -33,6 +33,7 @@ export class ItemCell extends Phaser.GameObjects.Container {
 	private visibleLabels: Record<ItemCellLabel, boolean>;
 	private cellColor: number;
 	private interactive: boolean;
+	private discovered = false;
 	private known = false;
 	private tier?: number;
 	private detailsCategory?: ItemCategory;
@@ -62,20 +63,20 @@ export class ItemCell extends Phaser.GameObjects.Container {
 			tier: scene.addText({
 				size: 1,
 				weight: scene.weights.bold,
-				color: "#000"
+				color: "#000",
 			}),
 			count: scene.addText({
 				size: 1,
 				weight: scene.weights.bold,
 				color: "#000",
-				origin: 1
+				origin: 1,
 			}),
 		};
 		this.add(Object.values(this.labels));
 
 		this.infoButton = new InfoButton(
 			scene,
-			options.fullCellInteractive ? this.background : undefined
+			options.fullCellInteractive ? this.background : undefined,
 		);
 		this.add(this.infoButton);
 		this.infoButton.on("click", () => {
@@ -169,7 +170,9 @@ export class ItemCell extends Phaser.GameObjects.Container {
 	}
 
 	setExplored(discovered: boolean, showSilhouette = true): this {
+		this.discovered = discovered;
 		this.image.setExplored(discovered, showSilhouette);
+		this.updateLabelVisibility();
 		this.updateInteractivity();
 		return this;
 	}
@@ -182,7 +185,10 @@ export class ItemCell extends Phaser.GameObjects.Container {
 
 	private updateLabelVisibility() {
 		this.labels.tier.setVisible(
-			this.known && this.tier !== undefined && this.visibleLabels.tier,
+			this.known &&
+				this.discovered &&
+				this.tier !== undefined &&
+				this.visibleLabels.tier,
 		);
 		this.labels.count.setVisible(this.known && this.visibleLabels.count);
 	}
@@ -197,7 +203,11 @@ export class ItemCell extends Phaser.GameObjects.Container {
 
 	private updateInteractivity() {
 		const enabled =
-			this.interactive && this.known && !this.image.isQuestion && this.detailsCategory !== undefined;
+			this.interactive &&
+			this.known &&
+			this.discovered &&
+			!this.image.isQuestion &&
+			this.detailsCategory !== undefined;
 		this.infoButton.setEnabled(enabled);
 	}
 }
@@ -206,7 +216,10 @@ class InfoButton extends Button {
 	private image: Phaser.GameObjects.Image;
 	private outline: Phaser.GameObjects.Image;
 
-	constructor(scene: GameScene, private cellBackground?: Phaser.GameObjects.Image) {
+	constructor(
+		scene: GameScene,
+		private cellBackground?: Phaser.GameObjects.Image,
+	) {
 		super(scene, 0, 0);
 		this.outline = scene.add.image(0, 0, "circle").setTint(COLOR.MODAL);
 		this.image = scene.add.image(0, 0, "info");
@@ -252,11 +265,19 @@ class InfoButton extends Button {
 		return this;
 	}
 
-	override onOut(pointer: Phaser.Input.Pointer, event: Phaser.Types.Input.EventData) {
+	override onOut(
+		pointer: Phaser.Input.Pointer,
+		event: Phaser.Types.Input.EventData,
+	) {
 		if (this.cellBackground) {
 			// Moving between the cell and its icon keeps the same button press.
 			const targets = [this.cellBackground, this.image];
-			const hits = this.scene.input.manager.hitTest(pointer, targets, pointer.camera, []);
+			const hits = this.scene.input.manager.hitTest(
+				pointer,
+				targets,
+				pointer.camera,
+				[],
+			);
 			if (hits.length > 0) {
 				return;
 			}
