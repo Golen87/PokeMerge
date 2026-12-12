@@ -178,8 +178,23 @@ export class Item extends Phaser.GameObjects.Container {
 
 	update(time: number, delta: number) {
 		const { generator, dispenser } = this.itemData;
-		this.x += (this.goalPos.x - this.x) / (this.spawnBlocked ? 6.0 : this.hold ? 1.1 : 3.0);
-		this.y += (this.goalPos.y - this.y) / (this.spawnBlocked ? 6.0 : this.hold ? 1.1 : 3.0);
+
+		let targetX = this.goalPos.x;
+		let targetY = this.goalPos.y;
+
+		if (this.isSticky && this.hold) {
+			// Follow part of the drag distance until the item unsticks.
+			targetX = this.stickPos.x + (this.goalPos.x - this.stickPos.x) / 3;
+			targetY = this.stickPos.y + (this.goalPos.y - this.stickPos.y) / 3;
+		}
+
+		const amount = 1 - Math.pow(1 - 1 / (this.spawnBlocked ? 6.0 : this.hold ? 1.1 : 3.0), delta * 60 / 1000);
+		this.x += (targetX - this.x) * amount;
+		this.y += (targetY - this.y) * amount;
+		if (Math.hypot(targetX - this.x, targetY - this.y) < 0.25) {
+			this.x = targetX;
+			this.y = targetY;
+		}
 
 		let scale = this.image.baseScale; // Image specific scale
 		scale *= this.hintAnimation * this.mergeAnimation; // Animations
@@ -194,12 +209,10 @@ export class Item extends Phaser.GameObjects.Container {
 		}
 
 		if (this.isSticky && this.hold) {
-			this.x += (this.stickPos.x - this.x) / 1.5;
-			this.y += (this.stickPos.y - this.y) / 1.5;
-
 			const minDragDist = MIN_DRAG_DISTANCE_RATIO * this.scene.GRID_SIZE;
 			if (Phaser.Math.Distance.BetweenPoints(this.goalPos, this.stickPos) > minDragDist) {
 				this.isSticky = false;
+				this.goalPos.add(this.offset);
 				this.clickBlock = true;
 
 				this.emit("grab");
