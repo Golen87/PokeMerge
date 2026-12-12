@@ -344,6 +344,7 @@ export class Grid extends Phaser.GameObjects.Container {
 				// Return
 				else {
 					item.place(oldSlot, this.toCoords(oldSlot));
+					occupant.startShakeAnimation();
 				}
 			}
 

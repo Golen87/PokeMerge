@@ -11,6 +11,8 @@ import { Slot } from "./Slot";
 import { createAbilityBehavior } from "./abilities";
 import type { AbilityBehavior } from "./abilities";
 
+const MIN_DRAG_DISTANCE_RATIO = 0.15;
+
 export class Item extends Phaser.GameObjects.Container {
 	public scene: GameScene;
 	private image: ItemImage;
@@ -30,15 +32,18 @@ export class Item extends Phaser.GameObjects.Container {
 	private liftTween: Phaser.Tweens.Tween;
 	private mergeTween: Phaser.Tweens.Tween;
 	private hintTween: Phaser.Tweens.Tween;
+	private shakeTween: Phaser.Tweens.Tween;
 
 	private offset: Phaser.Math.Vector2;
 	public goalPos: Phaser.Math.Vector2;
 	private stickPos: Phaser.Math.Vector2;
 	private isSticky: boolean;
 	private clickBlock: boolean;
+	private blockedDragAttempted = false;
 	private hintAnimation: number;
 	private mergeAnimation: number;
 	private wobbleAnimation: number;
+	private shakeProgress = 0;
 
 	private _slot: Slot;
 	private _category: ItemCategory;
@@ -188,7 +193,7 @@ export class Item extends Phaser.GameObjects.Container {
 			this.x += (this.stickPos.x - this.x) / 1.5;
 			this.y += (this.stickPos.y - this.y) / 1.5;
 
-			const minDragDist = 0.15 * this.scene.GRID_SIZE;
+			const minDragDist = MIN_DRAG_DISTANCE_RATIO * this.scene.GRID_SIZE;
 			if (Phaser.Math.Distance.BetweenPoints(this.goalPos, this.stickPos) > minDragDist) {
 				this.isSticky = false;
 				this.clickBlock = true;
@@ -601,6 +606,25 @@ export class Item extends Phaser.GameObjects.Container {
 		});
 	}
 
+	startShakeAnimation() {
+		this.clearTweens();
+
+		this.shakeTween = this.scene.tweens.add({
+			targets: this,
+			shakeProgress: { from: 0, to: 1 },
+			duration: 400,
+			ease: 'Linear',
+			onUpdate: () => {
+				const progress = this.shakeProgress;
+				const fade = (1 - progress) ** 2;
+				this.image.x = Math.sin(progress * Math.PI * 8) * fade * 0.12 * this.scene.GRID_SIZE;
+			},
+			onComplete: () => {
+				this.image.x = 0;
+			}
+		});
+	}
+
 	clearTweens() {
 		if (this.mergeTween) {
 			this.mergeTween.stop();
@@ -610,6 +634,11 @@ export class Item extends Phaser.GameObjects.Container {
 		if (this.hintTween) {
 			this.hintTween.stop();
 			this.hintAnimation = 1;
+		}
+		if (this.shakeTween) {
+			this.shakeTween.stop();
+			this.shakeProgress = 0;
+			this.image.x = 0;
 		}
 	}
 
@@ -785,6 +814,7 @@ export class Item extends Phaser.GameObjects.Container {
 	}
 
 	onDragStart(pointer, dragX, dragY) {
+		this.blockedDragAttempted = false;
 		if (!this.blocked) {
 			this.offset.set(dragX, dragY);
 		}
@@ -802,6 +832,10 @@ export class Item extends Phaser.GameObjects.Container {
 			}
 
 			this.emit("move", this.goalPos);
+		}
+		else if (!this.blockedDragAttempted && pointer.getDistance() > MIN_DRAG_DISTANCE_RATIO * this.scene.GRID_SIZE) {
+			this.blockedDragAttempted = true;
+			this.startShakeAnimation();
 		}
 	}
 
