@@ -23,8 +23,12 @@ export class MapTaskBubble extends Phaser.GameObjects.Container {
 		this.background = scene.add.graphics();
 		this.add(this.background);
 
-		this.title = scene.createText(0, 0, 16, scene.weights.bold, colorToString(COLOR.BORDER));
-		this.title.setOrigin(0.5, 0);
+		this.title = scene.addText({
+			size: 16,
+			weight: scene.weights.bold,
+			color: colorToString(COLOR.BORDER),
+			origin: [0.5, 0],
+		});
 		this.add(this.title);
 	}
 

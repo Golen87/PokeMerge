@@ -39,13 +39,26 @@ export class ItemInfoPanel extends Phaser.GameObjects.Container {
 		this.add(this.background);
 
 
-		this.itemName = this.scene.createText(0, 0, 40, this.scene.weights.bold, "#000", "Name");
+		this.itemName = this.scene.addText({
+			size: 40,
+			weight: this.scene.weights.bold,
+			color: "#000",
+			text: "Name",
+		});
 		this.add(this.itemName);
 
-		this.itemDesc = this.scene.createText(0, 0, 30, this.scene.weights.regular, "#000", "Desc");
+		this.itemDesc = this.scene.addText({
+			size: 30,
+			color: "#000",
+			text: "Desc"
+		});
 		this.add(this.itemDesc);
 
-		this.emptyText = this.scene.createText(0, 0, 30, this.scene.weights.regular, "#000", `Select an item to see more information!`);
+		this.emptyText = this.scene.addText({
+			size: 30,
+			color: "#000",
+			text: "Select an item to see more information!",
+		});
 		this.add(this.emptyText);
 
 

@@ -43,8 +43,11 @@ export class StatusPanel extends Phaser.GameObjects.Container {
 
 		this.goldIcon = this.scene.add.image(0, 0, "coin_spin", 5);
 		this.add(this.goldIcon);
-		this.goldText = this.scene.createText(0, 0, 20, this.scene.weights.bold, "#000");
-		this.goldText.setOrigin(0, 0.5);
+		this.goldText = this.scene.addText({
+			weight: this.scene.weights.bold,
+			color: "#000",
+			origin: [0, 0.5]
+		});
 		this.add(this.goldText);
 
 		this.settingsButton = new Button(this.scene, 0, 0);

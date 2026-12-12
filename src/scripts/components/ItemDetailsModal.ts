@@ -105,15 +105,14 @@ export class ItemDetailsModal extends Modal {
 		itemData[category].forEach((item, index) => {
 			if (!this.chainItems[index]) {
 				const box = this.createPreview();
-				const tierLabel = this.scene.createText(
-					0,
-					0,
-					1,
-					this.scene.weights.bold,
-					colorToString(COLOR.BORDER),
-					(index + 1).toString(),
-				);
-				tierLabel.setOrigin(0.5, 0).setAlpha(0.6);
+				const tierLabel = this.scene.addText({
+					size: 1,
+					weight: this.scene.weights.bold,
+					color: colorToString(COLOR.BORDER),
+					text: (index + 1).toString(),
+					alpha: 0.6,
+					origin: [0.5, 0],
+				});
 				this.chainItems.push({ box, tierLabel });
 				this.content.add([box, tierLabel]);
 			}
@@ -136,15 +135,13 @@ export class ItemDetailsModal extends Modal {
 
 			const container = this.scene.add.container(0, 0);
 			this.content.add(container);
-			const title = this.scene.createText(
-				0,
-				0,
-				40,
-				this.scene.weights.bold,
-				"#000",
-				details.title,
-			);
-			title.setOrigin(0.5, 0);
+			const title = this.scene.addText({
+				size: 40,
+				weight: this.scene.weights.bold,
+				color: "#000",
+				text: details.title,
+				origin: [0.5, 0],
+			});
 			container.add(title);
 
 			const boxes = details.categories.map((relatedCategory) => {

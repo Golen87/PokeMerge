@@ -142,9 +142,13 @@ export class Item extends Phaser.GameObjects.Container {
 		this.add(this.dispenserTimer);
 
 		// Debug
-		this.debugText = scene.createText(0, 0, 10, scene.weights.bold, "white");
-		this.debugText.setOrigin(0, 1);
-		this.debugText.setAlpha(0);
+		this.debugText = scene.addText({
+			size: 10,
+			weight: scene.weights.bold,
+			color: "white",
+			alpha: 0,
+			origin: [0, 1]
+		});
 		this.add(this.debugText);
 
 		this.updateText();

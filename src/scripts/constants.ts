@@ -9,6 +9,8 @@ export const MAP_PATHS_SAVE_URL = "/__map-editor/paths";
 export const GRID_COLUMNS = 7;
 export const GRID_ROWS = 9;
 
+export const FONT_FAMILY = "Lato";
+
 export const COLOR = {
 	BACKGROUND: 0x24452c,
 	PANEL: 0xFFE0B2,

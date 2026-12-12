@@ -53,31 +53,33 @@ export class TaskModal extends Modal {
 		);
 		this.content.add([this.itemsBackground, this.rewardsBackground]);
 
-		this.taskName = scene.createText(0, 0, 40, scene.weights.bold, "#000", "");
-		this.taskName.setOrigin(0.5, 0);
+		this.taskName = scene.addText({
+			size: 40,
+			weight: scene.weights.bold,
+			color: "#000",
+			origin: [0.5, 0]
+		});
 		this.taskName.setAlign("center");
 		this.content.add(this.taskName);
 
-		this.itemsLabel = scene.createText(
-			0,
-			0,
-			40,
-			scene.weights.bold,
-			"#000",
-			"Mission",
-		);
-		this.itemsLabel.setOrigin(0.5);
+		this.itemsLabel = scene.addText({
+			size: 40,
+			weight: scene.weights.bold,
+			color: "#000",
+			text: "Mission",
+			origin: 0.5,
+			outline: { solid: true },
+		});
 		this.content.add(this.itemsLabel);
 
-		this.rewardsLabel = scene.createText(
-			0,
-			0,
-			40,
-			scene.weights.bold,
-			"#000",
-			"Rewards",
-		);
-		this.rewardsLabel.setOrigin(0.5);
+		this.rewardsLabel = scene.addText({
+			size: 40,
+			weight: scene.weights.bold,
+			color: "#000",
+			text: "Rewards",
+			origin: 0.5,
+			outline: { solid: true },
+		});
 		this.content.add(this.rewardsLabel);
 
 		this.actionButton = new TaskActionButton(

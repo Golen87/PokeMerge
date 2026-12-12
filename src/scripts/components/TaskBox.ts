@@ -25,8 +25,14 @@ export class TaskBox extends Button {
 		this.background = new RoundRectangle(scene, 0, 0, width, height, 25, COLOR.PANEL);
 		this.add(this.background);
 
-		this.title = scene.createText(0, 0, 26, scene.weights.bold, "#000", "Title");
-		this.title.setOrigin(0, 0.5);
+		this.title = scene.addText({
+			size: 26,
+			weight: scene.weights.bold,
+			color: "#000",
+			text: "Title",
+			origin: [0, 0.5],
+			outline: { solid: true },
+		});
 		this.add(this.title);
 
 		this.taskItemCount = 0;

@@ -29,14 +29,15 @@ export class PreloadScene extends BaseScene {
 		let bar = this.add.rectangle(x, y, 1, 8, 0xdddddd).setOrigin(0, 0.5);
 
 		// Loading text
-		let text = this.createText(
+		this.addText({
 			x,
 			y,
-			3 * bar.height,
-			this.weights.bold,
-			"#DDD",
-			"Loading..."
-		).setOrigin(0, 1.5);
+			text: "Loading...",
+			size: 3 * bar.height,
+			weight: this.weights.bold,
+			color: "#DDD",
+			origin: [0, 1.5],
+		});
 
 		// Listener
 		this.load.on("progress", (progress) => {

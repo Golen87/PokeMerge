@@ -33,8 +33,14 @@ export class Modal extends Phaser.GameObjects.Container {
 		this.background.setInteractive().on("pointerdown", ()=>{}, this);
 		this.add(this.background);
 
-		this.title = this.scene.createText(0, 0, 40, this.scene.weights.black, "#000", "Title");
-		this.title.setOrigin(0.5);
+		this.title = this.scene.addText({
+			size: 40,
+			weight: this.scene.weights.black,
+			color: "#000",
+			text: "Title",
+			origin: 0.5,
+			outline: { solid: true },
+		});
 		this.add(this.title);
 	}
 

@@ -44,7 +44,7 @@ export default function pwaMode(mode: string): PluginOption {
     workbox: {
       maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
       globPatterns: [
-        "**/*.{js,css,html,webmanifest,png,mp3,opus,json,ttf}",
+        "**/*.{js,css,html,webmanifest,png,mp3,opus,json,ttf,woff2}",
       ],
       runtimeCaching: [
         {
@@ -88,7 +88,7 @@ export default function pwaMode(mode: string): PluginOption {
         },
         {
           urlPattern: new RegExp(
-            `/assets/.*\\.ttf$`,
+            `/assets/.*\\.(ttf|woff2)$`,
             "i",
           ),
           handler: "CacheFirst",

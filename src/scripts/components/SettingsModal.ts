@@ -34,14 +34,21 @@ export class SettingsModal extends Modal {
 
 		// Hints setting
 
-		this.hintLabel = this.scene.createText(0, 0, 40, this.scene.weights.bold, "#000",
-			"Show hints");
-		this.hintLabel.setOrigin(0, 1);
+		this.hintLabel = this.scene.addText({
+			size: 40,
+			weight: this.scene.weights.bold,
+			color: "#000",
+			text: "Show hints",
+			origin: [0, 1],
+		});
 		this.add(this.hintLabel);
 
-		this.hintDescription = this.scene.createText(0, 0, 40, this.scene.weights.bold, "#000",
-			"Show a visual cue for matching items");
-		this.hintDescription.setOrigin(0, 0);
+		this.hintDescription = this.scene.addText({
+			size: 40,
+			weight: this.scene.weights.bold,
+			color: "#000",
+			text: "Show a visual cue for matching items",
+		});
 		this.add(this.hintDescription);
 
 		this.hintToggle = new ToggleSlider(this.scene, 0, 0, 20, 10, 14);
@@ -53,14 +60,21 @@ export class SettingsModal extends Modal {
 
 		// Quality setting
 
-		this.qualityLabel = this.scene.createText(0, 0, 40, this.scene.weights.bold, "#000",
-			"Resolution");
-		this.qualityLabel.setOrigin(0, 1);
+		this.qualityLabel = this.scene.addText({
+			size: 40,
+			weight: this.scene.weights.bold,
+			color: "#000",
+			text: "Resolution",
+			origin: [0, 1],
+		});
 		this.add(this.qualityLabel);
 
-		this.qualityDescription = this.scene.createText(0, 0, 40, this.scene.weights.bold, "#000",
-			"Anti-aliasing quality. A lower resolution may improve performance.");
-		this.qualityDescription.setOrigin(0, 0);
+		this.qualityDescription = this.scene.addText({
+			size: 40,
+			weight: this.scene.weights.bold,
+			color: "#000",
+			text: "Anti-aliasing quality. A lower resolution may improve performance.",
+		});
 		this.add(this.qualityDescription);
 
 		this.qualityButton = new WideButton(this.scene, 0, 0, 100, 10, "Quality", COLOR.BUTTON);
@@ -74,14 +88,21 @@ export class SettingsModal extends Modal {
 
 		// Reset button
 
-		this.resetLabel = this.scene.createText(0, 0, 40, this.scene.weights.bold, "#000",
-			"Reset game");
-		this.resetLabel.setOrigin(0, 1);
+		this.resetLabel = this.scene.addText({
+			size: 40,
+			weight: this.scene.weights.bold,
+			color: "#000",
+			text: "Reset game",
+			origin: [0, 1],
+		});
 		this.add(this.resetLabel);
 
-		this.resetDescription = this.scene.createText(0, 0, 40, this.scene.weights.bold, "#000",
-			"Erase your current progress and restart the game from the beginning");
-		this.resetDescription.setOrigin(0, 0);
+		this.resetDescription = this.scene.addText({
+			size: 40,
+			weight: this.scene.weights.bold,
+			color: "#000",
+			text: "Erase your current progress and restart the game from the beginning",
+		});
 		this.add(this.resetDescription);
 
 		this.resetButton = new WideButton(this.scene, 0, 0, 100, 10, "Reset", COLOR.BUTTON);

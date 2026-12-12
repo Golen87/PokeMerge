@@ -25,13 +25,23 @@ export class ExperienceBar extends Button {
 		this.add(this.fg);
 		this.makeInteractive(this.fg);
 
-		this.levelText = scene.createText(0, 0, 0.85*height, scene.weights.bold, "#000", "Level: 1");
-		this.levelText.setOrigin(0.0, 0.5);
+		this.levelText = scene.addText({
+			size: 0.85*height,
+			weight: scene.weights.bold,
+			color: "#000",
+			text: "Level: 1",
+			origin: [0, 0.5],
+		});
 		// this.levelText.setStroke("#FFF", 5);
 		this.add(this.levelText);
 
-		this.xpText = scene.createText(0, 0, 0.85*height, scene.weights.bold, "#000", "0/8");
-		this.xpText.setOrigin(0.5);
+		this.xpText = scene.addText({
+			size: 0.85*height,
+			weight: scene.weights.bold,
+			color: "#000",
+			text: "0/8",
+			origin: 0.5,
+		});
 		this.xpText.setStroke("#FFF", 5);
 		this.add(this.xpText);
 

@@ -58,8 +58,13 @@ export class NavigationPanel extends Phaser.GameObjects.Container {
 		this.taskCountPill = new RoundRectangle(this.scene, 0, 0, 100, 100, 25, 0xFFFFFF);
 		this.taskButton.add(this.taskCountPill);
 
-		this.taskCount = this.scene.createText(0, 0, 40, this.scene.weights.bold, "#000", "0");
-		this.taskCount.setOrigin(0.5);
+		this.taskCount = this.scene.addText({
+			size: 40,
+			weight: this.scene.weights.bold,
+			color: "#000",
+			text: "0",
+			origin: 0.5,
+		});
 		this.taskButton.add(this.taskCount);
 
 		this.taskCountCheckmark = this.scene.add.image(0, 0, "checkmark_inv");

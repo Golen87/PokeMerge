@@ -59,11 +59,18 @@ export class ItemCell extends Phaser.GameObjects.Container {
 		this.add(this.image);
 
 		this.labels = {
-			tier: scene.createText(0, 0, 1, scene.weights.bold, "#000"),
-			count: scene.createText(0, 0, 1, scene.weights.bold, "#000"),
+			tier: scene.addText({
+				size: 1,
+				weight: scene.weights.bold,
+				color: "#000"
+			}),
+			count: scene.addText({
+				size: 1,
+				weight: scene.weights.bold,
+				color: "#000",
+				origin: 1
+			}),
 		};
-		this.labels.tier.setOrigin(0);
-		this.labels.count.setOrigin(1);
 		this.add(Object.values(this.labels));
 
 		this.infoButton = new InfoButton(

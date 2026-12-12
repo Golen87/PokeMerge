@@ -1,25 +1,35 @@
-enum Weights {
-	thin = "Thin",
-	light = "Light",
-	regular = "Regular",
-	bold = "Bold",
-	black = "Black"
+import { FONT_FAMILY } from "../constants";
+import { OutlinedText } from "../components/OutlinedText";
+
+export enum Weights {
+	thin = "100",
+	light = "300",
+	regular = "400",
+	bold = "700",
+	black = "900"
+}
+
+export interface TextOptions {
+	fontFamily?: string;
+	x?: number;
+	y?: number;
+	size?: number;
+	weight?: number | string;
+	color?: string;
+	alpha?: number;
+	origin?: number | [number, number];
+	text?: string;
+	padding?: number;
+	outline?: {
+		color?: string;
+		thickness?: number;
+		// Layer strokes to prevent gaps in very thick outlines.
+		solid?: boolean;
+	};
 }
 
 export class BaseScene extends Phaser.Scene {
-	public weights: any;
-
-	constructor(config: Phaser.Types.Scenes.SettingsConfig) {
-		super(config);
-
-		this.weights = {
-			thin: Weights.thin,
-			light: Weights.light,
-			regular: Weights.regular,
-			bold: Weights.bold,
-			black: Weights.black,
-		};
-	}
+	public readonly weights = Weights;
 
 	// Start a camera fade effect to a specific color
 	fade(fadeOut: boolean, time: number, hexColor: number) {
@@ -39,12 +49,33 @@ export class BaseScene extends Phaser.Scene {
 	}
 
 	// Creates Phaser text object
-	createText(x: number=0, y: number=0, size: number=20, weight: Weights=Weights.regular, color: string="#FFF", text: string=""): Phaser.GameObjects.Text {
-		return this.add.text(x, y, text, {
-			fontFamily: "Lato" + weight,
+	addText({
+		fontFamily = `${FONT_FAMILY}, sans-serif`,
+		x = 0,
+		y = 0,
+		size = 20,
+		weight = Weights.regular,
+		color = "#FFF",
+		alpha = 1,
+		origin = 0,
+		text = "",
+		padding = 0,
+		outline,
+	}: TextOptions = {}): Phaser.GameObjects.Text {
+		const Text = outline?.solid ? OutlinedText : Phaser.GameObjects.Text;
+		const [originX, originY] = Array.isArray(origin) ? origin : [origin, origin];
+		return this.add.existing(new Text(this, x, y, text, {
+			fontFamily,
 			fontSize: Math.max(size, 1) + "px",
-			color: color
-		}).setLineSpacing(0.4*size);
+			fontStyle: weight.toString(),
+			color,
+			stroke: outline?.color ?? "#FFF",
+			strokeThickness: outline?.thickness ?? 0,
+		}))
+			.setAlpha(alpha)
+			.setLineSpacing(0.4*size)
+			.setPadding(padding)
+			.setOrigin(originX, originY);
 	}
 
 	// The image keeps its aspect ratio, but is resized to fit within the given dimension

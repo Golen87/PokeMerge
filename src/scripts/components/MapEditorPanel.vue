@@ -166,7 +166,7 @@ onBeforeUnmount(() => window.removeEventListener("pointerdown", onOutsidePointer
 	border-radius: 6px;
 	background: rgba(0, 0, 0, 0.8);
 	color: #fff;
-	font: 14px / 1.4 LatoRegular, sans-serif;
+	font: 14px / 1.4 'Lato', sans-serif;
 	scrollbar-width: thin;
 }
 
