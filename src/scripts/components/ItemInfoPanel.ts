@@ -35,6 +35,7 @@ export class ItemInfoPanel extends Phaser.GameObjects.Container {
 		this.height = 0.15 * this.scene.H;
 
 		this.background = new RoundRectangle(this.scene, 0, 0, 100, 100, 25, COLOR.PANEL);
+		this.background.setInteractive();
 		this.add(this.background);
 
 
@@ -50,9 +51,9 @@ export class ItemInfoPanel extends Phaser.GameObjects.Container {
 
 		// Preview for item -> item
 
-		this.preview_left = new ItemCell(this.scene, 0, 0, 100);
-		this.preview_center = new ItemCell(this.scene, 0, 0, 100);
-		this.preview_right = new ItemCell(this.scene, 0, 0, 100);
+		this.preview_left = new ItemCell(this.scene, 0, 0, 100, { fullCellInteractive: true });
+		this.preview_center = new ItemCell(this.scene, 0, 0, 100, { fullCellInteractive: true });
+		this.preview_right = new ItemCell(this.scene, 0, 0, 100, { fullCellInteractive: true });
 		this.preview_left.setVisible(false);
 		this.preview_center.setVisible(false);
 		this.preview_right.setVisible(false);

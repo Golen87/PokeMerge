@@ -11,6 +11,7 @@ export interface ItemCellOptions {
 	color?: number;
 	labels?: Partial<Record<ItemCellLabel, boolean>>;
 	interactive?: boolean;
+	fullCellInteractive?: boolean;
 }
 
 export interface ItemCellContentOptions {
@@ -65,7 +66,10 @@ export class ItemCell extends Phaser.GameObjects.Container {
 		this.labels.count.setOrigin(1);
 		this.add(Object.values(this.labels));
 
-		this.infoButton = new InfoButton(scene);
+		this.infoButton = new InfoButton(
+			scene,
+			options.fullCellInteractive ? this.background : undefined
+		);
 		this.add(this.infoButton);
 		this.infoButton.on("click", () => {
 			if (this.detailsCategory) {
@@ -195,18 +199,20 @@ class InfoButton extends Button {
 	private image: Phaser.GameObjects.Image;
 	private outline: Phaser.GameObjects.Image;
 
-	constructor(scene: GameScene) {
+	constructor(scene: GameScene, private cellBackground?: Phaser.GameObjects.Image) {
 		super(scene, 0, 0);
 		this.outline = scene.add.image(0, 0, "circle").setTint(COLOR.MODAL);
 		this.image = scene.add.image(0, 0, "info");
 		this.add([this.outline, this.image]);
 
-		// Only the info icon accepts input; the rest of the cell lets clicks
-		// reach the parent's background (for example, the task button).
 		this.makeInteractive(this.image, {
 			hitArea: new Phaser.Geom.Circle(),
 			hitAreaCallback: Phaser.Geom.Circle.Contains,
 		});
+		// Only opt-in cells intercept clicks outside the info icon.
+		if (cellBackground) {
+			this.makeInteractive(cellBackground);
+		}
 	}
 
 	resize(radius: number, unit: number): this {
@@ -230,10 +236,25 @@ class InfoButton extends Button {
 	setEnabled(enabled: boolean): this {
 		this.setVisible(enabled);
 		this.image.input!.enabled = enabled;
+		if (this.cellBackground) {
+			this.cellBackground.input!.enabled = enabled;
+		}
 		if (!enabled) {
 			this.hold = false;
 		}
 		return this;
+	}
+
+	override onOut(pointer: Phaser.Input.Pointer, event: Phaser.Types.Input.EventData) {
+		if (this.cellBackground) {
+			// Moving between the cell and its icon keeps the same button press.
+			const targets = [this.cellBackground, this.image];
+			const hits = this.scene.input.manager.hitTest(pointer, targets, pointer.camera, []);
+			if (hits.length > 0) {
+				return;
+			}
+		}
+		super.onOut(pointer, event);
 	}
 
 	override onDown(
