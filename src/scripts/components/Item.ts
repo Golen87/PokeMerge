@@ -188,9 +188,10 @@ export class Item extends Phaser.GameObjects.Container {
 			targetY = this.stickPos.y + (this.goalPos.y - this.stickPos.y) / 3;
 		}
 
-		const amount = 1 - Math.pow(1 - 1 / (this.spawnBlocked ? 6.0 : this.hold ? 1.1 : 3.0), delta * 60 / 1000);
-		this.x += (targetX - this.x) * amount;
-		this.y += (targetY - this.y) * amount;
+		const lerpResistence = this.spawnBlocked ? 6.0 : this.hold ? 1.1 : 3.0;
+		const lerpFactor = 1 - Math.pow(1 - 1 / lerpResistence, delta * 60 / 1000);
+		this.x += (targetX - this.x) * lerpFactor;
+		this.y += (targetY - this.y) * lerpFactor;
 		if (Math.hypot(targetX - this.x, targetY - this.y) < 0.25) {
 			this.x = targetX;
 			this.y = targetY;

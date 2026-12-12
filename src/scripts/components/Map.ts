@@ -124,6 +124,7 @@ export class Map extends Phaser.GameObjects.Container {
 	update(time: number, delta: number) {
 		this.updateKeyboardPan(delta);
 		let needsRedraw = false;
+		const lerpFactor = 1 - Math.pow(1 - 0.2, (delta * 60) / 1000);
 
 		const distance = Phaser.Math.Distance.Between(
 			this.cameraSmoothX,
@@ -131,15 +132,24 @@ export class Map extends Phaser.GameObjects.Container {
 			this.cameraTargetX,
 			this.cameraTargetY
 		);
-		if (distance > 0.1) {
-			this.cameraSmoothX += (this.cameraTargetX - this.cameraSmoothX) * 0.2;
-			this.cameraSmoothY += (this.cameraTargetY - this.cameraSmoothY) * 0.2;
+		if (distance > 0) {
+			if (distance * this.tileSize < 0.25) {
+				this.cameraSmoothX = this.cameraTargetX;
+				this.cameraSmoothY = this.cameraTargetY;
+			} else {
+				this.cameraSmoothX += (this.cameraTargetX - this.cameraSmoothX) * lerpFactor;
+				this.cameraSmoothY += (this.cameraTargetY - this.cameraSmoothY) * lerpFactor;
+			}
 			needsRedraw = true;
 		}
 
 		const sizeDiff = Math.abs(this.smoothTileSize - this.targetTileSize);
-		if (sizeDiff > 0.1) {
-			this.smoothTileSize += (this.targetTileSize - this.smoothTileSize) * 0.2;
+		if (sizeDiff > 0) {
+			if (sizeDiff < 0.01) {
+				this.smoothTileSize = this.targetTileSize;
+			} else {
+				this.smoothTileSize += (this.targetTileSize - this.smoothTileSize) * lerpFactor;
+			}
 			this.tileSize = this.smoothTileSize;
 			needsRedraw = true;
 		}
