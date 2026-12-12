@@ -232,7 +232,7 @@ export class Item extends Phaser.GameObjects.Container {
 		if (this.bolt.x != this.x || this.bolt.y != this.y) {
 			this.bolt.setPosition(this.x, this.y);
 		}
-		const boltDepth = this.holdSmooth > 0 || this.spawnBlocked ? DEPTH.RAISED_ITEM_BOLTS : DEPTH.ITEM_BOLTS;
+		const boltDepth = this.hold || this.spawnBlocked ? DEPTH.RAISED_ITEM_BOLTS : DEPTH.ITEM_BOLTS;
 		if (this.bolt.depth != boltDepth) {
 			this.bolt.setDepth(boltDepth);
 		}
