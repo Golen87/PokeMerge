@@ -916,7 +916,12 @@ export class Grid extends Phaser.GameObjects.Container {
 	}
 
 	getTaskItems(task: Task): Item[][] {
-		return task.items.map(item => this.findItems(item.category as ItemCategory, item.tier));
+		const used = new Set<Item>();
+		return task.items.map(item => {
+			const found = this.findItems(item.category, item.tier).filter(candidate => !used.has(candidate));
+			found.slice(0, item.amount ?? 1).forEach(candidate => used.add(candidate));
+			return found;
+		});
 	}
 
 	checkTask(task: Task): TaskCheckResult {

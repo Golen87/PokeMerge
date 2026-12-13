@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import type { MapEditorPanelState } from "./MapEditorPanel";
-import type { NodeProperties } from "./MapPaths";
+import type { NodeProperties } from "./MapPathsData";
+import { DEFAULT_TASK_TITLE, type TaskItem } from "../tasks";
+import { taskItemCategories, taskRewardCategories } from "../taskItems";
+import MapEditorItems from "./MapEditorItems.vue";
 
 const props = defineProps<{
 	state: MapEditorPanelState;
@@ -12,7 +15,6 @@ const props = defineProps<{
 
 const element = ref<HTMLDetailsElement | null>(null);
 const nodeDetails = ref<HTMLDetailsElement | null>(null);
-const taskIdInput = ref<HTMLInputElement | null>(null);
 const status = computed(() => {
 	if (props.state.saving) { return "Saving…"; }
 	return props.state.error || (props.state.dirty ? "Unsaved changes" : "Up to date");
@@ -22,7 +24,8 @@ const controls = [
 	["Select a node", "Click"],
 	["Move a node", "Drag"],
 	["Extend from selected node", "Ctrl + click the map"],
-	["Toggle primary/control", "Space / double-click"],
+	["Toggle requirement", "Shift + click another node"],
+	["Toggle primary", "Space / double-click"],
 	["Insert before selection", "Ctrl + Space"],
 	["Delete selected node", "Delete"],
 	["Clear selection", "Escape"],
@@ -34,8 +37,11 @@ function onKeyDown(event: KeyboardEvent) {
 	if (!props.state.expanded) { return; }
 	if ((event.ctrlKey || event.metaKey) && event.code === "KeyS") {
 		event.preventDefault();
-		// Commit a pending task ID edit before saving from the text field.
-		if (document.activeElement instanceof HTMLInputElement) { document.activeElement.blur(); }
+		// Commit a pending field edit before saving.
+		if (document.activeElement instanceof HTMLInputElement ||
+			document.activeElement instanceof HTMLSelectElement) {
+			document.activeElement.blur();
+		}
 		if (!event.repeat) { void props.save(); }
 	}
 }
@@ -52,10 +58,18 @@ function onPrimaryChange(event: Event) {
 	}
 }
 
-function onTaskIdChange(event: Event) {
+function onTextChange(field: "title" | "location", event: Event) {
 	const selected = props.state.selectedNode;
 	if (selected) {
-		props.updateNode(selected.id, { taskId: (event.target as HTMLInputElement).value });
+		const value = (event.target as HTMLInputElement).value;
+		props.updateNode(selected.id, { [field]: value });
+	}
+}
+
+function onItemsChange(field: "items" | "reward", items: TaskItem[]) {
+	const selected = props.state.selectedNode;
+	if (selected) {
+		props.updateNode(selected.id, { [field]: items });
 	}
 }
 
@@ -63,7 +77,6 @@ function updateNodeDetails() {
 	if (!props.state.selectedNode) { return; }
 	if (nodeDetails.value) { nodeDetails.value.open = true; }
 	if (element.value) { element.value.open = true; }
-	// taskIdInput.value?.focus();
 }
 
 watch(() => props.state.selectedNode?.id, updateNodeDetails, { flush: "post" });
@@ -92,41 +105,38 @@ onBeforeUnmount(() => window.removeEventListener("pointerdown", onOutsidePointer
 			<div class="row">
 				<div class="row-text">
 					<div id="map-editor-save-title" class="title">Save to paths.json</div>
-					<p id="map-editor-save-status" class="description" role="status" aria-live="polite"
-						aria-atomic="true">{{ status }}</p>
+					<p id="map-editor-save-status" class="description" :class="{ error: state.error && !state.saving }"
+						role="status" aria-live="polite" aria-atomic="true">{{ status }}</p>
 				</div>
 				<button type="button" :disabled="state.saving" aria-labelledby="map-editor-save-title"
 					aria-describedby="map-editor-save-status" @click="save">Save</button>
 			</div>
 			<hr>
-			<details ref="node-details" open>
+			<details ref="nodeDetails" open>
 				<summary>PathNode <span v-if="state.selectedNode">#{{ state.selectedNode.id }}</span></summary>
-				<template v-if="state.selectedNode">
+				<div v-if="state.selectedNode" class="properties">
 					<div class="row">
-						<div class="row-text">
-							<label for="map-editor-primary" class="title">Primary</label>
-							<p id="map-editor-primary-description" class="description">
-								Visible stop on the path.
-							</p>
-						</div>
-						<input id="map-editor-primary" type="checkbox" :checked="state.selectedNode.primary !== false"
-							aria-describedby="map-editor-primary-description" @change="onPrimaryChange">
+						<label for="map-editor-primary" class="title">Primary</label>
+						<input id="map-editor-primary" type="checkbox" :checked="state.selectedNode.primary === true"
+							@change="onPrimaryChange">
 					</div>
-					<div class="row">
-						<div class="row-text">
-							<label for="map-editor-task-id" class="title">Task ID</label>
-							<p id="map-editor-task-description" class="description">
-								Optional task for this node.
-							</p>
+					<template v-if="state.selectedNode.primary">
+						<div class="row">
+							<label for="map-editor-title" class="title">Title</label>
+							<input id="map-editor-title" type="text" :value="state.selectedNode.title ?? ''"
+								:placeholder="DEFAULT_TASK_TITLE" @change="onTextChange('title', $event)">
 						</div>
-						<input ref="taskIdInput" id="map-editor-task-id" type="text" list="map-editor-task-ids"
-							:value="state.selectedNode.taskId ?? ''" placeholder="None"
-							aria-describedby="map-editor-task-description" @change="onTaskIdChange">
-					</div>
-					<datalist id="map-editor-task-ids">
-						<option v-for="taskId in state.taskIds" :key="taskId" :value="taskId" />
-					</datalist>
-				</template>
+						<div class="row">
+							<label for="map-editor-location" class="title">Location</label>
+							<input id="map-editor-location" type="text" :value="state.selectedNode.location ?? ''"
+								:placeholder="state.defaultLocation" @change="onTextChange('location', $event)">
+						</div>
+						<MapEditorItems label="Required items" :items="state.selectedNode.items ?? []"
+							:categories="taskItemCategories" @change="onItemsChange('items', $event)" />
+						<MapEditorItems label="Reward items" :items="state.selectedNode.reward ?? []"
+							:categories="taskRewardCategories" @change="onItemsChange('reward', $event)" />
+					</template>
+				</div>
 				<p v-else>Select a node to edit its properties.</p>
 			</details>
 			<hr>
@@ -196,15 +206,21 @@ summary {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) auto;
 	align-items: center;
-	gap: 12px;
-	padding: 12px;
+	gap: 8px;
+}
+
+.properties {
+	display: grid;
+	gap: 6px;
+	margin-top: 6px;
+	padding: 10px;
 	border: 1px solid var(--border-color);
 	border-radius: 4px;
 	background: #00000077;
 }
 
-.content details>.row {
-	margin-top: 8px;
+.properties .row {
+	grid-template-columns: 68px minmax(0, 1fr);
 }
 
 hr {
@@ -225,6 +241,10 @@ hr {
 .description {
 	margin: 4px 0 0;
 	color: rgba(255, 255, 255, 0.65);
+}
+
+.description.error {
+	color: red;
 }
 
 button {
@@ -250,9 +270,10 @@ button:disabled {
 
 input[type="text"] {
 	box-sizing: border-box;
-	width: 108px;
+	width: 100%;
 	min-width: 0;
-	padding: 8px;
+	min-height: 32px;
+	padding: 6px;
 	border: 1px solid rgba(255, 255, 255, 0.3);
 	border-radius: 6px;
 	background: rgba(255, 255, 255, 0.1);
@@ -265,6 +286,8 @@ input[type="text"]::placeholder {
 }
 
 input[type="checkbox"] {
+	justify-self: end;
+	margin: 0;
 	width: 18px;
 	height: 18px;
 	accent-color: #fff;

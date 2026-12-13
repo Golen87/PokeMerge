@@ -1,113 +1,23 @@
-import { ItemCategory, itemData } from "../items";
+import { itemData, type ItemCategory } from "../items";
 import { GameScene } from "../scenes/GameScene";
 import { gameState } from "../GameState";
-import type { NodeData, SaveState } from "./MapPaths";
+import type { NodeData, SaveState } from "./MapPathsData";
+import { DEFAULT_TASK_TITLE, type Task, type TaskId, type TaskItem } from "../tasks";
+import { validateTaskItems } from "../taskItems";
 import { MapTerrain } from "./MapTerrain";
-import pathData from "../assets/paths.json";
+import pathData from "../assets/paths";
 
-export type TaskId = string;
+export type { Task, TaskId, TaskItem, TaskReward, TaskCheckResult } from "../tasks";
 
-export interface TaskItem {
-	category: ItemCategory;
-	tier: number;
-	amount?: number;
-}
-
-export interface TaskReward {
-	category: ItemCategory;
-	tier?: number;
-	amount?: number;
-}
-
-export interface TaskCheckResult {
-	success: boolean;
-	count: number[];
-}
-
-export interface Task {
-	id: TaskId;
-	unlocks?: TaskId[];
-	requires?: TaskId[];
+// Legacy task definitions retained for manual migration into the map editor.
+interface LegacyTask extends Omit<Task, "id" | "title" | "requires"> {
+	id: string;
 	name: string;
-	location: string;
-	items: TaskItem[];
-	reward: TaskReward[];
+	requires?: string[];
+	unlocks?: string[]; // Legacy
 }
 
-const taskList: { [key in TaskId]: Task } = {
-	"pallet.1": {
-		id: "pallet.1",
-		name: "Getting started",
-		location: "Pallet Town",
-		items: [{ category: "pokeball", tier: 4 }],
-		reward: [{ category: "center", tier: 1 }],
-	},
-	"pallet.2": {
-		id: "pallet.2",
-		name: "Visiting Prof. Oak",
-		location: "Pallet Town",
-		items: [
-			{ category: "pokeball", tier: 4 },
-			{ category: "potion", tier: 3 },
-		],
-		reward: [
-			{ category: "bulbasaur", tier: 1 },
-			{ category: "squirtle", tier: 1 },
-			{ category: "charmander", tier: 1 },
-		],
-	},
-
-	// Gyms
-	"viridian.gym": {
-		id: "viridian.gym",
-		name: "Enter Viridian Gym",
-		location: "Viridian City",
-		items: [{ category: "pokeball", tier: 1 }],
-		reward: [],
-		requires: ["cinnabar.gym"],
-	},
-
-	abra_quest: {
-		id: "abra_quest",
-		name: "Abra test",
-		location: "Route 22",
-		items: [{ category: "pokeball", tier: 9 }],
-		reward: [{ category: "abra", tier: 1 }],
-	},
-
-	"1.1": {
-		id: "1.1",
-		name: "Route 1 start",
-		location: "Route 1",
-		items: [{ category: "pokeball", tier: 5 }],
-		reward: [{ category: "coinChest", tier: 1 }],
-		requires: ["pallet.3"],
-	},
-	"3.1": {
-		id: "3.1",
-		name: "Route 3 start",
-		location: "Route 1",
-		items: [{ category: "pokeball", tier: 5 }],
-		reward: [{ category: "coinChest", tier: 1 }],
-		requires: ["brock"],
-	},
-	"21.1": {
-		id: "21.1",
-		name: "Route 21 test",
-		location: "Route 21",
-		items: [{ category: "pokeball", tier: 6 }],
-		reward: [{ category: "coinChest", tier: 1 }],
-		requires: ["tm_surf"],
-	},
-	surf: {
-		id: "surf",
-		name: "Start surfing",
-		location: "Route 19",
-		items: [{ category: "pokeball", tier: 6 }],
-		reward: [{ category: "coinChest", tier: 1 }],
-		requires: ["tm_surf"],
-	},
-
+const taskList: { [key: string]: LegacyTask } = {
 	"0a": {
 		id: "0a",
 		name: "Collect rope",
@@ -1711,6 +1621,7 @@ const taskList: { [key in TaskId]: Task } = {
 	// 		260 XP
 };
 
+// Temporary defaults. Map nodes can override the generated items and rewards independently.
 export function generateRandomTask(id: TaskId): Task {
 	const categories: ItemCategory[] = [
 		"pokeball", "pokeball", "potion",
@@ -1723,7 +1634,7 @@ export function generateRandomTask(id: TaskId): Task {
 	];
 	const tiers = [3, 3, 4, 4, 5, 5, 6, 7];
 	const choices = categories.flatMap((category) =>
-		tiers.map((tier) => ({ category, tier })),
+		tiers.filter((tier) => tier <= itemData[category].length).map((tier) => ({ category, tier })),
 	);
 	const amount = Phaser.Math.RND.pick([1, 1, 1, 2, 2, 3]);
 
@@ -1735,7 +1646,7 @@ export function generateRandomTask(id: TaskId): Task {
 	}
 	return {
 		id,
-		name: "Explore the world",
+		title: DEFAULT_TASK_TITLE,
 		location: "Somewhere",
 		items,
 		reward: [{ category: "coinChest", tier: 1 }],
@@ -1746,11 +1657,12 @@ export class TaskManager extends Phaser.GameObjects.Container {
 	public scene: GameScene;
 
 	private currentTasks: TaskId[] = [];
-	private completedTasks: Set<TaskId>;
-	private generatedTasks = new Map<TaskId, Task>();
+	private completedTasks: Set<string>;
+	private tasks = new Map<TaskId, Task>();
+	private generatedTasks = new Map<number, Task>();
 	private nodes = new Map<number, NodeData & { location: string }>();
 	private children = new Map<number, number[]>();
-	private mapTaskIds = new Set<TaskId>();
+	private requirements = new Map<number, number[]>();
 	private rootId?: number;
 	private activeNodes = new Set<number>();
 	private visibleNodes = new Set<number>();
@@ -1761,7 +1673,6 @@ export class TaskManager extends Phaser.GameObjects.Container {
 		this.scene = scene;
 		scene.add.existing(this);
 
-		this.verifyTaskList();
 		this.completedTasks = new Set(gameState.completedTasks);
 		this.setMapPaths(pathData);
 
@@ -1776,40 +1687,37 @@ export class TaskManager extends Phaser.GameObjects.Container {
 	}
 
 	getTask(taskId: TaskId): Task | undefined {
-		return (
-			this.generatedTasks.get(taskId) ??
-			(Object.hasOwn(taskList, taskId) ? taskList[taskId] : undefined)
-		);
+		return this.tasks.get(taskId);
 	}
 
 	getNodeTask(nodeId: number): Task | undefined {
 		const node = this.nodes.get(nodeId);
-		if (!node) {
+		if (!node?.primary) {
 			return;
 		}
-		const taskId = node.taskId || String(node.id);
-		if (node.taskId && Object.hasOwn(taskList, node.taskId)) {
-			return taskList[node.taskId];
-		}
-		let task = this.generatedTasks.get(taskId);
+		let task = this.tasks.get(nodeId);
 		if (!task) {
-			task = generateRandomTask(taskId);
-			this.generatedTasks.set(taskId, task);
+			let generated = this.generatedTasks.get(nodeId);
+			if (!generated) {
+				generated = generateRandomTask(nodeId);
+				this.generatedTasks.set(nodeId, generated);
+			}
+			task = {
+				...generated,
+				id: nodeId,
+				title: node.title || DEFAULT_TASK_TITLE,
+				location: node.location,
+				requires: this.requirements.get(nodeId),
+				items: node.items?.length ? node.items : generated.items,
+				reward: node.reward?.length ? node.reward : generated.reward,
+			};
+			this.tasks.set(nodeId, task);
 		}
-		task.location = node.location;
 		return task;
 	}
 
-	getTaskIds(): TaskId[] {
-		return Object.keys(taskList);
-	}
-
 	getTaskNode(taskId: TaskId): NodeData | undefined {
-		return [...this.nodes.values()].find(
-			(node) =>
-				this.isNodeTaskActive(node.id) &&
-				this.getNodeTask(node.id)?.id === taskId,
-		);
+		return this.isNodeTaskActive(taskId) ? this.nodes.get(taskId) : undefined;
 	}
 
 	setMapPaths(state: SaveState) {
@@ -1819,13 +1727,19 @@ export class TaskManager extends Phaser.GameObjects.Container {
 				node.id,
 				{
 					...node,
-					location: MapTerrain.getAreaName(node.x, node.y) ?? "",
+					location: node.location || MapTerrain.getAreaName(node.x, node.y) || "",
 				},
 			]),
 		);
-		this.mapTaskIds = new Set(
-			state.nodes.flatMap((node) => (node.taskId ? [node.taskId] : [])),
-		);
+		this.tasks.clear();
+		for (const nodeId of this.generatedTasks.keys()) {
+			if (!this.nodes.has(nodeId)) { this.generatedTasks.delete(nodeId); }
+		}
+		for (const node of this.nodes.values()) {
+			if (!node.primary) { continue; }
+			validateTaskItems(node.items ?? []);
+			validateTaskItems(node.reward ?? [], true);
+		}
 		this.children.clear();
 		for (const { source, target } of state.edges) {
 			if (!this.nodes.has(source) || !this.nodes.has(target)) {
@@ -1834,6 +1748,15 @@ export class TaskManager extends Phaser.GameObjects.Container {
 			const children = this.children.get(source) ?? [];
 			children.push(target);
 			this.children.set(source, children);
+		}
+		this.requirements.clear();
+		for (const { source, target } of state.requires) {
+			if (!this.nodes.has(source) || !this.nodes.has(target)) {
+				continue;
+			}
+			const requirements = this.requirements.get(target) ?? [];
+			requirements.push(source);
+			this.requirements.set(target, requirements);
 		}
 		this.rebuildCurrentTasks();
 		this.emit("newTask");
@@ -1852,19 +1775,20 @@ export class TaskManager extends Phaser.GameObjects.Container {
 	}
 
 	completeTask(taskId: TaskId): boolean {
+		const completedId = String(taskId);
 		if (
 			!this.currentTasks.includes(taskId) ||
-			this.completedTasks.has(taskId)
+			this.completedTasks.has(completedId)
 		) {
 			return false;
 		}
-		this.completedTasks.add(taskId);
+		this.completedTasks.add(completedId);
 		gameState.setCompletedTasks([...this.completedTasks]);
 		return true;
 	}
 
 	private restoreTasks() {
-		// Preserve retired IDs, including generated tasks identified by their node ID.
+		// Preserve retired IDs, including tasks identified by their node ID.
 		this.completedTasks = new Set(gameState.completedTasks);
 		this.rebuildCurrentTasks();
 		this.emit("newTask");
@@ -1889,22 +1813,14 @@ export class TaskManager extends Phaser.GameObjects.Container {
 			}
 			visited.add(nodeId);
 
-			if (nodeId === this.rootId || node.primary !== false) {
-				const task = this.getNodeTask(nodeId)!;
-				const completed = this.completedTasks.has(task.id);
-				if (
-					nodeId !== this.rootId &&
-					!completed &&
-					task.requires?.some(
-						(requiredId) =>
-							this.mapTaskIds.has(requiredId) &&
-							!this.completedTasks.has(requiredId),
-					)
-				) {
+			if (node.primary === true) {
+				const completed = this.completedTasks.has(String(nodeId));
+				if (!completed && this.requirements.get(nodeId)?.some((requiredId) => !this.completedTasks.has(String(requiredId)))) {
 					return false;
 				}
 				this.visibleNodes.add(nodeId);
 				if (!completed) {
+					const task = this.getNodeTask(nodeId)!;
 					available.add(task.id);
 					this.activeNodes.add(nodeId);
 					return true;
@@ -1928,49 +1844,5 @@ export class TaskManager extends Phaser.GameObjects.Container {
 			visit(this.rootId);
 		}
 		this.currentTasks = [...available];
-	}
-
-	// Verify that tasks are correctly defined
-	verifyTaskList(): void {
-		const taskIds = Object.keys(taskList);
-		for (const taskId of taskIds) {
-			const task = taskList[taskId];
-
-			// Check that task key and id match
-			console.assert(task.id === taskId, `Task id mismatch: ${taskId}`);
-
-			if (task.unlocks) {
-				// Check that all unlocked tasks exist
-				task.unlocks.forEach((otherId) => {
-					console.assert(
-						taskIds.includes(otherId),
-						`Task ${taskId} unlocks non-existent task ${otherId}`,
-					);
-				});
-
-				// Check that no task unlocks itself
-				console.assert(
-					!task.unlocks.includes(taskId),
-					`Task ${taskId} unlocks itself`,
-				);
-			}
-
-			// Check that task items are valid
-			task.items.forEach((item) => {
-				console.assert(
-					!!itemData[item.category],
-					`Task ${taskId} references non-existent item "${item.category}"`,
-				);
-			});
-			task.items = task.items.filter((item) => !!itemData[item.category]);
-
-			// Check that task rewards are valid
-			task.reward.forEach((reward) => {
-				console.assert(
-					!!itemData[reward.category],
-					`Task ${taskId} references non-existent reward "${reward.category}"`,
-				);
-			});
-		}
 	}
 }

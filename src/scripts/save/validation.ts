@@ -38,7 +38,9 @@ export function validateGameState(value: unknown): asserts value is SavedGameSta
 	}
 	assertValid(Array.isArray(value.itemQueue), "itemQueue");
 	value.itemQueue.forEach(validateItemState);
-	assertValid(Array.isArray(value.completedTasks) && value.completedTasks.every(id => typeof id == "string"), "completedTasks");
+	assertValid(Array.isArray(value.completedTasks) &&
+		value.completedTasks.every(id => typeof id == "string" || (isCount(id) && id > 0)), "completedTasks");
+	value.completedTasks = value.completedTasks.map(String);
 	assertValid(isRecord(value.discovered), "discovered");
 	assertValid(Object.values(value.discovered).every(mask => typeof mask == "string" && /^[0-9a-f]+$/i.test(mask)), "discovered.mask");
 	assertValid(isRecord(value.player), "player");

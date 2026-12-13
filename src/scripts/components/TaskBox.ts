@@ -40,14 +40,7 @@ export class TaskBox extends Button {
 		this.taskItemCount = 0;
 		this.taskBoxImages = [];
 		for (let i = 0; i < 5; i++) {
-			let image = new ItemCell(scene, 0, 0.1*height, 100, {
-				color: COLOR.BUTTON,
-				labels: { tier: true, count: true },
-			});
-			image.setVisible(false);
-			image.on("showDetails", category => this.emit("showDetails", category));
-			this.add(image);
-			this.taskBoxImages.push(image);
+			this.addItemBox();
 		}
 
 		this.goButton = new TaskActionButton(scene, 0, 0, 100, 40, "Go");
@@ -58,6 +51,17 @@ export class TaskBox extends Button {
 		this.on("click", () => {
 			this.emit("selectTask", this.taskId);
 		});
+	}
+
+	private addItemBox() {
+		const image = new ItemCell(this.scene, 0, 0, 100, {
+			color: COLOR.BUTTON,
+			labels: { tier: true, count: true },
+		});
+		image.setVisible(false);
+		image.on("showDetails", category => this.emit("showDetails", category));
+		this.add(image);
+		this.taskBoxImages.push(image);
 	}
 
 	update(time, delta) {
@@ -87,17 +91,20 @@ export class TaskBox extends Button {
 
 		const inner = new Phaser.Geom.Rectangle(
 			bounds.left + 3*unit,
-			bounds.top + 3*unit,
+			bounds.top + 4*unit,
 			bounds.width - 6*unit,
 			bounds.height - 6*unit
 		);
 
 		// const size = 0.6 * height;
 
-		const boxSize = inner.height;
-		const boxSep = 3*unit;
+		const boxSep = Math.min(3*unit, inner.width / Math.max(1, this.taskItemCount) / 4);
+		const boxSize = this.taskItemCount > 3 ?
+			Math.min(inner.height, (inner.width - (this.taskItemCount - 1)*boxSep) / this.taskItemCount) : inner.height;
 		this.taskBoxImages.forEach((boxImage, index) => {
-			boxImage.x = inner.centerX + (index-2)*boxSize/2 + (index-2)*boxSep;
+			boxImage.x = this.taskItemCount > 3 ?
+				inner.centerX + (index - (this.taskItemCount - 1)/2)*(boxSize + boxSep) :
+				inner.centerX + (index-2)*boxSize/2 + (index-2)*boxSep;
 			boxImage.y = inner.centerY;
 			boxImage.resize(boxSize, unit);
 		});
@@ -110,6 +117,8 @@ export class TaskBox extends Button {
 
 	getWhichBoxes(itemCount) {
 		switch (itemCount) {
+			case 0:
+				return [];
 			case 1:
 				return [2];
 			case 2:
@@ -117,15 +126,19 @@ export class TaskBox extends Button {
 			case 3:
 				return [0, 2, 4];
 			default:
-				console.error("Unintended");
-				return [2];
+				return Array.from({ length: itemCount }, (_, index) => index);
 		}
 	}
 
 	setTask(task: Task) {
-		this.title.setText(`${task.location} — ${task.name}`);
+		this.title.setText(`${task.location} — ${task.title}`);
 		this.taskId = task.id;
 		this.taskItemCount = task.items.length;
+
+		while (this.taskBoxImages.length < this.taskItemCount) {
+			this.addItemBox();
+		}
+		this.bringToTop(this.goButton);
 
 		this.taskBoxImages.forEach((image) => {
 			image.setVisible(false);

@@ -159,7 +159,7 @@ export class TaskModal extends Modal {
 
 	setTask(task: Task, result: TaskCheckResult) {
 		this.taskId = task.id;
-		this.taskName.setText(task.name);
+		this.taskName.setText(task.title);
 		this.title.setText(task.location);
 		this.rewardsLabel.setText(
 			task.reward.length > 0 ? "Rewards" : "No rewards",
@@ -214,7 +214,7 @@ export class TaskModal extends Modal {
 			});
 			if (reward) {
 				box.setLabels({ count: (item.amount ?? 1) !== 1 });
-				box.setExplored(gameState.isDiscovered(item.category, tier));
+				// box.setExplored(gameState.isDiscovered(item.category, tier));
 			}
 		}
 		box.on("showDetails", (category) => {

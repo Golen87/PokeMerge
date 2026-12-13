@@ -3,17 +3,26 @@ import { COLOR } from "../constants";
 import { itemData } from "../items";
 import { colorToString } from "../utils";
 import { ItemCell } from "./ItemCell";
-import type { Task, TaskCheckResult } from "./TaskManager";
+import type { TaskId, TaskItem, TaskReward, TaskCheckResult } from "../tasks";
+
+interface TaskBubbleData {
+	items?: TaskItem[];
+	reward?: TaskReward[];
+}
 
 export class MapTaskBubble extends Phaser.GameObjects.Container {
 	public scene: GameScene;
 
 	private background: Phaser.GameObjects.Graphics;
 	private title: Phaser.GameObjects.Text;
+	private arrow: Phaser.GameObjects.Image;
 	private taskBoxImages: ItemCell[] = [];
-	private taskId?: string;
-	private task?: Task;
+	private rewardBoxImages: ItemCell[] = [];
+	private taskId?: TaskId;
+	private task?: TaskBubbleData;
+	private showRewards = false;
 	private itemCount = 0;
+	private rewardCount = 0;
 	private needsLayout = true;
 
 	constructor(scene: GameScene) {
@@ -30,42 +39,54 @@ export class MapTaskBubble extends Phaser.GameObjects.Container {
 			origin: [0.5, 0],
 		});
 		this.add(this.title);
+
+		this.arrow = scene.add.image(0, 0, "arrow");
+		this.arrow.setTint(COLOR.BORDER).setVisible(false);
+		this.add(this.arrow);
 	}
 
-	setTask(taskId: string) {
-		const task = this.scene.task.getTask(taskId);
-		if (this.taskId === taskId && this.task === task) return;
+	setTask(taskId: TaskId, task: TaskBubbleData, showRewards = false) {
+		if (this.taskId === taskId && this.task === task && this.showRewards === showRewards) return;
 		this.taskId = taskId;
 		this.task = task;
-		this.title.setText(taskId);
+		this.showRewards = showRewards;
+		this.title.setText(String(taskId));
 
-		// Check the ID as well so arbitrary strings such as "constructor" stay unknown.
-		const items = task?.id === taskId ? task.items : [undefined];
-		this.itemCount = items.length;
+		const rewards = showRewards ? task.reward ?? [] : [];
+		this.itemCount = task.items?.length ?? 0;
+		this.rewardCount = rewards.length;
+		this.updateBoxes(this.taskBoxImages, task.items ?? []);
+		this.updateBoxes(this.rewardBoxImages, rewards, true);
+		this.arrow.setVisible(this.itemCount > 0 && this.rewardCount > 0);
+		this.needsLayout = true;
+	}
 
+	private updateBoxes(boxes: ItemCell[], items: TaskReward[], reward = false) {
 		items.forEach((item, index) => {
-			if (!this.taskBoxImages[index]) {
+			if (!boxes[index]) {
 				const box = new ItemCell(this.scene, 0, 0, 100, {
 					color: COLOR.CELL,
 					labels: { tier: true, count: true },
 					interactive: false,
 				});
-				this.taskBoxImages.push(box);
+				boxes.push(box);
 				this.add(box);
 			}
-			const box = this.taskBoxImages[index];
-			const data = item && itemData[item.category]?.[item.tier - 1];
-			if (item && data) {
-				box.setItem(data, { tier: item.tier, maxCount: item.amount ?? 1 });
+			const box = boxes[index];
+			const tier = item.tier ?? 1;
+			const amount = item.amount ?? 1;
+			const data = itemData[item.category]?.[tier - 1];
+			if (data) {
+				box.setItem(data, { tier, count: reward ? amount : 0, maxCount: reward ? undefined : amount });
 			} else {
 				box.setUnknown();
 			}
+			box.setLabels({ count: !reward || amount !== 1 });
 			box.setVisible(true);
 		});
-		for (let i = this.itemCount; i < this.taskBoxImages.length; i++) {
-			this.taskBoxImages[i].setVisible(false);
+		for (let i = items.length; i < boxes.length; i++) {
+			boxes[i].setVisible(false);
 		}
-		this.needsLayout = true;
 	}
 
 	updateTask(result?: TaskCheckResult) {
@@ -82,16 +103,31 @@ export class MapTaskBubble extends Phaser.GameObjects.Container {
 		const gap = 0.06 * height;
 		const titleHeight = 0.22 * height;
 		const size = height - 2 * padding - titleHeight;
-		const rowWidth = this.itemCount * size + Math.max(0, this.itemCount - 1) * gap;
+		const showArrow = this.itemCount > 0 && this.rewardCount > 0;
+		const arrowSize = showArrow ? 0.45 * size : 0;
+		const boxCount = this.itemCount + this.rewardCount;
+		const gapCount = Math.max(0, boxCount + (showArrow ? 1 : 0) - 1);
+		const rowWidth = boxCount * size + arrowSize + gapCount * gap;
 
 		this.title.setFontSize(0.16 * height);
 		this.title.setPosition(0, -height / 2 + padding);
 		this.width = Math.max(rowWidth, this.title.width) + 2 * padding;
 
-		this.taskBoxImages.slice(0, this.itemCount).forEach((box, index) => {
-			box.setPosition(-rowWidth / 2 + size / 2 + index * (size + gap),
-				-height / 2 + padding + titleHeight + size / 2);
+		const boxes = [
+			...this.taskBoxImages.slice(0, this.itemCount),
+			...this.rewardBoxImages.slice(0, this.rewardCount),
+		];
+		let left = -rowWidth / 2;
+		const y = -height / 2 + padding + titleHeight + size / 2;
+		boxes.forEach((box, index) => {
+			if (showArrow && index === this.itemCount) {
+				this.arrow.setPosition(left + arrowSize / 2, y);
+				this.arrow.setScale(arrowSize / this.arrow.width);
+				left += arrowSize + gap;
+			}
+			box.setPosition(left + size / 2, y);
 			box.resize(size, height / 100);
+			left += size + gap;
 		});
 
 		const border = 0.02 * height;

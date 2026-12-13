@@ -3,20 +3,29 @@ import { rename, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { PluginOption } from "vite";
 import { MAP_PATHS_SAVE_URL } from "../src/scripts/constants";
-import type { SaveState } from "../src/scripts/components/MapPaths";
+import {
+	normalizeNodeData,
+	stringifyPaths,
+	type SaveState,
+} from "../src/scripts/components/MapPathsData";
+import type { TaskItem } from "../src/scripts/tasks";
 
 const MAX_BODY_BYTES = 1024 * 1024;
 
-function parsePaths(value: unknown): SaveState {
+function parsePaths(
+	value: unknown,
+	readItems: (items: unknown, reward?: boolean) => TaskItem[],
+): SaveState {
 	const data = value as SaveState | null;
 	if (
 		!data ||
 		!Array.isArray(data.nodes) ||
 		!data.nodes.length ||
-		!Array.isArray(data.edges)
+		!Array.isArray(data.edges) ||
+		!Array.isArray(data.requires)
 	) {
 		throw new Error(
-			"Path data must contain nodes and edges, with at least one node.",
+			"Path data must contain nodes, edges, and requirements, with at least one node.",
 		);
 	}
 	const ids = new Set<number>();
@@ -34,8 +43,16 @@ function parsePaths(value: unknown): SaveState {
 				"Nodes need unique positive integer IDs, finite coordinates, and an optional primary flag.",
 			);
 		}
-		if (node.taskId !== undefined && typeof node.taskId !== "string") {
-			throw new Error("Node task IDs must be strings.");
+		for (const field of ["title", "location"] as const) {
+			if (node[field] !== undefined && typeof node[field] !== "string") {
+				throw new Error(`Node ${field} must be a string.`);
+			}
+		}
+		if (node.items !== undefined) {
+			node.items = readItems(node.items);
+		}
+		if (node.reward !== undefined) {
+			node.reward = readItems(node.reward, true);
 		}
 		ids.add(node.id);
 	}
@@ -68,9 +85,32 @@ function parsePaths(value: unknown): SaveState {
 	if (visited.size !== ids.size) {
 		throw new Error("Every node must be reachable from the first node.");
 	}
+	const requiredPairs = new Set<string>();
+	for (const connection of data.requires) {
+		if (
+			!connection ||
+			!ids.has(connection.source) ||
+			!ids.has(connection.target) ||
+			connection.source === connection.target
+		) {
+			throw new Error(
+				"Requirements must connect two different existing nodes.",
+			);
+		}
+		const pair = [connection.source, connection.target]
+			.sort((a, b) => a - b)
+			.join(":");
+		if (requiredPairs.has(pair)) {
+			throw new Error(
+				"Requirements must not repeat a pair of nodes in either direction.",
+			);
+		}
+		requiredPairs.add(pair);
+	}
 	return {
-		nodes: data.nodes.map(({ id, x, y, primary, taskId }) => ({ id, x, y, primary, taskId })),
+		nodes: data.nodes.map((node) => normalizeNodeData(node)),
 		edges: data.edges.map(({ source, target }) => ({ source, target })),
+		requires: data.requires.map(({ source, target }) => ({ source, target })),
 	};
 }
 
@@ -122,7 +162,11 @@ export default function mapEditor(): PluginOption {
 						res.writeHead(413).end("Path data exceeds 1 MB.");
 						return;
 					}
-					data = parsePaths(JSON.parse(body));
+					// Load through Vite so the item registry's image imports resolve on the server.
+					const { readTaskItems } = await server.ssrLoadModule(
+						"/scripts/taskItems.ts",
+					);
+					data = parsePaths(JSON.parse(body), readTaskItems);
 				} catch (error) {
 					res
 						.writeHead(400)
@@ -133,7 +177,7 @@ export default function mapEditor(): PluginOption {
 				// Replace the fixed asset atomically so an interrupted save cannot truncate it.
 				const temporaryFile = `${pathsFile}.${randomUUID()}.tmp`;
 				try {
-					const content = JSON.stringify(data);
+					const content = stringifyPaths(data);
 					await writeFile(temporaryFile, content, { flag: "wx" });
 					editorSavedContent = content;
 					await rename(temporaryFile, pathsFile);
