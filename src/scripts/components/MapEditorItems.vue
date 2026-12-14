@@ -77,9 +77,13 @@ legend {
 
 .item-row {
 	display: grid;
-	grid-template-columns: 122.5px 1fr 1fr;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
 	gap: 6px;
 	margin-bottom: 6px;
+}
+
+.item-row select {
+	grid-column: span 2;
 }
 
 .actions {
