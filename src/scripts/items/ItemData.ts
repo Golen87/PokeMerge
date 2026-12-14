@@ -17,17 +17,17 @@ export default interface ItemData {
 	generator?: {
 		maxCharges: number;
 		rechargeCount?: number;
-		rechargeTime: number;
+		rechargeTime?: number; // Default: 0
 		depletable?: boolean;
 		depleteInSlot?: boolean; // Default: True
 		depleteDrop?: Item;
-		items: Item[];
+		items: readonly Item[];
 		shuffleItems?: boolean;
 	};
 	dispenser?: {
 		maxCharges: number;
 		rechargeCount?: number;
-		rechargeTime: number;
+		rechargeTime?: number; // Default: 0
 		depletable?: boolean;
 		item: Item;
 	};

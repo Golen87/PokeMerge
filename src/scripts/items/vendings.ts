@@ -34,7 +34,6 @@ const vendingDefinitions: ItemData[] = [
 			depletable: true,
 			maxCharges: 6,
 			rechargeCount: 6,
-			rechargeTime: 10 * 1000,
 			items: [{ category: "drink", tier: 1 }],
 		},
 	},

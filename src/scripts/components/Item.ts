@@ -90,11 +90,11 @@ export class Item extends Phaser.GameObjects.Container {
 				this.rechargeTimestamp = 0;
 			}
 			else {
-				this.rechargeTimestamp = Date.now() + this.itemData.generator.rechargeTime;
+				this.rechargeTimestamp = Date.now() + (this.itemData.generator.rechargeTime ?? 0);
 			}
 		}
 
-		this.dispenserTimestamp = Date.now() + (this.itemData.dispenser?.rechargeTime || 0);
+		this.dispenserTimestamp = Date.now() + (this.itemData.dispenser?.rechargeTime ?? 0);
 
 
 		// Image
@@ -151,6 +151,7 @@ export class Item extends Phaser.GameObjects.Container {
 		});
 		this.add(this.debugText);
 
+		this.recoverTimers(Date.now(), false);
 		this.updateText();
 		// this.text.setVisible(false);
 
@@ -295,12 +296,12 @@ export class Item extends Phaser.GameObjects.Container {
 		generator: {
 			maxCharges: number;
 			rechargeCount?: number;
-			rechargeTime: number;
+			rechargeTime?: number;
 			depletable?: boolean;
 		},
 		now: number,
 	): { charges: number, timestamp: number } {
-		const { maxCharges, rechargeTime, depletable } = generator;
+		const { maxCharges, rechargeTime = 0, depletable } = generator;
 
 		// Fully charged
 		charges = Math.max(0, Math.min(charges, maxCharges));
@@ -309,8 +310,8 @@ export class Item extends Phaser.GameObjects.Container {
 		// Depletable items charge once before use; partially used items never refill.
 		if (depletable && charges > 0) { return { charges, timestamp: 0 }; }
 
-		// Mistake in generator definition
-		if (rechargeTime <= 0) { return { charges, timestamp: 0 }; }
+		// Items without a recharge delay are ready immediately.
+		if (rechargeTime <= 0) { return { charges: maxCharges, timestamp: 0 }; }
 
 		// Set timestamp if generator was idling
 		if (timestamp <= 0) { timestamp = now + rechargeTime; }
@@ -355,14 +356,16 @@ export class Item extends Phaser.GameObjects.Container {
 	redrawTimer(now: number = Date.now()) {
 		if (this.itemData.generator && this.generatorTimer.visible) {
 			const end = this.rechargeTimestamp;
-			const start = end - this.itemData.generator.rechargeTime;
-			this.generatorTimer.setProgress((now - start) / (end - start));
+			const duration = this.itemData.generator.rechargeTime ?? 0;
+			const start = end - duration;
+			this.generatorTimer.setProgress(duration > 0 ? (now - start) / duration : 1);
 		}
 
 		if (this.itemData.dispenser && this.dispenserTimer.visible) {
 			const end = this.dispenserTimestamp;
-			const start = end - this.itemData.dispenser.rechargeTime;
-			this.dispenserTimer.setProgress((now - start) / (end - start));
+			const duration = this.itemData.dispenser.rechargeTime ?? 0;
+			const start = end - duration;
+			this.dispenserTimer.setProgress(duration > 0 ? (now - start) / duration : 1);
 		}
 	}
 
@@ -383,7 +386,7 @@ export class Item extends Phaser.GameObjects.Container {
 				this.dispenserCharges + other.dispenserCharges + 1,
 				this.itemData.dispenser.maxCharges
 			);
-			this.dispenserTimestamp = Date.now() + this.itemData.dispenser.rechargeTime;
+			this.dispenserTimestamp = Date.now() + (this.itemData.dispenser.rechargeTime ?? 0);
 		}
 
 		this.cycle = 0;
@@ -510,7 +513,7 @@ export class Item extends Phaser.GameObjects.Container {
 			this.updateText();
 
 			if (this.rechargeTimestamp == 0) {
-				this.rechargeTimestamp = Date.now() + this.itemData.generator.rechargeTime;
+				this.rechargeTimestamp = Date.now() + (this.itemData.generator.rechargeTime ?? 0);
 			}
 	
 			if (this.charges <= 0) {
@@ -525,7 +528,7 @@ export class Item extends Phaser.GameObjects.Container {
 			this.updateText();
 	
 			if (this.dispenserTimestamp == 0) {
-				this.dispenserTimestamp = Date.now() + this.itemData.dispenser.rechargeTime;
+				this.dispenserTimestamp = Date.now() + (this.itemData.dispenser.rechargeTime ?? 0);
 			}
 
 			if (this.dispenserCharges <= 0 && this.itemData.dispenser.depletable) {
