@@ -32,6 +32,7 @@ import { nintendoItems } from "./items/nintendo";
 import { experienceItems } from "./items/experience";
 import { coinItems } from "./items/coins";
 
+import { chests } from "./items/chests";
 import { coinChestItems } from "./items/coinChests";
 
 
@@ -71,74 +72,10 @@ const itemData = {
 
 	/* Chest */
 
-	/*
-	levelUpRewardChest: [
-		{ key: "chest_1",	scale: 0.96,	name: "Reward chest",
-			charges: 7,
-			generates: [
-				{ category: "potion",	tier: 1 },
-				{ category: "mart",		tier: 1 },
-				{ category: "pokeball",	tier: 1 },
-				{ category: "mart",		tier: 2 },
-				{ category: "pokeball",	tier: 1 },
-				{ category: "pokeball",	tier: 2 },
-				{ category: "potion",	tier: 2 },
-			]
-		},
-	],
-	martChest: [
-		{ key: "chest_1",	scale: 0.96,	name: "Mart chest",
-			charges: 7,
-			generates: [
-				{ category: "pokeball",	tier: 1 },
-				{ category: "pokeball",	tier: 1 },
-				{ category: "mart",		tier: 1 },
-				{ category: "potion",	tier: 1 },
-				{ category: "pokeball",	tier: 2 },
-				{ category: "mart",		tier: 2 },
-				{ category: "potion",	tier: 2 },
-			]
-		},
-	],
-	ruinChest: [
-		{ key: "chest_2",	scale: 0.96,	name: "Ruin chest",
-			charges: 7,
-			generates: [
-				{ category: "stone",	tier: 1 },
-				{ category: "ruin",		tier: 1 },
-				{ category: "fossil",	tier: 1 },
-				{ category: "ruin",		tier: 2 },
-				{ category: "fossil",	tier: 1 },
-				{ category: "fossil",	tier: 2 },
-				{ category: "stone",	tier: 2 },
-			]
-		},
-	],
-	constructionChest: [
-		{ key: "chest_3",	scale: 0.96,	name: "Construction chest",
-			charges: 7,
-			generates: [
-				{ category: "drink",		tier: 1 },
-				{ category: "construction",	tier: 1 },
-				{ category: "vending",		tier: 1 },
-				{ category: "construction",	tier: 2 },
-				{ category: "vending",		tier: 1 },
-				{ category: "vending",		tier: 2 },
-				{ category: "drink",		tier: 2 },
-			]
-		},
-	],
-	*/
-	// rewardChest2: [
-		// { key: "chest_2",	scale: 0.99,	name: "Reward chest" },
-	// ],
-	// rewardChest3: [
-		// { key: "chest_3",	scale: 1.02,	name: "Reward chest" },
-	// ],
-
 	experience: experienceItems,
 	coin: coinItems,
 
+	...chests,
 	coinChest: coinChestItems,
 } satisfies Record<string, ItemData[]>;
 

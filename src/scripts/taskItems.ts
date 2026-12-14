@@ -1,4 +1,5 @@
 import { itemData, type ItemCategory } from "./items";
+import { chests } from "./items/chests";
 import { pokemonGroups } from "./items/pokemons";
 import type { TaskItem } from "./tasks";
 
@@ -21,11 +22,16 @@ export const taskItemCategories: ItemCategory[] = [
 
 // Allowed categories for task rewards
 const allPokemon = Object.keys(pokemonGroups) as ItemCategory[];
+const allChests = Object.keys(chests) as ItemCategory[];
 export const taskRewardCategories: ItemCategory[] = [
+	// Chests
+	"coinChest",
+	...allChests,
 	// Collectibles
 	"coin",
 	"experience",
 	// Generators
+	"nintendo",
 	"center",
 	"mart",
 	"vending",
@@ -33,8 +39,6 @@ export const taskRewardCategories: ItemCategory[] = [
 	"construction",
 	"tree",
 	"boat",
-	"nintendo",
-	"coinChest",
 	// Pokemon
 	...allPokemon
 ];
