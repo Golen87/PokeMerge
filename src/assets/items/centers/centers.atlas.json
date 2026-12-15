@@ -94,6 +94,27 @@
 					}
 				},
 				{
+					"filename": "nimbasaCityGym",
+					"frame": {
+						"x": 514,
+						"y": 472,
+						"w": 225,
+						"h": 173
+					},
+					"rotated": false,
+					"trimmed": true,
+					"spriteSourceSize": {
+						"x": 20,
+						"y": 49,
+						"w": 225,
+						"h": 173
+					},
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					}
+				},
+				{
 					"filename": "pc",
 					"frame": {
 						"x": 724,

@@ -35,7 +35,7 @@ const centerDefinitions: ItemData[] = [
 	{
 		// Tier 4
 		key: "centerDP",
-		name: "Pokémon Center (DP)",
+		name: "Pokémon Center",
 		scale: 0.87,
 		generator: {
 			maxCharges: 20,
@@ -66,7 +66,7 @@ const centerDefinitions: ItemData[] = [
 	{
 		// Tier 5
 		key: "centerHGSS",
-		name: "Pokémon Center (HGSS)",
+		name: "Pokémon Center",
 		scale: 1.0,
 		generator: {
 			maxCharges: 30,
@@ -101,7 +101,7 @@ const centerDefinitions: ItemData[] = [
 	{
 		// Tier 6
 		key: "johtoGym",
-		name: "Johto Gym",
+		name: "Pokémon Center",
 		scale: 1.04,
 		generator: {
 			maxCharges: 40,
@@ -136,9 +136,9 @@ const centerDefinitions: ItemData[] = [
 
 	{
 		// Tier 7
-		key: "centerBW",
-		name: "Pokémon Center (BW)",
-		scale: 1.01,
+		key: "nimbasaCityGym",
+		name: "Pokémon Center",
+		scale: 1.25,
 		generator: {
 			maxCharges: 50,
 			rechargeCount: 12,
@@ -171,9 +171,9 @@ const centerDefinitions: ItemData[] = [
 
 	{
 		// Tier 8
-		key: "vermilionPort",
-		name: "Vermilion Port Entrance",
-		scale: 1.09,
+		key: "centerBW",
+		name: "Pokémon Center",
+		scale: 1.04,
 		generator: {
 			maxCharges: 60,
 			rechargeCount: 12,
@@ -203,9 +203,9 @@ const centerDefinitions: ItemData[] = [
 
 	{
 		// Tier 9
-		key: "pokemonLeagueHGSS",
-		name: "Pokémon League (HGSS)",
-		scale: 1.25,
+		key: "vermilionPort",
+		name: "Pokémon Center",
+		scale: 1.12,
 		generator: {
 			maxCharges: 70,
 			rechargeCount: 14,
@@ -239,7 +239,7 @@ const centerDefinitions: ItemData[] = [
 	{
 		// Tier 10
 		key: "pokemonLeagueDP",
-		name: "Pokémon League (DP)",
+		name: "Pokémon Center",
 		scale: 1.2,
 		generator: {
 			maxCharges: 80,
