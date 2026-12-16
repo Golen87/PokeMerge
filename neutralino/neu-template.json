@@ -1,6 +1,6 @@
 {
-	"applicationId": "chocobois-jam-template",
-	"version": "1.0.0",
+	"applicationId": "",
+	"version": "",
 	"defaultMode": "window",
 	"port": 0,
 	"documentRoot": "/dist/web/",
@@ -15,7 +15,7 @@
 	"nativeAllowList": ["app.exit", "window.center"],
 	"modes": {
 		"window": {
-			"title": "Chocobois Game Jam Template",
+			"title": "",
 			"width": 1440,
 			"height": 845,
 			"minWidth": 960,
@@ -33,7 +33,7 @@
 		}
 	},
 	"cli": {
-		"binaryName": "chocobois-jam-template",
+		"binaryName": "",
 		"resourcesPath": "/dist/",
 		"binaryVersion": "6.0.0",
 		"frontendLibrary": {

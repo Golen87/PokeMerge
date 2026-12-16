@@ -8,13 +8,11 @@
 		"node": ">=22.12.0"
 	},
 	"scripts": {
-		"start": "vite-node automation/dev.ts",
-		"dev": "vite-node automation/dev.ts",
-		"dev-neu": "vite-node automation/neu-dev.ts",
-		"preview": "vite preview",
-		"generate-atlas": "node --experimental-strip-types src/assets/utils/generate-atlas.ts",
-		"build": "rimraf dist && vite build",
-		"postinstall": "vite-node automation/setup.ts"
+		"start": "vite-node neutralino/dev.ts",
+		"dev": "vite-node neutralino/dev.ts",
+		"dev-neu": "vite-node neutralino/dev.ts --native",
+		"build": "vite-node neutralino/build.ts",
+		"postinstall": "vite-node neutralino/dev.ts --setup"
 	},
 	"homepage": "https://github.com/Golen87/",
 	"keywords": [
@@ -34,9 +32,9 @@
 		"@neutralinojs/neu": "11.5.0",
 		"@types/node": "26.1.1",
 		"@vitejs/plugin-vue": "6.0.11",
+		"jszip": "3.10.1",
 		"png2icons": "2.0.1",
 		"resedit": "3.0.2",
-		"rimraf": "6.1.3",
 		"sharp": "0.35.3",
 		"svgo": "4.1.0",
 		"terser": "5.49.0",
@@ -46,7 +44,6 @@
 		"vite-plugin-checker": "0.14.5",
 		"vite-plugin-image-optimizer": "2.0.3",
 		"vite-plugin-pwa": "1.3.0",
-		"vite-plugin-zip-pack": "1.2.4",
 		"vue": "3.5.45"
 	}
 }

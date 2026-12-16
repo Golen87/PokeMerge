@@ -22,7 +22,7 @@ jobs:
           node-version: 24
 
       - name: Install dependencies
-        run: npm ci && sudo apt install genisoimage
+        run: npm ci
 
       - name: Load game.config.json
         uses: antifree/json-to-variables@v1.0.1
@@ -55,7 +55,7 @@ jobs:
           files: |
             ./dist/${{ env.meta_title }}-web.zip
             ./dist/${{ env.meta_title }}-win.zip
-            ./dist/${{ env.meta_title }}-mac.dmg
+            ./dist/${{ env.meta_title }}-mac.zip
             ./dist/${{ env.meta_title }}-linux.zip
 
       - name: Upload to Itch
@@ -68,7 +68,7 @@ jobs:
           files: |
             ./dist/${{ env.meta_title }}-web.zip
             ./dist/${{ env.meta_title }}-win.zip
-            ./dist/${{ env.meta_title }}-mac.dmg
+            ./dist/${{ env.meta_title }}-mac.zip
             ./dist/${{ env.meta_title }}-linux.zip
           auto_channel: true
           butler_version: "latest"

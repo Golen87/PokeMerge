@@ -12,7 +12,7 @@ import type { TaskItem } from "../src/scripts/tasks";
 
 const MAX_BODY_BYTES = 1024 * 1024;
 
-function parsePaths(
+export function parsePaths(
 	value: unknown,
 	readItems: (items: unknown, reward?: boolean) => TaskItem[],
 ): SaveState {
@@ -47,6 +47,9 @@ function parsePaths(
 			if (node[field] !== undefined && typeof node[field] !== "string") {
 				throw new Error(`Node ${field} must be a string.`);
 			}
+		}
+		if (node.generatedReward !== undefined && typeof node.generatedReward !== "boolean") {
+			throw new Error("Node generatedReward must be a boolean.");
 		}
 		if (node.items !== undefined) {
 			node.items = readItems(node.items);

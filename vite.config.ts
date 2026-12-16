@@ -1,28 +1,17 @@
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
 
-import zip from "vite-plugin-zip-pack";
 import checker from "vite-plugin-checker";
-import getGitVersion from "./automation/git-version";
-import preImageOptimizer from "./automation/pre-image-optimizer";
-import neuBuild from "./automation/neu-build";
-import neuInject from "./automation/neu-inject";
-import bundleWinApp from "./automation/win-bundle";
-import bundleMacApp from "./automation/mac-bundle";
-import bundleLinuxApp from "./automation/linux-bundle";
-import buildCleanup from "./automation/build-cleanup";
+import getGitVersion from "./neutralino/git-version";
+import preImageOptimizer from "./neutralino/pre-image-optimizer";
+import neuInject from "./neutralino/neu-inject";
 
 import path from "path";
 
-import {
-	title,
-	team,
-	description,
-	title_dashed,
-} from "./automation/constants";
-import pwaMode from "./automation/pwa-mode";
-import hmrScenes from "./automation/hmr-scenes";
-import mapEditor from "./automation/map-editor";
+import { title, team, description } from "./neutralino/app-config";
+import pwaMode from "./neutralino/pwa-mode";
+import hmrScenes from "./neutralino/hmr-scenes";
+import mapEditor from "./neutralino/map-editor";
 
 export default defineConfig(({ mode }) => {
 	process.env.VITE_GAME_TITLE = title;
@@ -45,33 +34,13 @@ export default defineConfig(({ mode }) => {
 			}),
 			preImageOptimizer(),
 			neuInject(),
-			neuBuild(),
-			bundleWinApp(),
-			bundleMacApp(),
-			bundleLinuxApp(),
-			zip({
-				inDir: "./dist/web",
-				outDir: "./dist",
-				outFileName: `${title_dashed}-web.zip`,
-			}),
-			zip({
-				inDir: `./dist/win`,
-				outDir: "./dist",
-				outFileName: `${title_dashed}-win.zip`,
-			}),
-			zip({
-				inDir: `./dist/linux`,
-				outDir: "./dist",
-				outFileName: `${title_dashed}-linux.zip`,
-			}),
-			buildCleanup(),
 		],
 		resolve: {
 			tsconfigPaths: true,
 		},
 		build: {
 			outDir: "../dist/web",
-			emptyOutDir: false,
+			emptyOutDir: true,
 			chunkSizeWarningLimit: 4096,
 			assetsInlineLimit: 0,
 			target: "es2022",

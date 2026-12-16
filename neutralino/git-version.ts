@@ -1,6 +1,6 @@
 import { PluginOption } from "vite";
 import { writeFileSync } from "fs";
-import { git_count, git_short, git_version, title, team } from "./constants";
+import { gitCount, gitShort, gitVersion, title, team } from "./app-config";
 
 const WriteGitVersion = () => {
 	writeFileSync(
@@ -8,9 +8,9 @@ const WriteGitVersion = () => {
 		JSON.stringify({
 			title,
 			team,
-			count: git_count,
-			short: git_short,
-			version: git_version,
+			count: gitCount,
+			short: gitShort,
+			version: gitVersion,
 		}),
 	);
 };
