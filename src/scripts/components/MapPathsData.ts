@@ -6,6 +6,7 @@ import {
 
 export interface NodeProperties extends TaskDefinition {
 	primary?: boolean;
+	generatedReward?: boolean;
 }
 
 export interface NodeData extends NodeProperties {
@@ -52,6 +53,9 @@ export function normalizeNodeData(
 	}
 	if (node.reward?.length) {
 		data.reward = node.reward.map(copyItem);
+		if (node.generatedReward === true) {
+			data.generatedReward = true;
+		}
 	}
 	return data;
 }
@@ -66,6 +70,16 @@ function copyItem(item: TaskItem): TaskItem {
 		data.amount = item.amount;
 	}
 	return data;
+}
+
+export function updateNodeProperties(node: NodeData, properties: NodeProperties, defaultLocation?: string): NodeData {
+	return normalizeNodeData({
+		...node,
+		...properties,
+		// A reward edit becomes authored unless the generator explicitly owns it.
+		generatedReward: properties.reward !== undefined ? properties.generatedReward === true
+			: properties.generatedReward ?? node.generatedReward,
+	}, defaultLocation);
 }
 
 export function stringifyPaths(state: SaveState): string {

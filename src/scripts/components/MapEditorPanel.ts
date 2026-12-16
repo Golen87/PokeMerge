@@ -2,6 +2,8 @@ import { createApp, reactive, type App } from "vue";
 import MapEditorPanelComponent from "./MapEditorPanel.vue";
 import type { NodeData, NodeProperties } from "./MapPathsData";
 import { MapTerrain } from "./MapTerrain";
+import type { TaskDifficulty, TaskSourceLevels } from "../tasks/generationConfig";
+import { createNodeTask } from "../tasks/generateTask";
 
 export interface MapEditorPanelState {
 	visible: boolean;
@@ -30,8 +32,9 @@ export class MapEditorPanel {
 
 	constructor(
 		private readonly onSave: () => Promise<void>,
-		updateNode: (id: number, properties: NodeProperties) => void,
-		onExpandedChange: () => void
+		private readonly updateNode: (id: number, properties: NodeProperties) => boolean,
+		onExpandedChange: () => void,
+		onUndo: () => void
 	) {
 		this.element = document.createElement("div");
 		document.body.appendChild(this.element);
@@ -39,6 +42,8 @@ export class MapEditorPanel {
 			state: this.state,
 			save: () => this.save(),
 			updateNode,
+			generateTask: (id: number, levels: TaskSourceLevels, difficulty: TaskDifficulty) => this.generateTask(id, levels, difficulty),
+			undo: onUndo,
 			setExpanded: (expanded: boolean) => {
 				if (this.destroyed || this.state.expanded === expanded) { return; }
 				this.state.expanded = expanded;
@@ -64,6 +69,21 @@ export class MapEditorPanel {
 	setSelectedNode(node?: NodeData) {
 		this.state.selectedNode = node;
 		this.state.defaultLocation = node ? MapTerrain.getAreaName(node.x, node.y) ?? "" : "";
+	}
+
+	private generateTask(id: number, sourceLevels: TaskSourceLevels, difficulty: TaskDifficulty) {
+		if (this.destroyed || !this.state.visible || !this.state.expanded || this.state.saving) { return; }
+		const selected = this.state.selectedNode;
+		if (!selected || selected.id !== id || !selected.primary) { return; }
+		this.state.error = "";
+		const result = createNodeTask(selected, { sourceLevels, difficulty, random: Math.random, replaceItems: true });
+		if (!result.success) {
+			this.state.error = result.message;
+			return;
+		}
+		if (!this.updateNode(id, result.value)) {
+			this.state.error = "Could not apply the task. Select a primary node in the open map editor.";
+		}
 	}
 
 	async save() {

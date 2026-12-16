@@ -1,0 +1,160 @@
+import { itemData, type ItemCategory } from "../items";
+import type { NodeData } from "../components/MapPathsData";
+import { readTaskItems } from "../taskItems";
+import type { TaskDefinition, TaskItem } from "../tasks";
+import {
+	getTaskRewardChoices,
+	getTaskSourceError,
+	TASK_DIFFICULTIES,
+	TASK_MIN_REQUIREMENT_TIER,
+	TASK_SOURCE_CATEGORIES,
+	TASK_SOURCE_TIER_CAPS,
+	type TaskDifficulty,
+	type TaskSourceLevels,
+} from "./generationConfig";
+
+export interface TaskGenerationOptions {
+	sourceLevels: Partial<TaskSourceLevels>;
+	difficulty: TaskDifficulty;
+	random?: () => number;
+	replaceItems?: boolean;
+}
+
+export interface GeneratedTaskContent {
+	items: TaskItem[];
+	reward: TaskItem[];
+	generatedReward: boolean;
+}
+
+export type TaskGenerationResult<T> =
+	| { success: true; value: T }
+	| { success: false; message: string };
+
+function getCategoryChoices(
+	sourceLevels: Partial<TaskSourceLevels>,
+	difficulty: TaskDifficulty,
+) {
+	const caps = new Map<ItemCategory, number>();
+	for (const category of TASK_SOURCE_CATEGORIES) {
+		const level = sourceLevels[category] ?? 0;
+		if (!level) {
+			continue;
+		}
+		const limits = TASK_SOURCE_TIER_CAPS[category];
+		for (const category of Object.keys(limits) as ItemCategory[]) {
+			const cap = limits[category]![level - 4] ?? 0;
+			caps.set(category, Math.max(caps.get(category) ?? 0, cap));
+		}
+	}
+	return [...caps].flatMap(([category, cap]) => {
+		if (cap < TASK_MIN_REQUIREMENT_TIER) {
+			return [];
+		}
+		const maxTier = Math.min(
+			itemData[category].length,
+			Math.max(
+				TASK_MIN_REQUIREMENT_TIER,
+				cap + TASK_DIFFICULTIES[difficulty].tierOffset,
+			),
+		);
+		const minTier = Math.max(TASK_MIN_REQUIREMENT_TIER, maxTier - 1);
+		const tiers = Array.from(
+			{ length: maxTier - minTier + 1 },
+			(_, index) => minTier + index,
+		);
+		return [{ category, tiers }];
+	});
+}
+
+// Generate lists for undefined items and rewards
+export function generateTask(
+	options: TaskGenerationOptions,
+	retained: Pick<TaskDefinition, "items" | "reward"> = {},
+): TaskGenerationResult<GeneratedTaskContent> {
+	const sourceError = getTaskSourceError(options.sourceLevels);
+	if (sourceError) {
+		return { success: false, message: sourceError };
+	}
+	if (!Object.hasOwn(TASK_DIFFICULTIES, options.difficulty)) {
+		return {
+			success: false,
+			message: `Unknown task difficulty: ${options.difficulty}.`,
+		};
+	}
+	try {
+		const pickIndex = (length: number) => {
+			const roll = (options.random ?? Math.random)();
+			if (!Number.isFinite(roll) || roll < 0 || roll >= 1) {
+				throw new Error(
+					"Task randomness must be a number from 0 up to, but excluding, 1.",
+				);
+			}
+			return Math.floor(roll * length);
+		};
+		const items = readTaskItems(retained.items ?? []);
+		let reward = readTaskItems(retained.reward ?? [], true);
+		if (!items.length) {
+			const choices = getCategoryChoices(
+				options.sourceLevels,
+				options.difficulty,
+			);
+			const available = choices.reduce(
+				(sum, choice) => sum + choice.tiers.length,
+				0,
+			);
+			if (!available) {
+				return {
+					success: false,
+					message:
+						"The enabled sources have no task items within the configured tier limits.",
+				};
+			}
+			const count =
+				1 +
+				pickIndex(
+					Math.min(TASK_DIFFICULTIES[options.difficulty].maxItems, available),
+				);
+			for (let index = 0; index < count; index++) {
+				// Pick a category first so long chains do not get extra weight.
+				const categoryIndex = pickIndex(choices.length);
+				const choice = choices[categoryIndex];
+				const [tier] = choice.tiers.splice(pickIndex(choice.tiers.length), 1);
+				items.push({ category: choice.category, tier });
+				if (!choice.tiers.length) {
+					choices.splice(categoryIndex, 1);
+				}
+			}
+		}
+		const generatedReward = reward.length === 0;
+		if (generatedReward) {
+			const choices = getTaskRewardChoices(options.difficulty);
+			reward = readTaskItems(choices[pickIndex(choices.length)], true);
+		}
+		return {
+			success: true,
+			value: { items: readTaskItems(items), reward, generatedReward },
+		};
+	} catch (error) {
+		return {
+			success: false,
+			message: error instanceof Error ? error.message : String(error),
+		};
+	}
+}
+
+// Create task for node, optionally preserving its items or rewards
+export function createNodeTask(
+	node: NodeData,
+	options: TaskGenerationOptions,
+): TaskGenerationResult<GeneratedTaskContent> {
+	if (!node.primary) {
+		return {
+			success: false,
+			message: "Task generation requires a selected primary node.",
+		};
+	}
+	return generateTask(options, {
+		items: options.replaceItems ? undefined : node.items,
+		reward: node.generatedReward ? undefined : node.reward,
+	});
+}

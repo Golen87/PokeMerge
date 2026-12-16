@@ -1,15 +1,18 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import type { MapEditorPanelState } from "./MapEditorPanel";
 import type { NodeProperties } from "./MapPathsData";
 import { DEFAULT_TASK_TITLE, type TaskItem } from "../tasks";
 import { taskItemCategories, taskRewardCategories } from "../taskItems";
+import { DEFAULT_EDITOR_TASK_LEVELS, TASK_SOURCE_CATEGORIES, getValidGeneratorLevels, getTaskSourceError, type TaskDifficulty, type TaskSourceLevels } from "../tasks/generationConfig";
 import MapEditorItems from "./MapEditorItems.vue";
 
 const props = defineProps<{
 	state: MapEditorPanelState;
 	save: () => Promise<void>;
 	updateNode: (id: number, properties: NodeProperties) => void;
+	generateTask: (id: number, levels: TaskSourceLevels, difficulty: TaskDifficulty) => void;
+	undo: () => void;
 	setExpanded: (expanded: boolean) => void;
 }>();
 
@@ -33,6 +36,27 @@ const controls = [
 	["Save to paths.json", "Ctrl + S"],
 ];
 
+const sourceLevels = reactive({ ...DEFAULT_EDITOR_TASK_LEVELS });
+const generatorSources = TASK_SOURCE_CATEGORIES.map(category => ({
+	category,
+	label: category[0].toUpperCase() + category.slice(1),
+	levels: getValidGeneratorLevels(category),
+}));
+const difficulties: { value: TaskDifficulty; label: string }[] = [
+	{ value: "easy", label: "Easy" },
+	{ value: "medium", label: "Medium" },
+	{ value: "hard", label: "Hard" },
+];
+const sourceError = computed(() => getTaskSourceError(sourceLevels));
+const canGenerate = computed(() => props.state.selectedNode?.primary === true && !props.state.saving && !sourceError.value);
+const generatorHint = computed(() => {
+	if (!props.state.selectedNode?.primary) {
+		return "Select a primary node to generate a task.";
+	}
+	if (sourceError.value) { return sourceError.value; }
+	return "Reroll requirements on selected node.";
+});
+
 function onKeyDown(event: KeyboardEvent) {
 	if (!props.state.expanded) { return; }
 	if ((event.ctrlKey || event.metaKey) && event.code === "KeyS") {
@@ -43,6 +67,10 @@ function onKeyDown(event: KeyboardEvent) {
 			document.activeElement.blur();
 		}
 		if (!event.repeat) { void props.save(); }
+	} else if ((event.ctrlKey || event.metaKey) && event.code === "KeyZ" && !event.shiftKey &&
+		!(event.target instanceof HTMLElement && event.target.closest("input, textarea, [contenteditable]"))) {
+		event.preventDefault();
+		if (!event.repeat) { props.undo(); }
 	}
 }
 
@@ -70,6 +98,13 @@ function onItemsChange(field: "items" | "reward", items: TaskItem[]) {
 	const selected = props.state.selectedNode;
 	if (selected) {
 		props.updateNode(selected.id, { [field]: items });
+	}
+}
+
+function onGenerateTask(difficulty: TaskDifficulty) {
+	const selected = props.state.selectedNode;
+	if (selected && canGenerate.value) {
+		props.generateTask(selected.id, { ...sourceLevels }, difficulty);
 	}
 }
 
@@ -111,6 +146,31 @@ onBeforeUnmount(() => window.removeEventListener("pointerdown", onOutsidePointer
 				<button type="button" :disabled="state.saving" aria-labelledby="map-editor-save-title"
 					aria-describedby="map-editor-save-status" @click="save">Save</button>
 			</div>
+			<hr>
+			<details>
+				<summary>Task generator</summary>
+				<div class="properties generator-settings">
+					<p id="map-editor-generator-status" class="description"
+						:class="{ error: state.selectedNode?.primary && sourceError }" role="status" aria-live="polite">
+						{{ generatorHint }}
+					</p>
+					<div class="generator-actions">
+						<button v-for="difficulty in difficulties" :key="difficulty.value" type="button"
+							:disabled="!canGenerate" aria-describedby="map-editor-generator-status"
+							@click="onGenerateTask(difficulty.value)">{{
+								difficulty.label }}</button>
+					</div>
+					<hr />
+					<div v-for="source in generatorSources" :key="source.category" class="row">
+						<label :for="`map-editor-generator-${source.category}`" class="title">{{ source.label }}</label>
+						<select :id="`map-editor-generator-${source.category}`"
+							v-model.number="sourceLevels[source.category]">
+							<option :value="0">None</option>
+							<option v-for="level in source.levels" :key="level" :value="level">{{ level }}</option>
+						</select>
+					</div>
+				</div>
+			</details>
 			<hr>
 			<details ref="nodeDetails" open>
 				<summary>PathNode <span v-if="state.selectedNode">#{{ state.selectedNode.id }}</span></summary>
@@ -223,6 +283,28 @@ summary {
 	grid-template-columns: 68px minmax(0, 1fr);
 }
 
+.generator-settings .row {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 6px;
+}
+
+.generator-settings .title {
+	grid-column: span 2;
+}
+
+.generator-actions {
+	display: flex;
+	gap: 6px;
+}
+
+.generator-actions button {
+	flex: 1;
+}
+
+.generator-actions button:disabled {
+	cursor: default;
+}
+
 hr {
 	margin: 0;
 	border: 0;
@@ -268,7 +350,8 @@ button:disabled {
 	cursor: wait;
 }
 
-input[type="text"] {
+input[type="text"],
+select {
 	box-sizing: border-box;
 	width: 100%;
 	min-width: 0;
@@ -279,6 +362,10 @@ input[type="text"] {
 	background: rgba(255, 255, 255, 0.1);
 	color: inherit;
 	font: inherit;
+}
+
+select {
+	background: #292929;
 }
 
 input[type="text"]::placeholder {
@@ -294,7 +381,7 @@ input[type="checkbox"] {
 	cursor: pointer;
 }
 
-:is(button, input, summary):focus-visible {
+:is(button, input, select, summary):focus-visible {
 	outline: 2px solid #fff;
 	outline-offset: -2px;
 }

@@ -5,7 +5,7 @@ import { MapTaskBubble } from "./MapTaskBubble";
 import type { MapEditorPanel } from "./MapEditorPanel";
 import type { TaskCheckResult, TaskId } from "./TaskManager";
 import { MapTerrain } from "./MapTerrain";
-import { normalizeNodeData, stringifyPaths, type NodeData, type NodeProperties, type SaveState, type EdgeData } from "./MapPathsData";
+import { normalizeNodeData, updateNodeProperties, stringifyPaths, type NodeData, type NodeProperties, type SaveState, type EdgeData } from "./MapPathsData";
 import pathData from "../assets/paths";
 
 export type { NodeData, NodeProperties, SaveState, EdgeData } from "./MapPathsData";
@@ -243,7 +243,8 @@ export class MapPaths extends Phaser.GameObjects.Container {
 				this.editor = new MapEditorPanel(
 					() => this.saveToRepo(),
 					(id, properties) => this.updateSelectedNodeProperties(id, properties),
-					() => this.updateEditor()
+					() => this.updateEditor(),
+					() => this.onUndo()
 				);
 				this.updateDirtyStatus();
 				this.updateSelectedNode();
@@ -344,19 +345,18 @@ export class MapPaths extends Phaser.GameObjects.Container {
 	}
 
 	private updateSelectedNodeProperties(id: number, properties: NodeProperties) {
-		if (!this.isEditing) return;
+		if (!this.isEditing) return false;
 		const selected = this.nodes.find((node) => node.selected && node.id === id);
-		if (!selected) return;
+		if (!selected) return false;
 
 		const previous = selected.serialize();
-		const updated = normalizeNodeData({
-			...previous,
+		const updated = updateNodeProperties(previous, {
 			...properties,
 			primary: selected === this.nodes[0] || (properties.primary ?? selected.primary),
 		}, MapTerrain.getAreaName(selected.worldX, selected.worldY));
 		if (JSON.stringify(previous) === JSON.stringify(updated)) {
 			this.updateSelectedNode();
-			return;
+			return true;
 		}
 
 		const { id: nodeId, x, y, ...updatedProperties } = updated;
@@ -366,6 +366,7 @@ export class MapPaths extends Phaser.GameObjects.Container {
 			this.rebuildChains();
 		}
 		this.recordState();
+		return true;
 	}
 
 	private addNode(data: NodeData) {
