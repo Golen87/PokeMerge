@@ -23,6 +23,7 @@ export default interface ItemData {
 		depleteDrop?: Item;
 		items: readonly Item[];
 		shuffleItems?: boolean;
+		unlockedOnly?: boolean; // Only drop unlocked categories
 	};
 	dispenser?: {
 		maxCharges: number;

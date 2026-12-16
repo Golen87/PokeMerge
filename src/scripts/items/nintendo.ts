@@ -41,6 +41,7 @@ const nintendoDefinitions: ItemData[] = [
 			maxCharges: 2,
 			rechargeCount: 2,
 			rechargeTime: 24 * 60 * 60 * 1000,
+			unlockedOnly: true,
 			items: [
 				{ category: "mart", tier: 1 },
 				{ category: "center", tier: 1 },
@@ -61,6 +62,7 @@ const nintendoDefinitions: ItemData[] = [
 			maxCharges: 3,
 			rechargeCount: 2,
 			rechargeTime: 18 * 60 * 60 * 1000,
+			unlockedOnly: true,
 			items: [
 				{ category: "mart", tier: 1 },
 				{ category: "center", tier: 1 },
@@ -81,6 +83,7 @@ const nintendoDefinitions: ItemData[] = [
 			maxCharges: 4,
 			rechargeCount: 2,
 			rechargeTime: 12 * 60 * 60 * 1000,
+			unlockedOnly: true,
 			items: [
 				{ category: "mart", tier: 1 },
 				{ category: "center", tier: 1 },
@@ -101,6 +104,7 @@ const nintendoDefinitions: ItemData[] = [
 			maxCharges: 6,
 			rechargeCount: 2,
 			rechargeTime: 8 * 60 * 60 * 1000,
+			unlockedOnly: true,
 			items: [
 				{ category: "mart", tier: 1 },
 				{ category: "center", tier: 1 },

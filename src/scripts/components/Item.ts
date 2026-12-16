@@ -508,7 +508,7 @@ export class Item extends Phaser.GameObjects.Container {
 
 	use() {
 		if (this.itemData.generator) {
-			this.cycle = (this.cycle + 1) % (this.itemData.generator.items.length || 1);
+			this.cycle = (this.cycle + 1) % (this.drops?.length || 1);
 			this.charges -= 1;
 			this.updateText();
 
@@ -739,7 +739,17 @@ export class Item extends Phaser.GameObjects.Container {
 	}
 
 	get drops() {
-		return this.ability?.drops ?? this.itemData.generator?.items;
+		if (this.ability?.drops) {
+			return this.ability.drops;
+		}
+
+		const generator = this.itemData.generator;
+		if (!generator?.unlockedOnly) {
+			return generator?.items;
+		}
+
+		const categories = this.scene.getUnlockedItemCategories();
+		return generator.items.filter(item => categories.has(item.category));
 	}
 
 	get depleteDrop() {

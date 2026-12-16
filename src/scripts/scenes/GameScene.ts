@@ -352,6 +352,18 @@ export class GameScene extends BaseScene {
 		});
 	}
 
+	getUnlockedItemCategories(): Set<ItemCategory> {
+		const categories = new Set<ItemCategory>();
+		for (const grid of this.grids.values()) {
+			grid.forEachItem(item => {
+				if (!item.blocked) {
+					categories.add(item.category);
+				}
+			});
+		}
+		return categories;
+	}
+
 	private collectResource(resource: CollectionResource, amount: number, grid: Grid, slot: Slot) {
 		if (!Number.isSafeInteger(amount) || amount <= 0) { return; }
 		this.statusPanel.deferCollection(resource, amount);
