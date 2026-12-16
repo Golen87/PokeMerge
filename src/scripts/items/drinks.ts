@@ -16,8 +16,9 @@ const drinkDefinitions: ItemData[] = [
 	{ key: "lemonade", name: "Lemonade", scale: 1.1 },
 	{ key: "moomooMilk", name: "Moomoo Milk", scale: 1.11 },
 	{ key: "berryJuice", name: "Berry Juice", scale: 1.12 },
-	{ key: "boostJuice", name: "Boost Juice", scale: 0.81 },
-	{ key: "criticalHerbTea", name: "Critical Herb Tea", scale: 1.66 },
+	{ key: "boostJuice", name: "Boost Juice", scale: 0.95 },
+	{ key: "greatbuffblend", name: "Great Buff Blend", scale: 0.96 },
+	{ key: "criticalHerbTea", name: "Critical Herb Tea", scale: 1.7 },
 ];
 
 export const drinkItems: ItemData[] = drinkDefinitions.map(data => ({

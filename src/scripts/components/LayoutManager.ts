@@ -42,9 +42,9 @@ export class LayoutManager extends Phaser.GameObjects.Graphics {
 		this.infoSize = this.newSize(5, 1);
 		this.gridSize = this.newSize(GRID_COLUMNS, GRID_ROWS);
 		this.modalSize = this.newSize(2, 3);
-		this.sideMarginSize = this.newSize(2, 5, false);
+		this.sideMarginSize = this.newSize(2, 9, false);
 		this.sideNavSize = this.newSize(1, 8, false);
-		this.sideInfoSize = this.newSize(16, 9, false);
+		this.sideInfoSize = this.newSize(1, 2, false);
 
 		// Calculate game size ratio in portrait mode
 		this.statusSize.width = 1;

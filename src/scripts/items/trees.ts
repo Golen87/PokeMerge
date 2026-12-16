@@ -35,8 +35,8 @@ const treeDefinitions: ItemData[] = [
 		name: "Berry Bush",
 		scale: 1.0,
 		generator: {
-			maxCharges: 8,
-			rechargeCount: 4,
+			maxCharges: 12,
+			rechargeCount: 6,
 			rechargeTime: 100 * 60 * 1000,
 			items: [{ category: "berry", tier: 1 }],
 		},
@@ -52,8 +52,8 @@ const treeDefinitions: ItemData[] = [
 		name: "Berry Shrub",
 		scale: 1.1,
 		generator: {
-			maxCharges: 10,
-			rechargeCount: 6,
+			maxCharges: 15,
+			rechargeCount: 9,
 			rechargeTime: 70 * 60 * 1000,
 			items: [
 				{ category: "berry", tier: 1 },
@@ -91,8 +91,8 @@ const treeDefinitions: ItemData[] = [
 		name: "Berry Tree",
 		scale: 1.1,
 		generator: {
-			maxCharges: 12,
-			rechargeCount: 6,
+			maxCharges: 18,
+			rechargeCount: 9,
 			rechargeTime: 45 * 60 * 1000,
 			items: [
 				{ category: "berry", tier: 1 },
@@ -130,8 +130,8 @@ const treeDefinitions: ItemData[] = [
 		name: "Fruit Tree",
 		scale: 1.2,
 		generator: {
-			maxCharges: 16,
-			rechargeCount: 6,
+			maxCharges: 24,
+			rechargeCount: 9,
 			rechargeTime: 30 * 60 * 1000,
 			items: [
 				{ category: "berry", tier: 1 },
@@ -170,8 +170,8 @@ const treeDefinitions: ItemData[] = [
 		name: "Grand Tree",
 		scale: 1.25,
 		generator: {
-			maxCharges: 20,
-			rechargeCount: 6,
+			maxCharges: 30,
+			rechargeCount: 9,
 			rechargeTime: 20 * 60 * 1000,
 			items: [
 				{ category: "berry", tier: 1 },

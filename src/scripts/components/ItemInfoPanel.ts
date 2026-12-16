@@ -12,15 +12,13 @@ export class ItemInfoPanel extends Phaser.GameObjects.Container {
 	public selected?: Item;
 	public prevTier?: number;
 
+	private border: RoundRectangle;
 	private background: RoundRectangle;
 	private itemName: Phaser.GameObjects.Text;
 	private itemDesc: Phaser.GameObjects.Text;
 	private emptyText: Phaser.GameObjects.Text;
 
-	private preview_left: ItemCell;
-	private preview_center: ItemCell;
-	private preview_right: ItemCell;
-	private arrow: Phaser.GameObjects.Image;
+	private preview: ItemCell;
 
 	private sellButton: WideButton;
 	private rechargeButton: WideButton;
@@ -34,8 +32,11 @@ export class ItemInfoPanel extends Phaser.GameObjects.Container {
 		this.width = this.scene.W;
 		this.height = 0.15 * this.scene.H;
 
+		this.border = new RoundRectangle(this.scene, 0, 0, 100, 100, 25, COLOR.BORDER);
+		this.border.setInteractive();
+		this.add(this.border);
+
 		this.background = new RoundRectangle(this.scene, 0, 0, 100, 100, 25, COLOR.PANEL);
-		this.background.setInteractive();
 		this.add(this.background);
 
 
@@ -62,24 +63,11 @@ export class ItemInfoPanel extends Phaser.GameObjects.Container {
 		this.add(this.emptyText);
 
 
-		// Preview for item -> item
+		// Selected item preview
 
-		this.preview_left = new ItemCell(this.scene, 0, 0, 100, { fullCellInteractive: true });
-		this.preview_center = new ItemCell(this.scene, 0, 0, 100, { fullCellInteractive: true });
-		this.preview_right = new ItemCell(this.scene, 0, 0, 100, { fullCellInteractive: true });
-		this.preview_left.setVisible(false);
-		this.preview_center.setVisible(false);
-		this.preview_right.setVisible(false);
-		this.preview_left.on("showDetails", this.showDetails, this);
-		this.preview_center.on("showDetails", this.showDetails, this);
-		this.preview_right.on("showDetails", this.showDetails, this);
-		this.add(this.preview_left);
-		this.add(this.preview_center);
-		this.add(this.preview_right);
-
-		this.arrow = this.scene.add.image(0, 0, "arrow");
-		this.arrow.setTint(COLOR.BUTTON);
-		this.add(this.arrow);
+		this.preview = new ItemCell(this.scene, 0, 0, 100, { fullCellInteractive: true });
+		this.preview.on("showDetails", this.showDetails, this);
+		this.add(this.preview);
 
 
 		this.sellButton = new WideButton(this.scene, 0, 0, 100, 100, "Trash", COLOR.DANGER);
@@ -100,7 +88,7 @@ export class ItemInfoPanel extends Phaser.GameObjects.Container {
 		this.updateInfo();
 	}
 
-	onScreenResize(bounds: Phaser.Geom.Rectangle, unit: number, isVertical: boolean) {
+	onScreenResize(bounds: Phaser.Geom.Rectangle, unit: number) {
 		this.x = bounds.centerX;
 		this.y = bounds.centerY;
 		this.width = bounds.width - 2*unit;
@@ -114,28 +102,15 @@ export class ItemInfoPanel extends Phaser.GameObjects.Container {
 		);
 
 
+		// Resize border
+		this.border.setRadius(4*unit);
+		this.border.setWidth(this.width + unit);
+		this.border.setHeight(this.height + unit);
+
 		// Resize background
 		this.background.setRadius(3*unit);
-		this.background.setWidth(this.width);
-		this.background.setHeight(this.height);
-
-
-		this.itemName.x = inner.left;
-		this.itemName.y = inner.top;
-		this.itemName.setFontSize(3.4*unit);
-
-		this.itemDesc.x = inner.left;
-		this.itemDesc.y = this.itemName.y + 5.5*unit;
-		this.itemDesc.setFontSize(2.45*unit);
-		this.itemDesc.setWordWrapWidth(isVertical ? 0.65*inner.width : inner.width, true);
-		this.itemDesc.setLineSpacing(1.5*unit);
-
-		this.emptyText.x = inner.left;
-		this.emptyText.y = this.itemName.y + 5.5*unit;
-		this.emptyText.setFontSize(2.45*unit);
-		this.emptyText.setWordWrapWidth(isVertical ? 0.65*inner.width : inner.width, true);
-		this.emptyText.setLineSpacing(1.5*unit);
-		// this.emptyText.setFixedSize(20*unit, 2*unit);
+		this.background.setWidth(this.width - unit);
+		this.background.setHeight(this.height - unit);
 
 
 		// Sell and recharge buttons
@@ -156,54 +131,56 @@ export class ItemInfoPanel extends Phaser.GameObjects.Container {
 		this.rechargeButton.resize(rechargeWidth, rechargeHeight);
 
 
-		// Preview for item -> item
+		// Selected item preview
 
-		const previewSize = isVertical ?
-			new Phaser.Structs.Size(
-				23*unit,
-				inner.height - sellHeight-2*unit) :
-			new Phaser.Structs.Size(
-				24*unit,
-				9*unit);
+		const stacked = bounds.height > bounds.width;
+		const gap = 2 * unit;
+		const previewSize = stacked ? 0.65 * inner.width : inner.height;
+		const previewTop = stacked ? inner.top + (inner.width - previewSize)/2 : inner.top;
 
-		const preview = isVertical ?
-			new Phaser.Geom.Rectangle(
-				inner.width/2 - previewSize.width,
-				-inner.height/2,
-				previewSize.width,
-				previewSize.height
-			) :
-			new Phaser.Geom.Rectangle(
-				-inner.width/2,
-				inner.height/2 - previewSize.height,
-				previewSize.width,
-				previewSize.height
-			);
+		this.preview.x = stacked ? inner.centerX : inner.left + previewSize/2;
+		this.preview.y = previewTop + previewSize/2;
+		this.preview.resize(previewSize, unit);
 
-		this.preview_left.x = preview.left + preview.height/2;
-		this.preview_left.y = preview.centerY;
-		this.preview_left.resize(preview.height, unit);
 
-		this.preview_center.x = preview.centerX;
-		this.preview_center.y = preview.centerY;
-		this.preview_center.resize(preview.height, unit);
+		// Item name and description
 
-		this.preview_right.x = preview.right - preview.height/2;
-		this.preview_right.y = preview.centerY;
-		this.preview_right.resize(preview.height, unit);
+		const textX = stacked ? inner.left : inner.left + previewSize + gap;
+		const textY = stacked ? previewTop + previewSize + gap : inner.centerY - gap/2;
+		const textWidth = inner.right - textX;
+		const descriptionWidth = stacked ? textWidth : textWidth - sellWidth - rechargeWidth - 2*gap;
+		const padding = Math.ceil(0.5*unit);
 
-		this.arrow.x = preview.centerX;
-		this.arrow.y = preview.centerY;
-		this.arrow.setScale(0.7 * preview.height / this.arrow.width);
+		// Compensate for canvas padding so the visible text keeps its intended position.
+		this.itemName.setOrigin(0, stacked ? 0 : 1);
+		this.itemName.setPadding(padding);
+		this.itemName.setPosition(textX - padding, textY + (stacked ? -padding : 2*padding));
+		this.itemName.setFontSize(3.4*unit);
+		this.itemName.setWordWrapWidth(textWidth, true);
+		this.itemName.setLineSpacing(unit);
+
+		this.itemDesc.setOrigin(0, 0);
+		this.itemDesc.setPadding(padding);
+		this.itemDesc.x = textX - padding;
+		this.itemDesc.setFontSize(2.45*unit);
+		this.itemDesc.setWordWrapWidth(descriptionWidth, true);
+		this.itemDesc.setLineSpacing(0.5*unit);
+
+		this.emptyText.setOrigin(0, 0);
+		this.emptyText.setPadding(padding);
+		this.emptyText.x = textX - padding;
+		this.emptyText.setFontSize(2.45*unit);
+		this.emptyText.setWordWrapWidth(descriptionWidth, true);
+		this.emptyText.setLineSpacing(0.5*unit);
+
+		this.updateDescriptionPosition(unit);
 	}
 
 
 	update(time, delta) {
 		this.sellButton.update(time, delta);
 		this.rechargeButton.update(time, delta);
-		this.preview_left.update(time, delta);
-		this.preview_center.update(time, delta);
-		this.preview_right.update(time, delta);
+		this.preview.update(time, delta);
 	}
 
 
@@ -219,10 +196,7 @@ export class ItemInfoPanel extends Phaser.GameObjects.Container {
 		this.itemName.setText("No selection");
 		this.emptyText.setVisible(true);
 		this.itemDesc.setText("");
-		this.preview_left.setVisible(false);
-		this.preview_center.setVisible(false);
-		this.preview_right.setVisible(false);
-		this.arrow.setVisible(false);
+		this.preview.setEmpty();
 		this.sellButton.enabled = false;
 		this.rechargeButton.enabled = false;
 
@@ -236,20 +210,9 @@ export class ItemInfoPanel extends Phaser.GameObjects.Container {
 
 			this.sellButton.enabled = this.scene.activeGrid.canSellItem(this.selected);
 
-			let next = this.selected.nextTier;
-			if (next) {
-				this.preview_left.setVisible(true);
-				this.preview_left.setItem(data, { tier: this.selected.tier, category: this.selected.category });
-				this.preview_right.setVisible(true);
-				this.preview_right.setItem(next, { tier: this.selected.tier + 1, category: this.selected.category });
-				this.preview_right.setExplored(gameState.isDiscovered(this.selected.category, this.selected.tier + 1));
-				this.arrow.setVisible(true);
-			}
-			else {
-				this.preview_center.setVisible(true);
-				this.preview_center.setItem(data, { tier: this.selected.tier, category: this.selected.category });
-			}
+			this.preview.setItem(data, { tier: this.selected.tier, category: this.selected.category });
 
+			const next = this.selected.nextTier;
 			const collectible = data.collectible;
 			if (collectible) {
 				const resourceName = collectible.resource == "gold" ? "Gold" : "Experience";
@@ -270,6 +233,17 @@ export class ItemInfoPanel extends Phaser.GameObjects.Container {
 
 			this.prevTier = this.selected.tier;
 		}
+
+		this.updateDescriptionPosition(this.scene.layout.unit);
+	}
+
+	private updateDescriptionPosition(unit: number) {
+		const padding = this.itemName.padding.bottom ?? 0;
+		const titleBottom = this.itemName.originY === 1
+			? this.itemName.y - padding
+			: this.itemName.y + this.itemName.height - padding;
+		this.itemDesc.y = titleBottom + 1*unit - padding;
+		this.emptyText.y = this.itemDesc.y;
 	}
 
 	updateItem(item: Item) {
