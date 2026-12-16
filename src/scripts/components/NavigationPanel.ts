@@ -27,6 +27,8 @@ export class NavigationPanel extends Phaser.GameObjects.Container {
 
 	private queueButton: Button;
 	private queueIcon: ItemImage;
+	private queueCountPill: RoundRectangle;
+	private queueCount: Phaser.GameObjects.Text;
 
 	private hintTween: Phaser.Tweens.Tween;
 	private hintAnimation: number;
@@ -107,6 +109,18 @@ export class NavigationPanel extends Phaser.GameObjects.Container {
 			this.emit("queue");
 		});
 
+		this.queueCountPill = new RoundRectangle(this.scene, 0, 0, 100, 100, 25, 0xFFFFFF);
+		this.queueButton.add(this.queueCountPill);
+
+		this.queueCount = this.scene.addText({
+			size: 40,
+			weight: this.scene.weights.bold,
+			color: "#000",
+			text: "0",
+			origin: 0.5,
+		});
+		this.queueButton.add(this.queueCount);
+
 		gameState.on("queueChanged", this.updateQueue, this);
 		this.updateQueue();
 	}
@@ -163,6 +177,14 @@ export class NavigationPanel extends Phaser.GameObjects.Container {
 		this.queueButton.x = queue.centerX;
 		this.queueButton.y = queue.centerY;
 		this.queueIcon.resize(1.2 * queue.width);
+
+		this.queueCountPill.x = queue.width * 5/16;
+		this.queueCountPill.y = queue.height * 5/16;
+		this.queueCountPill.setRadius(1.75*unit);
+		this.queueCountPill.setWidth(5.5*unit);
+		this.queueCountPill.setHeight(0); // Make radius determine height
+		this.queueCount.setPosition(this.queueCountPill.x, this.queueCountPill.y);
+		this.queueCount.setFontSize(2.5*unit);
 
 		// Button backgrounds
 
@@ -291,6 +313,10 @@ export class NavigationPanel extends Phaser.GameObjects.Container {
 
 	private updateQueue() {
 		const item = gameState.nextQueuedItem;
+		const count = gameState.queuedItemCount;
+		this.queueCountPill.setVisible(count >= 2);
+		this.queueCount.setText(count.toString()).setVisible(count >= 2);
+
 		if (item) {
 			this.queueIcon.setItem(item.category, item.tier);
 			this.queueButton.setVisible(true);
