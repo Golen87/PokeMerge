@@ -17,11 +17,11 @@ import town_map from "../../assets/misc/town_map.png";
 import town_map2 from "../../assets/misc/town_map2.png";
 import sun from "../../assets/misc/sun.png";
 import cross from "../../assets/misc/cross.png";
-import question from "../../assets/misc/question.png";
 import round_rectangle from "../../assets/misc/round_rectangle.png";
 import info from "../../assets/misc/info.png";
 import squiggle1 from "../../assets/misc/squiggle1.png";
 import squiggle2 from "../../assets/misc/squiggle2.png";
+import blank from "../../assets/misc/blank.png";
 import timer from "../../assets/misc/timer/timer.png";
 
 const misc: Asset[] = [
@@ -42,11 +42,11 @@ const misc: Asset[] = [
 	{ key: "town_map2",		path: town_map2 },
 	{ key: "sun",			path: sun },
 	{ key: "cross",			path: cross },
-	{ key: "question",		path: question },
 	{ key: "round_rectangle", path: round_rectangle },
 	{ key: "info",			path: info },
 	{ key: "squiggle1",		path: squiggle1 },
 	{ key: "squiggle2",		path: squiggle2 },
+	{ key: "blank",			path: blank },
 	{ key: "timer",			path: timer },
 ];
 

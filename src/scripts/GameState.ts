@@ -262,6 +262,10 @@ export class GameState extends Phaser.Events.EventEmitter {
 		return item ? { ...item } : undefined;
 	}
 
+	get queuedItemCount(): number {
+		return this.itemQueue.length;
+	}
+
 	enqueueItem(item: ItemReferenceState, amount = 1) {
 		for (let i = 0; i < amount; i++) {
 			this.itemQueue.push({ ...item });

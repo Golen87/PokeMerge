@@ -5,12 +5,14 @@ import type ItemData from "../items/ItemData";
 export class ItemImage extends Phaser.GameObjects.Image {
 	private itemData?: ItemData;
 	private size: number;
-	private showQuestion = false;
+	private discovered = true;
+	private showBlank = false;
 
 	constructor(scene: Phaser.Scene, x: number, y: number, size: number) {
-		super(scene, x, y, "question");
+		super(scene, x, y, "blank");
 		scene.add.existing(this);
-		this.resize(size);
+		this.size = size;
+		this.updateTexture();
 	}
 
 	setItem(category: ItemCategory, tier: number): this {
@@ -28,15 +30,17 @@ export class ItemImage extends Phaser.GameObjects.Image {
 	}
 
 	setExplored(discovered: boolean, showSilhouette = true): this {
-		this.showQuestion = !discovered && !showSilhouette;
-		this.setTint(discovered ? 0xffffff : 0);
-		this.setAlpha(discovered ? 1.0 : 0.5);
+		this.discovered = discovered;
+		this.showBlank = !discovered && !showSilhouette;
 		return this.updateTexture();
 	}
 
 	private updateTexture(): this {
-		const data = this.showQuestion ? undefined : this.itemData;
-		this.setTexture(data?.textureKey ?? data?.key ?? "question", data?.frame);
+		const data = this.showBlank ? undefined : this.itemData;
+		const explored = !!data && this.discovered;
+		this.setTexture(data?.textureKey ?? data?.key ?? "blank", data?.frame);
+		this.setTint(explored ? 0xFFFFFF : 0x000000);
+		this.setAlpha(explored ? 1.0 : 0.25);
 
 		const height = Math.max(this.width, this.height);
 		this.setOrigin(0.5, data ? 1 - this.width / height / 2 : 0.5);
@@ -48,16 +52,16 @@ export class ItemImage extends Phaser.GameObjects.Image {
 		return this.setScale(this.baseScale);
 	}
 
-	get isQuestion(): boolean {
-		return this.texture.key === "question";
+	get isBlank(): boolean {
+		return this.texture.key === "blank";
 	}
 
 	// Keep the item's normal scale separate from caller-owned animations.
 	get baseScale(): number {
-		if (this.itemData && !this.showQuestion) {
+		if (this.itemData && !this.isBlank) {
 			return (this.itemData.scale || 1.0) * this.size / this.width;
 		}
-		// Unknown items fit the question placeholder inside the available size.
+		// Blank placeholders fit inside the available size.
 		return this.size / Math.max(this.width, this.height);
 	}
 }

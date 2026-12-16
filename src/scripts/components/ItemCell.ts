@@ -137,6 +137,10 @@ export class ItemCell extends Phaser.GameObjects.Container {
 		return this;
 	}
 
+	setEmpty(): this {
+		return this.setUnknown();
+	}
+
 	setTier(tier?: number): this {
 		this.tier = tier;
 		this.labels.tier.setText(tier === undefined ? "" : `lv. ${tier}`);
@@ -206,7 +210,7 @@ export class ItemCell extends Phaser.GameObjects.Container {
 			this.interactive &&
 			this.known &&
 			this.discovered &&
-			!this.image.isQuestion &&
+			!this.image.isBlank &&
 			this.detailsCategory !== undefined;
 		this.infoButton.setEnabled(enabled);
 	}
