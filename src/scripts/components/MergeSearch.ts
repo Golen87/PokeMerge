@@ -76,8 +76,8 @@ export function canMergePair(
 	) {
 		return false;
 	}
-	if (policy.mode == "hint") {
-		return !(first.blocked && second.blocked);
+	if (first.blocked && second.blocked) {
+		return false;
 	}
 
 	// Keep the total requirement across active tasks, including repeated entries.
@@ -104,7 +104,11 @@ export function canMergePair(
 			item.tier == first.tier &&
 			!context.isReserved?.(item),
 	).length;
-	return available >= required + 2;
+
+	// Allow grass merge hints. Otherwise, consumed is always 2 items.
+	const consumed = Number(!first.blocked) + Number(!second.blocked);
+
+	return available >= required + consumed;
 }
 
 /** Finds the highest-priority eligible pair, or undefined when none exists. */
