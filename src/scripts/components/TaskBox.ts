@@ -44,7 +44,7 @@ export class TaskBox extends Button {
 		}
 
 		this.goButton = new TaskActionButton(scene, 0, 0, 100, 40, "Go");
-		this.goButton.on("click", () => this.emit("selectTask", this.taskId));
+		this.goButton.enabled = false;
 		this.add(this.goButton);
 
 		this.makeInteractive(this.background);
@@ -65,9 +65,8 @@ export class TaskBox extends Button {
 	}
 
 	update(time, delta) {
-		this.setScale(1.0 - 0.1 * this.holdSmooth);
+		this.setScale(1.0 - 0.05 * this.holdSmooth);
 		this.taskBoxImages.forEach((box) => box.update(time, delta));
-		this.goButton.update(time, delta);
 	}
 
 
@@ -78,13 +77,19 @@ export class TaskBox extends Button {
 		this.background.setRadius(2*unit);
 		this.background.setWidth(this.width);
 		this.background.setHeight(this.height);
-		this.background.input!.hitArea.setTo(0, 0, this.width, this.height);
 
-		const buttonWidth = 16*unit;
-		const buttonHeight = 8*unit;
+		const pad = 4 * unit;
+		this.background.input!.hitArea.setTo(
+			-pad / 2,
+			-pad / 2,
+			this.width + pad,
+			this.height + pad
+		);
+
+		const buttonWidth = 16 * unit;
+		const buttonHeight = 8 * unit;
 		this.goButton.resize(buttonWidth, buttonHeight, unit);
 		this.goButton.setPosition(
-			// bounds.right - 2*unit - buttonWidth/2,
 			bounds.right - 0.4 * buttonWidth,
 			bounds.bottom - 0.25 * buttonHeight
 		);

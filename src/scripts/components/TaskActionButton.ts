@@ -6,7 +6,6 @@ import { WideButton } from "./WideButton";
 
 export class TaskActionButton extends WideButton {
 	private outline: RoundRectangle;
-	private label: Phaser.GameObjects.Text;
 
 	constructor(
 		scene: BaseScene,
@@ -18,10 +17,7 @@ export class TaskActionButton extends WideButton {
 	) {
 		super(scene, x, y, width, height, text, COLOR.SUCCESS);
 
-		this.label = this.list.find(
-			(child) => child instanceof Phaser.GameObjects.Text,
-		)!;
-		this.label.setColor("white");
+		this.text.setColor("white");
 
 		this.outline = new RoundRectangle(
 			scene,
@@ -44,7 +40,7 @@ export class TaskActionButton extends WideButton {
 		this.outline.setWidth(width + 2 * outlineWidth);
 		this.outline.setHeight(height + 2 * outlineWidth);
 		this.outline.setRadius(0.4 * height + outlineWidth);
-		this.label.setStroke(
+		this.text.setStroke(
 			colorToString(interpolateColor(0x000000, this.color, 0.5)),
 			1.5 * unit,
 		);
