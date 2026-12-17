@@ -11,6 +11,7 @@ import pathData from "../assets/paths";
 export type { NodeData, NodeProperties, SaveState, EdgeData } from "./MapPathsData";
 
 const DEBUG = import.meta.env.DEV && MAP_EDIT_MODE;
+const PATH_WIDTH = 0.16; // In tiles
 
 // A draggable node represented by a Phaser Image. It owns its own interactivity
 // (no global scene.input.on usage). The image texture used is "cell".
@@ -185,7 +186,22 @@ class PathNode extends Phaser.GameObjects.Image {
 	}
 }
 
-// use EdgeData for edge shape
+// A curve between two nodes
+export interface MapPathSection extends EdgeData {
+	readonly points: readonly Phaser.Math.Vector2[];
+	// Distances start at zero within the section; startDistance is along its chain.
+	readonly distances: readonly number[];
+	readonly startDistance: number;
+	readonly length: number;
+}
+
+// A chain of curves between 2 primary nodes/tasks
+interface MapPathChain {
+	readonly nodeIds: readonly number[];
+	readonly sections: readonly MapPathSection[];
+	readonly length: number;
+	readonly bounds: Phaser.Geom.Rectangle;
+}
 
 export class MapPaths extends Phaser.GameObjects.Container {
 	public scene: GameScene;
@@ -202,7 +218,7 @@ export class MapPaths extends Phaser.GameObjects.Container {
 
 	// Curve graphics element for smooth spline rendering
 	private graphics: Phaser.GameObjects.Graphics;
-	private chains: number[][] = [];
+	private chains: MapPathChain[] = [];
 	private taskBubbleLayer: Phaser.GameObjects.Container;
 	private taskBubbles: MapTaskBubble[] = [];
 	private taskResults = new Map<TaskId, TaskCheckResult>();
@@ -371,7 +387,7 @@ export class MapPaths extends Phaser.GameObjects.Container {
 
 	private addNode(data: NodeData) {
 		const node = new PathNode(this.scene, data, () => this.isEditing);
-		node.on("moved", this.draw, this);
+		node.on("moved", this.onNodeMoved, this);
 		node.on("save", this.recordState, this);
 		node.on("select", () => this.selectNode(node));
 		node.on("toggle", this.onToggleNodePrimary, this);
@@ -380,6 +396,81 @@ export class MapPaths extends Phaser.GameObjects.Container {
 		this.bringToTop(this.taskBubbleLayer);
 		this.nodes.push(node);
 		return node;
+	}
+
+	private onNodeMoved(node: PathNode) {
+		this.chains = this.chains.map((chain) =>
+			chain.nodeIds.includes(node.id) ? this.createChain(chain.nodeIds) : chain,
+		);
+		this.draw();
+	}
+
+	private createChain(nodeIds: readonly number[]): MapPathChain {
+		const SAMPLE_SPACING = 0.25; // Measured in tiles, length of each subdivision
+		const SUBDIVISIONS = 8; // How many sample points along each section to estimate length
+
+		const nodes = nodeIds.map(
+			(id) => this.nodes.find((node) => node.id === id)!,
+		);
+		const curve = new Phaser.Curves.Spline(
+			nodes.map(
+				(node) => new Phaser.Math.Vector2(node.worldX + 0.5, node.worldY + 0.5),
+			),
+		);
+		const sectionCount = nodes.length - 1;
+		const sections: MapPathSection[] = [];
+		let totalLength = 0;
+
+		for (let index = 0; index < sectionCount; index++) {
+			// Measure length of each pair of nodes and save it as sections
+			let previous = curve.getPoint(index / sectionCount);
+			let estimatedLength = 0;
+			for (let step = 1; step <= SUBDIVISIONS; step++) {
+				const point = curve.getPoint(
+					(index + step / SUBDIVISIONS) / sectionCount,
+				);
+				estimatedLength += previous.distance(point);
+				previous = point;
+			}
+
+			// Split long lines into a point list, min 0.25 tiles apart
+			const subdivisions = Math.max(
+				SUBDIVISIONS,
+				Math.ceil(estimatedLength / SAMPLE_SPACING),
+			);
+			const points = [curve.points[index].clone()];
+			const distances = [0];
+			let length = 0;
+			for (let step = 1; step <= subdivisions; step++) {
+				// Use the original spline across sections to preserve tangents
+				const point =
+					step === subdivisions
+						? curve.points[index + 1].clone()
+						: curve.getPoint((index + step / subdivisions) / sectionCount);
+				length += points[step - 1].distance(point);
+				points.push(point);
+				distances.push(length);
+			}
+
+			sections.push({
+				source: nodes[index].id,
+				target: nodes[index + 1].id,
+				points,
+				distances,
+				startDistance: totalLength,
+				length,
+			});
+			totalLength += length;
+		}
+
+		return {
+			nodeIds: nodes.map((node) => node.id),
+			sections,
+			length: totalLength,
+			bounds: Phaser.Geom.Rectangle.FromPoints(
+				sections.flatMap((section) => section.points),
+			),
+		};
 	}
 
 	private rebuildChains() {
@@ -398,7 +489,6 @@ export class MapPaths extends Phaser.GameObjects.Container {
 		if (this.nodes.length > 0) {
 			this.buildChainsFromNode(this.nodes[0].id, visited);
 		}
-		// console.log("rebuildChains", this.chains.length);
 
 		this.drawEdges();
 	}
@@ -409,8 +499,8 @@ export class MapPaths extends Phaser.GameObjects.Container {
 
 		for (const edge of childEdges) {
 			const chain = this.traceChain(nodeId, edge.target, visited);
-			if (chain.length > 0) {
-				this.chains.push(chain);
+			if (chain.length > 1) {
+				this.chains.push(this.createChain(chain));
 
 				// After tracing a chain, continue building from the endpoint if it's a branching node
 				const endpoint = chain[chain.length - 1];
@@ -467,6 +557,15 @@ export class MapPaths extends Phaser.GameObjects.Container {
 		}
 
 		return chain;
+	}
+
+	getPathSection(source: number, target: number): MapPathSection | undefined {
+		for (const chain of this.chains) {
+			const section = chain.sections.find((section) => section.source === source && section.target === target);
+			if (section) {
+				return section;
+			}
+		}
 	}
 
 	updateCamera(cameraX: number, cameraY: number, tileSize: number) {
@@ -541,47 +640,48 @@ export class MapPaths extends Phaser.GameObjects.Container {
 		}
 	}
 
-	private isInView(x: number, y: number): boolean {
-		const padding = 20;
+	private isInView(bounds: Phaser.Geom.Rectangle): boolean {
+		const padding = PATH_WIDTH / 2;
 		return (
-			x >= -padding &&
-			x <= this.scene.W + padding &&
-			y >= -padding &&
-			y <= this.scene.H + padding
+			bounds.right + padding >= this.cameraLeft &&
+			bounds.left - padding <= this.cameraLeft + this.scene.W / this.cameraTileSize &&
+			bounds.bottom + padding >= this.cameraTop &&
+			bounds.top - padding <= this.cameraTop + this.scene.H / this.cameraTileSize
 		);
 	}
 
 	private drawEdges() {
-		/* Draw straight line edges for debugging */
-
 		this.graphics.clear();
+		const tileSize = this.cameraTileSize;
+		this.graphics.lineStyle(PATH_WIDTH * tileSize, 0xffffff, 1);
 		this.chains.forEach((chain) => {
-			if (!this.isEditing && chain.some((nodeId, index) =>
-				index > 0 && !this.scene.task.isEdgeVisible(chain[index - 1], nodeId))) {
+			if (
+				!this.isInView(chain.bounds) ||
+				(!this.isEditing &&
+					chain.sections.some(
+						(section) =>
+							!this.scene.task.isEdgeVisible(section.source, section.target),
+					))
+			) {
 				return;
 			}
-			const points: Phaser.Math.Vector2[] = [];
 
-			for (const nodeId of chain) {
-				const node = this.nodes.find((n) => n.id === nodeId);
-				if (node) {
-					points.push(new Phaser.Math.Vector2(node.x, node.y));
+			this.graphics.beginPath();
+			const start = chain.sections[0].points[0];
+			this.graphics.moveTo(
+				(start.x - this.cameraLeft) * tileSize,
+				(start.y - this.cameraTop) * tileSize,
+			);
+			for (const section of chain.sections) {
+				for (let index = 1; index < section.points.length; index++) {
+					const point = section.points[index];
+					this.graphics.lineTo(
+						(point.x - this.cameraLeft) * tileSize,
+						(point.y - this.cameraTop) * tileSize,
+					);
 				}
 			}
-
-			// Create spline with at least 2 points
-			if (points.length >= 2) {
-				// Skip drawing if the curve's bounding box is outside camera bounds
-				if (points.every((point) => !this.isInView(point.x, point.y))) {
-					return;
-				}
-
-				const curve = new Phaser.Curves.Spline(points);
-
-				this.graphics.lineStyle(8 * gameState.qualityScale, 0xffffff, 1.0);
-
-				curve.draw(this.graphics);
-			}
+			this.graphics.strokePath();
 		});
 
 		this.drawTaskLinks();
