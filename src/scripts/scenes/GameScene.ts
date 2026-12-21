@@ -264,6 +264,7 @@ export class GameScene extends BaseScene {
 		this.map = new Map(this, initialPaths);
 		this.map.on("showTask", this.showTask, this);
 		this.map.on("pathsChanged", (state: SaveState) => this.task.setMapPaths(state));
+		this.map.updateTasks(this.task.getCurrentTasks(), this.task.getMapVisibility());
 		this.map.enableFilters();
 		this.mapBlur = new BlurPostFilter(this.map.filterCamera);
 		this.mapBlur.setActive(false);
@@ -615,6 +616,7 @@ export class GameScene extends BaseScene {
 		}
 		this.navigationPanel.updateTasks(tasks);
 		this.taskListModal.updateTasks(tasks);
+		this.map.updateTasks(tasks, this.task.getMapVisibility());
 		this.mainGrid.updateTasks(tasks);
 
 		const bounds = this.layout.onScreenResize(this.W, this.H);
@@ -624,9 +626,17 @@ export class GameScene extends BaseScene {
 	visualizeTasks(result: TaskCheckResult[]) {
 		this.navigationPanel.visualizeTasks(result);
 		this.taskListModal.visualizeTasks(result);
-		const taskIndex = this.task.getCurrentTasks().findIndex(task => task.id === this.taskModal.taskId);
-		if (this.taskModal.isOpen && taskIndex >= 0) { this.taskModal.updateTask(result[taskIndex]); }
-		this.map?.visualizeTasks(result);
+		const tasks = this.task.getCurrentTasks();
+		const taskResults = new globalThis.Map<TaskId, TaskCheckResult>();
+		tasks.forEach((task, index) => {
+			if (result[index]) {
+				taskResults.set(task.id, result[index]);
+			}
+		});
+		if (this.taskModal.isOpen && this.taskModal.taskId !== undefined) {
+			this.taskModal.updateTask(taskResults.get(this.taskModal.taskId));
+		}
+		this.map?.visualizeTasks(taskResults);
 	}
 
 	get anyModalOpen() {

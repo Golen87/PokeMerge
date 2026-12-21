@@ -8,6 +8,11 @@ import { MapTerrain } from "./MapTerrain";
 
 export type { Task, TaskId, TaskItem, TaskReward, TaskCheckResult } from "../tasks";
 
+export interface MapVisibility {
+	nodes: ReadonlySet<number>;
+	edges: ReadonlyMap<number, ReadonlySet<number>>;
+}
+
 // Temporary default rewards. Map nodes can override the generated items and rewards independently.
 export function generateRandomTask(id: TaskId): Task {
 	const categories: ItemCategory[] = [
@@ -149,12 +154,11 @@ export class TaskManager extends Phaser.GameObjects.Container {
 		this.emit("newTask");
 	}
 
-	isNodeVisible(nodeId: number): boolean {
-		return this.visibleNodes.has(nodeId);
-	}
-
-	isEdgeVisible(source: number, target: number): boolean {
-		return this.visibleEdges.get(source)?.has(target) ?? false;
+	getMapVisibility(): MapVisibility {
+		return {
+			nodes: new Set(this.visibleNodes),
+			edges: new Map([...this.visibleEdges].map(([source, targets]) => [source, new Set(targets)])),
+		};
 	}
 
 	isNodeTaskActive(nodeId: number): boolean {

@@ -3,7 +3,8 @@ import { gameState } from "../GameState";
 import { COLOR, MAP_EDIT_MODE, MAP_PATHS_SAVE_URL } from "../constants";
 import { MapTaskBubble } from "./MapTaskBubble";
 import type { MapEditorPanel } from "./MapEditorPanel";
-import type { TaskCheckResult, TaskId } from "./TaskManager";
+import type { Task, TaskCheckResult, TaskId } from "../tasks";
+import type { MapVisibility } from "./TaskManager";
 import { MapTerrain } from "./MapTerrain";
 import { normalizeNodeData, updateNodeProperties, stringifyPaths, type NodeData, type NodeProperties, type SaveState, type EdgeData } from "./MapPathsData";
 
@@ -220,7 +221,9 @@ export class MapPaths extends Phaser.GameObjects.Container {
 	private chains: MapPathChain[] = [];
 	private taskBubbleLayer: Phaser.GameObjects.Container;
 	private taskBubbles: MapTaskBubble[] = [];
-	private taskResults = new Map<TaskId, TaskCheckResult>();
+	private tasks = new Map<TaskId, Task>();
+	private visibility: MapVisibility = { nodes: new Set(), edges: new Map() };
+	private taskResults: ReadonlyMap<TaskId, TaskCheckResult> = new Map();
 
 	// Keep undo snapshots independent of the imported JSON and live edges.
 	private history: SaveState[] = [];
@@ -241,12 +244,6 @@ export class MapPaths extends Phaser.GameObjects.Container {
 
 		this.taskBubbleLayer = scene.add.container();
 		this.add(this.taskBubbleLayer);
-
-		const taskManager = scene.task;
-		taskManager.on("newTask", this.draw, this);
-		this.once(Phaser.GameObjects.Events.DESTROY, () => {
-			taskManager.off("newTask", this.draw, this);
-		});
 
 		this.loadState(initialPaths);
 		this.savedState = stringifyPaths(this.lastState);
@@ -578,7 +575,7 @@ export class MapPaths extends Phaser.GameObjects.Container {
 	draw() {
 		// update each node's screen position from its world coords
 		for (const node of this.nodes) {
-			node.revealed = this.scene.task.isNodeVisible(node.id);
+			node.revealed = this.visibility.nodes.has(node.id);
 			node.updateTransform(
 				this.cameraLeft,
 				this.cameraTop,
@@ -590,21 +587,24 @@ export class MapPaths extends Phaser.GameObjects.Container {
 		this.drawTaskBubbles();														
 	}
 
-	visualizeTasks(result: TaskCheckResult[]) {
-		this.taskResults.clear();
-		this.scene.task.getCurrentTasks().forEach((task, index) => {
-			if (result[index]) { this.taskResults.set(task.id, result[index]); }
-		});
+	updateTasks(tasks: Task[], visibility: MapVisibility) {
+		this.tasks = new Map(tasks.map((task) => [task.id, task]));
+		this.visibility = visibility;
+		this.taskResults = new Map();
+		this.draw();
+	}
+
+	visualizeTasks(result: ReadonlyMap<TaskId, TaskCheckResult>) {
+		this.taskResults = result;
 		this.drawTaskBubbles();
 	}
 
 	onClick(pointer: Phaser.Input.Pointer) {
 		if (this.isEditing || this.scene.anyModalOpen) { return; }
-		const node = this.nodes.find(node => node.visible && this.scene.task.isNodeTaskActive(node.id) &&
+		const node = this.nodes.find(node => node.visible && this.tasks.has(node.id) &&
 			node.getBounds().contains(pointer.x, pointer.y));
 		if (!node) { return; }
-		const task = this.scene.task.getNodeTask(node.id);
-		if (task) { this.emit("showTask", task.id); }
+		this.emit("showTask", node.id);
 	}
 
 	private drawTaskBubbles() {
@@ -613,13 +613,13 @@ export class MapPaths extends Phaser.GameObjects.Container {
 		const height = bubbleHeight * gameState.qualityScale;
 		for (const node of this.nodes) {
 			const hasManualTask = Boolean(node.properties.items?.length || node.properties.reward?.length);
-			const showTask = this.isEditing ? node.primary && hasManualTask : this.scene.task.isNodeTaskActive(node.id);
+			const showTask = this.isEditing ? node.primary && hasManualTask : this.tasks.has(node.id);
 			if (!showTask ||
 				node.x + node.displayWidth / 2 < 0 || node.x - node.displayWidth / 2 > this.scene.W ||
 				node.y + node.displayHeight / 2 < 0 || node.y - node.displayHeight / 2 > this.scene.H) {
 				continue;
 			}
-			const task = this.isEditing ? node.properties : this.scene.task.getNodeTask(node.id);
+			const task = this.isEditing ? node.properties : this.tasks.get(node.id);
 			if (!task) { continue; }
 			// Pool only enough bubbles for visible nodes, reusing them while panning.
 			if (!this.taskBubbles[visibleCount]) {
@@ -659,7 +659,7 @@ export class MapPaths extends Phaser.GameObjects.Container {
 				(!this.isEditing &&
 					chain.sections.some(
 						(section) =>
-							!this.scene.task.isEdgeVisible(section.source, section.target),
+							!this.visibility.edges.get(section.source)?.has(section.target),
 					))
 			) {
 				return;

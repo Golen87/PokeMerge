@@ -3,7 +3,8 @@ import { MapEntities } from "./MapEntities";
 import { MapPaths } from "./MapPaths";
 import type { SaveState } from "./MapPathsData";
 import { MapTerrain } from "./MapTerrain";
-import type { TaskCheckResult, TaskId } from "./TaskManager";
+import type { Task, TaskCheckResult, TaskId } from "../tasks";
+import type { MapVisibility } from "./TaskManager";
 
 // https://github.com/huderlem/porymap
 // https://github.com/pret/pokefirered/blob/master/data/maps/ViridianForest/map.json
@@ -93,7 +94,11 @@ export class Map extends Phaser.GameObjects.Container {
 		this.panKeys = scene.input.keyboard?.addKeys("W,A,S,D", false) as typeof this.panKeys;
 	}
 
-	visualizeTasks(result: TaskCheckResult[]) {
+	updateTasks(tasks: Task[], visibility: MapVisibility) {
+		this.paths.updateTasks(tasks, visibility);
+	}
+
+	visualizeTasks(result: ReadonlyMap<TaskId, TaskCheckResult>) {
 		this.paths.visualizeTasks(result);
 	}
 
