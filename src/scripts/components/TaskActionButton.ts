@@ -32,6 +32,11 @@ export class TaskActionButton extends WideButton {
 		this.resize(width, height);
 	}
 
+	override setColor(color: number) {
+		super.setColor(color);
+		this.bg.setColor(color);
+	}
+
 	override resize(width: number, height: number, unit: number = 1) {
 		super.resize(width, height);
 		this.bg.setRadius(0.4 * height);
