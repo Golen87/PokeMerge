@@ -1,11 +1,11 @@
-// If false, prevent loading from save state.
+// Load from save state
 export const LOAD_SAVED_GAME = true;
 
-// Enable the map editor and start in map view during development.
+// Map editor during development
 export const MAP_EDIT_MODE = false;
-
 export const MAP_PATHS_SAVE_URL = "/__map-editor/paths";
 
+// Main grid size
 export const GRID_COLUMNS = 7;
 export const GRID_ROWS = 9;
 

@@ -395,11 +395,14 @@ export class GameScene extends BaseScene {
 	}
 
 	private completeTask(taskId: TaskId): boolean {
-		if (this.resetting) { return false; }
-		const tasks = this.task.getCurrentTasks();
-		const index = tasks.findIndex(task => task.id === taskId);
-		const task = tasks[index];
-		if (!task || !this.mainGrid.completeTask(index) || !this.task.completeTask(taskId)) { return false; }
+		if (this.resetting) {
+			return false;
+		}
+
+		const task = this.task.getTask(taskId);
+		if (!task || !this.mainGrid.completeTask(task) || !this.task.completeTask(taskId)) {
+			return false;
+		}
 
 		task.reward.forEach(({ category, tier, amount }) => {
 			if (!tier) {

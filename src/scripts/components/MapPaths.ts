@@ -710,7 +710,8 @@ export class MapPaths extends Phaser.GameObjects.Container {
 			const size = 8 * gameState.qualityScale;
 			const halfWidth = size * 0.6;
 			this.graphics.fillTriangle(
-				midX + directionX * size, midY + directionY * size,
+				midX + directionX * size,
+				midY + directionY * size,
 				midX - directionX * size - directionY * halfWidth,
 				midY - directionY * size + directionX * halfWidth,
 				midX - directionX * size + directionY * halfWidth,
@@ -744,6 +745,7 @@ export class MapPaths extends Phaser.GameObjects.Container {
 
 	private async saveToRepo() {
 		if (!this.isEditing) { throw new Error("Open the map to save paths."); }
+
 		const data = stringifyPaths(this.serialize());
 		const response = await fetch(MAP_PATHS_SAVE_URL, {
 			method: "POST",
@@ -751,7 +753,7 @@ export class MapPaths extends Phaser.GameObjects.Container {
 			body: data,
 		});
 		if (!response.ok) {
-			throw new Error(await response.text() || "Could not save paths.json");
+			throw new Error((await response.text()) || "Could not save paths.json");
 		}
 		this.savedState = data;
 		this.updateDirtyStatus();

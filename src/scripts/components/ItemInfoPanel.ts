@@ -135,11 +135,11 @@ export class ItemInfoPanel extends Phaser.GameObjects.Container {
 
 		const stacked = bounds.height > bounds.width;
 		const gap = 2 * unit;
-		const previewSize = stacked ? 0.65 * inner.width : inner.height;
+		const previewSize = stacked ? 0.6 * inner.width : inner.height;
 		const previewTop = stacked ? inner.top + (inner.width - previewSize)/2 : inner.top;
 
 		this.preview.x = stacked ? inner.centerX : inner.left + previewSize/2;
-		this.preview.y = previewTop + previewSize/2;
+		this.preview.y = previewTop + previewSize * 0.5;
 		this.preview.resize(previewSize, unit);
 
 

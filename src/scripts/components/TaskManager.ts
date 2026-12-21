@@ -9,7 +9,7 @@ import pathData from "../assets/paths";
 
 export type { Task, TaskId, TaskItem, TaskReward, TaskCheckResult } from "../tasks";
 
-// Temporary defaults. Map nodes can override the generated items and rewards independently.
+// Temporary default rewards. Map nodes can override the generated items and rewards independently.
 export function generateRandomTask(id: TaskId): Task {
 	const categories: ItemCategory[] = [
 		"pokeball", "pokeball", "potion",

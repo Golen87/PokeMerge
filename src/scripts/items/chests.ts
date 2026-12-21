@@ -32,7 +32,7 @@ const startChest: ChestDefinition = {
 	},
 };
 
-const route1Chest: ChestDefinition = {
+const chestCenter: ChestDefinition = {
 	key: "chest_1",
 	name: "Chest",
 	scale: 1.6,
@@ -54,66 +54,58 @@ const route1Chest: ChestDefinition = {
 	},
 };
 
+const chestTree: ChestDefinition = {
+	key: "chest_1",
+	name: "Chest",
+	scale: 1.6,
+	generator: {
+		items: [
+			{ category: "berry", tier: 1 },
+			{ category: "berry", tier: 1 },
+			{ category: "tree", tier: 1 },
+			{ category: "center", tier: 1 },
+			{ category: "berry", tier: 1 },
+			{ category: "tree", tier: 1 },
+			{ category: "center", tier: 1 },
+			{ category: "tree", tier: 1 },
+			{ category: "berry", tier: 2 },
+			{ category: "center", tier: 1 },
+			{ category: "berry", tier: 2 },
+			{ category: "nintendo", tier: 1 },
+		],
+	},
+};
+
+// TODO: Requires automation to better distribute generators player owns
+const rewardChest1: ChestDefinition = {
+	key: `chest_1`,
+	name: "Chest",
+	scale: 1.6,
+	textureKey: chestAtlas.key,
+	frame: `chest_1`,
+	generator: {
+		items: [
+			{ category: "center", tier: 1 },
+			{ category: "ruin", tier: 1 },
+			{ category: "construction", tier: 1 },
+			{ category: "mart", tier: 1 },
+			{ category: "boat", tier: 1 },
+			{ category: "tree", tier: 1 },
+			{ category: "vending", tier: 1 },
+			{ category: "nintendo", tier: 1 },
+		],
+		shuffleItems: true,
+		unlockedOnly: true,
+	},
+};
+
 export const chestDefinitions = {
 	chestStart: startChest,
-	chestRoute1: route1Chest,
-
-	// levelUpRewardChest: [
-	// 	{ key: "chest_1",	scale: 0.96,	name: "Reward chest",
-	// 		charges: 7,
-	// 		generates: [
-	// 			{ category: "potion",	tier: 1 },
-	// 			{ category: "mart",		tier: 1 },
-	// 			{ category: "pokeball",	tier: 1 },
-	// 			{ category: "mart",		tier: 2 },
-	// 			{ category: "pokeball",	tier: 1 },
-	// 			{ category: "pokeball",	tier: 2 },
-	// 			{ category: "potion",	tier: 2 },
-	// 		]
-	// 	},
-	// ],
-	// martChest: [
-	// 	{ key: "chest_1",	scale: 0.96,	name: "Mart chest",
-	// 		charges: 7,
-	// 		generates: [
-	// 			{ category: "pokeball",	tier: 1 },
-	// 			{ category: "pokeball",	tier: 1 },
-	// 			{ category: "mart",		tier: 1 },
-	// 			{ category: "potion",	tier: 1 },
-	// 			{ category: "pokeball",	tier: 2 },
-	// 			{ category: "mart",		tier: 2 },
-	// 			{ category: "potion",	tier: 2 },
-	// 		]
-	// 	},
-	// ],
-	// ruinChest: [
-	// 	{ key: "chest_2",	scale: 0.96,	name: "Ruin chest",
-	// 		charges: 7,
-	// 		generates: [
-	// 			{ category: "stone",	tier: 1 },
-	// 			{ category: "ruin",		tier: 1 },
-	// 			{ category: "fossil",	tier: 1 },
-	// 			{ category: "ruin",		tier: 2 },
-	// 			{ category: "fossil",	tier: 1 },
-	// 			{ category: "fossil",	tier: 2 },
-	// 			{ category: "stone",	tier: 2 },
-	// 		]
-	// 	},
-	// ],
-	// constructionChest: [
-	// 	{ key: "chest_3",	scale: 0.96,	name: "Construction chest",
-	// 		charges: 7,
-	// 		generates: [
-	// 			{ category: "drink",		tier: 1 },
-	// 			{ category: "construction",	tier: 1 },
-	// 			{ category: "vending",		tier: 1 },
-	// 			{ category: "construction",	tier: 2 },
-	// 			{ category: "vending",		tier: 1 },
-	// 			{ category: "vending",		tier: 2 },
-	// 			{ category: "drink",		tier: 2 },
-	// 		]
-	// 	},
-	// ],
+	chestCenter: chestCenter,
+	chestTree: chestTree,
+	rewardChest1: rewardChest1,
+	// rewardChest2: rewardChest2,
+	// rewardChest3: rewardChest3,
 } satisfies Record<string, ChestDefinition>;
 
 export type ChestType = keyof typeof chestDefinitions;
