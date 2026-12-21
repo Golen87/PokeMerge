@@ -6,6 +6,7 @@ import { MAP_PATHS_SAVE_URL } from "../src/scripts/constants";
 import {
 	normalizeNodeData,
 	stringifyPaths,
+	type EdgeData,
 	type SaveState,
 } from "../src/scripts/components/MapPathsData";
 import type { TaskItem } from "../src/scripts/tasks";
@@ -89,6 +90,7 @@ export function parsePaths(
 		throw new Error("Every node must be reachable from the first node.");
 	}
 	const requiredPairs = new Set<string>();
+	const requirements = new Map<number, EdgeData[]>();
 	for (const connection of data.requires) {
 		if (
 			!connection ||
@@ -109,6 +111,36 @@ export function parsePaths(
 			);
 		}
 		requiredPairs.add(pair);
+		const sources = requirements.get(connection.target) ?? [];
+		sources.push(connection);
+		requirements.set(connection.target, sources);
+	}
+
+	const nodes = new Map(data.nodes.map((node) => [node.id, node]));
+	// Complete reachable tasks, retrying branches as their prerequisites are met.
+	const completed = new Set<number>();
+	let previousCount = -1;
+	let blockedRequirement: EdgeData | undefined;
+	while (previousCount !== completed.size) {
+		previousCount = completed.size;
+		blockedRequirement = undefined;
+		const pending = [data.nodes[0].id];
+		while (pending.length) {
+			const id = pending.pop()!;
+			const node = nodes.get(id)!;
+			if (node.primary) {
+				const requirement = requirements.get(id)?.find(({ source }) => !completed.has(source));
+				if (requirement) {
+					blockedRequirement ??= requirement;
+					continue;
+				}
+				completed.add(id);
+			}
+			pending.push(...(children.get(id) ?? []));
+		}
+	}
+	if (blockedRequirement) {
+		throw new Error(`Blocked requirement: ${blockedRequirement.source} → ${blockedRequirement.target}.`);
 	}
 	return {
 		nodes: data.nodes.map((node) => normalizeNodeData(node)),
