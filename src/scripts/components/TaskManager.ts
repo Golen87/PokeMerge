@@ -5,7 +5,6 @@ import type { NodeData, SaveState } from "./MapPathsData";
 import { DEFAULT_TASK_TITLE, type Task, type TaskId, type TaskItem } from "../tasks";
 import { validateTaskItems } from "../taskItems";
 import { MapTerrain } from "./MapTerrain";
-import pathData from "../assets/paths";
 
 export type { Task, TaskId, TaskItem, TaskReward, TaskCheckResult } from "../tasks";
 
@@ -56,13 +55,13 @@ export class TaskManager extends Phaser.GameObjects.Container {
 	private visibleNodes = new Set<number>();
 	private visibleEdges = new Map<number, Set<number>>();
 
-	constructor(scene: GameScene) {
+	constructor(scene: GameScene, initialPaths: SaveState) {
 		super(scene, 0, 0);
 		this.scene = scene;
 		scene.add.existing(this);
 
 		this.completedTasks = new Set(gameState.completedTasks);
-		this.setMapPaths(pathData);
+		this.setMapPaths(initialPaths);
 
 		gameState.on("completedTasksChanged", this.restoreTasks, this);
 		this.once(Phaser.GameObjects.Events.DESTROY, () => {

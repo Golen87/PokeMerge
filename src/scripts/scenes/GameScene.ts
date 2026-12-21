@@ -7,6 +7,7 @@ import type { Slot } from "../components/Slot";
 import { TaskId, TaskManager } from "../components/TaskManager";
 import type { TaskCheckResult } from "../components/TaskManager";
 import { Map } from "../components/Map";
+import type { SaveState } from "../components/MapPathsData";
 
 import { StatusPanel } from "../components/StatusPanel";
 import { ItemInfoPanel } from "../components/ItemInfoPanel";
@@ -25,6 +26,7 @@ import { itemData } from "../items";
 import type { ItemCategory } from "../items";
 import { gameState, type CollectionResource } from "../GameState";
 import type { GameComponentSnapshot, OptionsState, SavedGameState } from "../save";
+import pathData from "../assets/paths";
 import { setBeforeClose } from "@/utils/neu";
 
 export class GameScene extends BaseScene {
@@ -253,11 +255,15 @@ export class GameScene extends BaseScene {
 
 		/* Task manager */
 
-		this.task = new TaskManager(this);
+		const initialPaths = structuredClone(pathData);
+		if (initialPaths.nodes[0]) { initialPaths.nodes[0].primary = true; }
+
+		this.task = new TaskManager(this, initialPaths);
 		this.task.on("newTask", this.updateTasks, this);
 
-		this.map = new Map(this);
+		this.map = new Map(this, initialPaths);
 		this.map.on("showTask", this.showTask, this);
+		this.map.on("pathsChanged", (state: SaveState) => this.task.setMapPaths(state));
 		this.map.enableFilters();
 		this.mapBlur = new BlurPostFilter(this.map.filterCamera);
 		this.mapBlur.setActive(false);

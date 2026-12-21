@@ -1,6 +1,7 @@
 import { GameScene } from "../scenes/GameScene";
 import { MapEntities } from "./MapEntities";
 import { MapPaths } from "./MapPaths";
+import type { SaveState } from "./MapPathsData";
 import { MapTerrain } from "./MapTerrain";
 import type { TaskCheckResult, TaskId } from "./TaskManager";
 
@@ -45,7 +46,7 @@ export class Map extends Phaser.GameObjects.Container {
 
 	private paths: MapPaths;
 
-	constructor(scene: GameScene) {
+	constructor(scene: GameScene, initialPaths: SaveState) {
 		super(scene, 0, 0);
 		this.scene = scene;
 		this.scene.add.existing(this);
@@ -75,8 +76,9 @@ export class Map extends Phaser.GameObjects.Container {
 		this.cameraSmoothX = 0;
 		this.cameraSmoothY = 0;
 
-		this.paths = new MapPaths(scene);
+		this.paths = new MapPaths(scene, initialPaths);
 		this.paths.on("showTask", (taskId: TaskId) => this.emit("showTask", taskId));
+		this.paths.on("pathsChanged", (state: SaveState) => this.emit("pathsChanged", state));
 		this.add(this.paths);
 
 		this.overlay.setInteractive({ useHandCursor: true });

@@ -6,7 +6,6 @@ import type { MapEditorPanel } from "./MapEditorPanel";
 import type { TaskCheckResult, TaskId } from "./TaskManager";
 import { MapTerrain } from "./MapTerrain";
 import { normalizeNodeData, updateNodeProperties, stringifyPaths, type NodeData, type NodeProperties, type SaveState, type EdgeData } from "./MapPathsData";
-import pathData from "../assets/paths";
 
 export type { NodeData, NodeProperties, SaveState, EdgeData } from "./MapPathsData";
 
@@ -233,7 +232,7 @@ export class MapPaths extends Phaser.GameObjects.Container {
 	private editor?: MapEditorPanel;
 	private editorDisposed = false;
 
-	constructor(scene: GameScene) {
+	constructor(scene: GameScene, initialPaths: SaveState) {
 		super(scene, 0, 0);
 		this.scene = scene;
 
@@ -249,7 +248,7 @@ export class MapPaths extends Phaser.GameObjects.Container {
 			taskManager.off("newTask", this.draw, this);
 		});
 
-		this.loadState(pathData);
+		this.loadState(initialPaths);
 		this.savedState = stringifyPaths(this.lastState);
 
 		if (import.meta.env.DEV && MAP_EDIT_MODE) {
@@ -734,7 +733,7 @@ export class MapPaths extends Phaser.GameObjects.Container {
 			this.history.shift();
 		}
 		this.lastState = this.serialize();
-		this.scene.task.setMapPaths(this.lastState);
+		this.emit("pathsChanged", this.lastState);
 		this.updateDirtyStatus();
 		this.updateSelectedNode();
 	}
@@ -776,7 +775,6 @@ export class MapPaths extends Phaser.GameObjects.Container {
 		this.rebuildChains();
 		this.draw();
 		this.lastState = this.serialize();
-		this.scene.task.setMapPaths(this.lastState);
 		this.selectNode(this.nodes.find((node) => node.id === selectedId));
 	}
 
@@ -961,6 +959,7 @@ export class MapPaths extends Phaser.GameObjects.Container {
 		const previousState = this.history.pop();
 		if (previousState) {
 			this.loadState(previousState);
+			this.emit("pathsChanged", this.lastState);
 			this.updateDirtyStatus();
 		}
 	}
