@@ -28,7 +28,8 @@ export class WideButton extends Button {
 			weight: scene.weights.bold,
 			color: "#000",
 			text,
-			origin: 0.5
+			origin: 0.5,
+			outline: { solid: true },
 		});
 		this.add(this.text);
 	}

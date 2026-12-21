@@ -184,7 +184,7 @@ export class TaskModal extends Modal {
 		this.itemsBackground.setColor(itemsColor);
 		this.itemsLabel.setStroke(colorToString(itemsColor), 2 * this.layoutUnit);
 		this.actionButton.setText(this.taskReady ? "Complete" : "Merge");
-		this.actionButton.setColor(this.taskReady ? COLOR.SUCCESS : COLOR.CELL);
+		this.actionButton.setReady(this.taskReady);
 		this.itemBoxes.forEach((box, index) =>
 			box.setCount(result?.count[index] ?? 0),
 		);

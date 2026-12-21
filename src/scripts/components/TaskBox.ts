@@ -173,7 +173,7 @@ export class TaskBox extends Button {
 			box.setCount(count[itemIndex]);
 		});
 
-		this.goButton.setColor(success ? COLOR.SUCCESS : COLOR.CELL);
+		this.goButton.setReady(success);
 		this.background.setColor(success ? COLOR.PANEL_SUCCESS : COLOR.PANEL);
 		this.title.setStroke(colorToString(this.background.getColor()), 2*this.scene.layout.unit);
 	}

@@ -6,6 +6,7 @@ import { WideButton } from "./WideButton";
 
 export class TaskActionButton extends WideButton {
 	private outline: RoundRectangle;
+	private layoutUnit = 1;
 
 	constructor(
 		scene: BaseScene,
@@ -32,22 +33,28 @@ export class TaskActionButton extends WideButton {
 		this.resize(width, height);
 	}
 
-	override setColor(color: number) {
-		super.setColor(color);
-		this.bg.setColor(color);
+	setReady(ready: boolean) {
+		this.color = ready ? COLOR.SUCCESS : COLOR.CELL;
+		this.bg.setColor(this.color);
+		this.updateTextOutline();
 	}
 
 	override resize(width: number, height: number, unit: number = 1) {
 		super.resize(width, height);
+		this.layoutUnit = unit;
 		this.bg.setRadius(0.4 * height);
 
 		const outlineWidth = 1 * unit;
 		this.outline.setWidth(width + 2 * outlineWidth);
 		this.outline.setHeight(height + 2 * outlineWidth);
 		this.outline.setRadius(0.4 * height + outlineWidth);
+		this.updateTextOutline();
+	}
+
+	private updateTextOutline() {
 		this.text.setStroke(
 			colorToString(interpolateColor(0x000000, this.color, 0.5)),
-			1.5 * unit,
+			1.5 * this.layoutUnit,
 		);
 	}
 }
