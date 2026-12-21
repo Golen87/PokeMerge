@@ -564,6 +564,36 @@ export class MapPaths extends Phaser.GameObjects.Container {
 		}
 	}
 
+	// Distance is measured in tiles
+	getPathPosition(source: number, target: number, distance: number): Phaser.Math.Vector2 | undefined {
+		const section = this.getPathSection(source, target);
+		return section ? this.getSectionPosition(section, distance) : undefined;
+	}
+
+	private getSectionPosition(section: MapPathSection, distance: number): Phaser.Math.Vector2 {
+		if (distance <= 0) {
+			return section.points[0].clone();
+		}
+		if (distance >= section.length) {
+			return section.points[section.points.length - 1].clone();
+		}
+
+		for (let index = 1; index < section.points.length; index++) {
+			if (section.distances[index] <= distance) { continue; }
+
+			const start = section.points[index - 1];
+			const end = section.points[index];
+			const progress = (distance - section.distances[index - 1]) /
+				(section.distances[index] - section.distances[index - 1]);
+			return new Phaser.Math.Vector2(
+				Phaser.Math.Linear(start.x, end.x, progress),
+				Phaser.Math.Linear(start.y, end.y, progress),
+			);
+		}
+
+		return section.points[section.points.length - 1].clone();
+	}
+
 	updateCamera(cameraX: number, cameraY: number, tileSize: number) {
 		this.cameraLeft = cameraX - this.scene.CX / tileSize;
 		this.cameraTop = cameraY - this.scene.CY / tileSize;
@@ -672,18 +702,28 @@ export class MapPaths extends Phaser.GameObjects.Container {
 				(start.y - this.cameraTop) * tileSize,
 			);
 			for (const section of chain.sections) {
-				for (let index = 1; index < section.points.length; index++) {
-					const point = section.points[index];
-					this.graphics.lineTo(
-						(point.x - this.cameraLeft) * tileSize,
-						(point.y - this.cameraTop) * tileSize,
-					);
-				}
+				this.drawPathSection(section, section.length);
 			}
 			this.graphics.strokePath();
 		});
 
 		this.drawTaskLinks();
+	}
+
+	private drawPathSection(section: MapPathSection, distance: number) {
+		const endDistance = Phaser.Math.Clamp(distance, 0, section.length);
+		if (endDistance === 0) { return; }
+
+		const end = this.getSectionPosition(section, endDistance);
+		for (let index = 1; index < section.points.length; index++) {
+			const reachedEnd = section.distances[index] >= endDistance;
+			const point = reachedEnd ? end : section.points[index];
+			this.graphics.lineTo(
+				(point.x - this.cameraLeft) * this.cameraTileSize,
+				(point.y - this.cameraTop) * this.cameraTileSize,
+			);
+			if (reachedEnd) { break; }
+		}
 	}
 
 	private drawTaskLinks() {
