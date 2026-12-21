@@ -5,7 +5,7 @@ import { InventoryGrid } from "../components/InventoryGrid";
 import type { Item } from "../components/Item";
 import type { Slot } from "../components/Slot";
 import { TaskId, TaskManager } from "../components/TaskManager";
-import type { TaskCheckResult } from "../components/TaskManager";
+import type { TaskCheckResult, TaskCompletionResult } from "../components/TaskManager";
 import { Map } from "../components/Map";
 import type { SaveState } from "../components/MapPathsData";
 
@@ -240,9 +240,10 @@ export class GameScene extends BaseScene {
 			this.taskModal.close();
 			this.setState("grid");
 		});
-		this.taskModal.on("completeTask", (taskId: TaskId) => {
+		this.taskModal.on("button", (taskId: TaskId) => {
 			this.taskModal.close();
-			if (!this.completeTask(taskId)) {
+			const result = this.completeTask(taskId);
+			if (!result) {
 				const task = this.task.getCurrentTasks().find(task => task.id === taskId);
 				if (task) {
 					this.taskModal.updateTask(this.mainGrid.checkTask(task));
@@ -401,15 +402,17 @@ export class GameScene extends BaseScene {
 		this.itemDetailsModal.open();
 	}
 
-	private completeTask(taskId: TaskId): boolean {
+	private completeTask(taskId: TaskId): TaskCompletionResult | undefined {
 		if (this.resetting) {
-			return false;
+			return;
 		}
 
 		const task = this.task.getTask(taskId);
-		if (!task || !this.mainGrid.completeTask(task) || !this.task.completeTask(taskId)) {
-			return false;
+		if (!task || !this.mainGrid.completeTask(task)) {
+			return;
 		}
+		const result = this.task.completeTask(taskId);
+		if (!result) { return; }
 
 		task.reward.forEach(({ category, tier, amount }) => {
 			if (!tier) {
@@ -420,7 +423,7 @@ export class GameScene extends BaseScene {
 				gameState.enqueueItem({ category, tier }, amount ?? 1);
 			}
 		});
-		return true;
+		return result;
 	}
 
 	private async resetGame() {

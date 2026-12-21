@@ -1,7 +1,7 @@
 import { itemData, type ItemCategory } from "../items";
 import { GameScene } from "../scenes/GameScene";
 import { gameState } from "../GameState";
-import type { NodeData, SaveState } from "./MapPathsData";
+import type { EdgeData, NodeData, SaveState } from "./MapPathsData";
 import { DEFAULT_TASK_TITLE, type Task, type TaskId, type TaskItem } from "../tasks";
 import { validateTaskItems } from "../taskItems";
 import { MapTerrain } from "./MapTerrain";
@@ -11,6 +11,12 @@ export type { Task, TaskId, TaskItem, TaskReward, TaskCheckResult } from "../tas
 export interface MapVisibility {
 	nodes: ReadonlySet<number>;
 	edges: ReadonlyMap<number, ReadonlySet<number>>;
+}
+
+export interface TaskCompletionResult {
+	completedNodeId: number;
+	unlockedNodeIds: number[];
+	unlockedEdges: EdgeData[];
 }
 
 // Temporary default rewards. Map nodes can override the generated items and rewards independently.
@@ -165,17 +171,31 @@ export class TaskManager extends Phaser.GameObjects.Container {
 		return this.activeNodes.has(nodeId);
 	}
 
-	completeTask(taskId: TaskId): boolean {
+	completeTask(taskId: TaskId): TaskCompletionResult | undefined {
 		const completedId = String(taskId);
 		if (
 			!this.currentTasks.includes(taskId) ||
 			this.completedTasks.has(completedId)
 		) {
-			return false;
+			return;
 		}
+
+		const previous = this.getMapVisibility();
 		this.completedTasks.add(completedId);
 		gameState.setCompletedTasks([...this.completedTasks]);
-		return true;
+
+		// gameState.setCompletedTasks triggers rebuildCurrentTasks
+		const unlockedNodeIds = [...this.visibleNodes].filter((nodeId) => !previous.nodes.has(nodeId));
+		const unlockedEdges: EdgeData[] = [];
+		for (const [source, targets] of this.visibleEdges) {
+			for (const target of targets) {
+				if (!previous.edges.get(source)?.has(target)) {
+					unlockedEdges.push({ source, target });
+				}
+			}
+		}
+
+		return { completedNodeId: taskId, unlockedNodeIds, unlockedEdges };
 	}
 
 	private restoreTasks() {

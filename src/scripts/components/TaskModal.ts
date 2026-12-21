@@ -99,7 +99,7 @@ export class TaskModal extends Modal {
 			) {
 				return;
 			}
-			this.emit(this.taskReady ? "completeTask" : "play", this.taskId);
+			this.emit(this.taskReady ? "button" : "play", this.taskId);
 		});
 		this.content.add(this.actionButton);
 	}
