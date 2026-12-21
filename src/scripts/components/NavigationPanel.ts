@@ -25,10 +25,14 @@ export class NavigationPanel extends Phaser.GameObjects.Container {
 	private mapButton: Button;
 	private mapIcon: Phaser.GameObjects.Image;
 
+	private pokedexButton: Button;
+	private pokedexIcon: Phaser.GameObjects.Image;
+
 	private queueButton: Button;
 	private queueIcon: ItemImage;
 	private queueCountPill: RoundRectangle;
 	private queueCount: Phaser.GameObjects.Text;
+	private visibleQueueCount = 0;
 
 	private hintTween: Phaser.Tweens.Tween;
 	private hintAnimation: number;
@@ -97,6 +101,18 @@ export class NavigationPanel extends Phaser.GameObjects.Container {
 		});
 
 
+		/* Pokedex button */
+	
+		this.pokedexButton = new Button(this.scene, 0, 0);
+		this.add(this.pokedexButton);
+		this.pokedexIcon = this.scene.add.image(0, 0, "pokedex");
+		this.pokedexButton.add(this.pokedexIcon);
+		this.pokedexButton.makeInteractive(this.pokedexIcon);
+		this.pokedexButton.on("click", () => {
+			this.emit("pokedex");
+		});
+
+
 		/* Item queue button */
 
 		this.queueButton = new Button(this.scene, 0, 0);
@@ -156,7 +172,7 @@ export class NavigationPanel extends Phaser.GameObjects.Container {
 
 		// Resize inventory button
 
-		const inventory = buttonRects[4];
+		const inventory = buttonRects[3];
 		this.inventoryButton.x = inventory.centerX;
 		this.inventoryButton.y = inventory.centerY;
 		this.inventoryIcon.setScale(1.0 * inventory.width / this.inventoryIcon.width);
@@ -168,6 +184,14 @@ export class NavigationPanel extends Phaser.GameObjects.Container {
 		this.mapButton.x = map.centerX;
 		this.mapButton.y = map.centerY;
 		this.mapIcon.setScale(1.2 * map.width / this.mapIcon.width);
+
+
+		// Resize pokedex button
+
+		const pokedex = buttonRects[4];
+		this.pokedexButton.x = pokedex.centerX;
+		this.pokedexButton.y = pokedex.centerY;
+		this.pokedexIcon.setScale(1.2 * pokedex.width / this.pokedexIcon.width);
 
 
 		// Resize queue button
@@ -210,6 +234,9 @@ export class NavigationPanel extends Phaser.GameObjects.Container {
 
 		let mapScale = 1.0 - 0.1 * this.mapButton.holdSmooth;
 		this.mapButton.setScale(mapScale);
+
+		let pokedexScale = 1.0 - 0.1 * this.pokedexButton.holdSmooth;
+		this.pokedexButton.setScale(pokedexScale);
 
 		let queueScale = 1.0 - 0.1 * this.queueButton.holdSmooth;
 		this.queueButton.setScale(queueScale);
@@ -314,6 +341,8 @@ export class NavigationPanel extends Phaser.GameObjects.Container {
 	private updateQueue() {
 		const item = gameState.nextQueuedItem;
 		const count = gameState.queuedItemCount;
+		const added = count > this.visibleQueueCount;
+		this.visibleQueueCount = count;
 		this.queueCountPill.setVisible(count >= 2);
 		this.queueCount.setText(count.toString()).setVisible(count >= 2);
 
@@ -321,6 +350,10 @@ export class NavigationPanel extends Phaser.GameObjects.Container {
 			this.queueIcon.setItem(item.category, item.tier);
 			this.queueButton.setVisible(true);
 			this.scene.particles.showSun(this, this.queueButton, () => this.queueButton.width, this);
+			if (added) {
+				this.queueButton.hold = true;
+				this.queueButton.hold = false;
+			}
 		}
 		else {
 			this.queueButton.setVisible(false);
