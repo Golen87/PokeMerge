@@ -5,6 +5,13 @@ export const LOAD_SAVED_GAME = true;
 export const MAP_EDIT_MODE = false;
 export const MAP_PATHS_SAVE_URL = "/__map-editor/paths";
 
+// Map cutscenes
+export const MAP_CUTSCENE_DELAYS = { // Milliseconds between sequence steps
+	start: 500,
+	afterPathReveal: 500,
+};
+export const MAP_PATH_REVEAL_SPEED = 12; // Tiles per second before easing
+
 // Main grid size
 export const GRID_COLUMNS = 7;
 export const GRID_ROWS = 9;

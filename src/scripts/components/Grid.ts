@@ -987,7 +987,6 @@ export class Grid extends Phaser.GameObjects.Container {
 
 	completeTask(task: Task) {
 		if (!task || !this.checkTask(task).success) {
-			console.error("Attempting to complete task that's not done");
 			return false;
 		}
 

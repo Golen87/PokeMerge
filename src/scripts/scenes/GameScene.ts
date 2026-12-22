@@ -21,7 +21,7 @@ import { CutsceneOverlay } from "../components/CutsceneOverlay";
 
 import { LayoutManager } from "../components/LayoutManager";
 import { ParticleManager } from "../components/particles/ParticleManager";
-import { COLOR, DEPTH, MAP_EDIT_MODE } from "../constants";
+import { COLOR, DEPTH, MAP_EDIT_MODE, MAP_CUTSCENE_DELAYS } from "../constants";
 import { BlurPostFilter } from "../pipelines/BlurPostFilter";
 import { itemData } from "../items";
 import type { ItemCategory } from "../items";
@@ -32,6 +32,7 @@ import { setBeforeClose } from "@/utils/neu";
 
 interface CutsceneState {
 	speed: number;
+	sequence?: Phaser.Tweens.TweenChain;
 }
 
 export class GameScene extends BaseScene {
@@ -244,21 +245,7 @@ export class GameScene extends BaseScene {
 
 		this.taskModal = new TaskModal(this);
 		this.taskModal.on("showDetails", this.showItemDetails, this);
-		this.taskModal.on("play", () => {
-			this.taskModal.close();
-			this.setState("grid");
-		});
-		this.taskModal.on("button", (taskId: TaskId) => {
-			this.taskModal.close();
-			const result = this.completeTask(taskId);
-			if (!result) {
-				const task = this.task.getCurrentTasks().find(task => task.id === taskId);
-				if (task) {
-					this.taskModal.updateTask(this.mainGrid.checkTask(task));
-					this.taskModal.open();
-				}
-			}
-		});
+		this.taskModal.on("button", this.onTaskModalSubmit, this);
 
 		this.itemDetailsModal = new ItemDetailsModal(this);
 
@@ -272,7 +259,12 @@ export class GameScene extends BaseScene {
 
 		this.map = new Map(this, initialPaths);
 		this.map.on("showTask", this.showTask, this);
-		this.map.on("pathsChanged", (state: SaveState) => this.task.setMapPaths(state));
+		this.map.on("pathsChanged", (state: SaveState) => {
+			this.task.setMapPaths(state)
+		});
+		this.map.on("pathRevealComplete", () => {
+			this.currentCutscene?.sequence?.resume();
+		});
 		this.map.updateTasks(this.task.getCurrentTasks(), this.task.getMapVisibility());
 		this.map.enableFilters();
 		this.mapBlur = new BlurPostFilter(this.map.filterCamera);
@@ -301,21 +293,16 @@ export class GameScene extends BaseScene {
 		setBeforeClose(async () => {
 			await gameState.save();
 		});
-		const cleanup = () => {
-			this.events.off(Phaser.Scenes.Events.SHUTDOWN, cleanup);
-			this.events.off(Phaser.Scenes.Events.DESTROY, cleanup);
+		// Scene HMR stops the old scene before removing and replacing it.
+		this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
 			void gameState.dispose();
 			this.ready = false;
 			this.clearMapCutscene();
-			this.cutsceneOverlay.destroy();
-			for (const grid of this.grids.values()) { grid.autoMerges.destroy(); }
 			this.particles.destroy();
 			removeEventListener("resize", resize);
 			this.renderer.off(Phaser.Renderer.Events.RESTORE_WEBGL, this.updateMapAppearance, this);
 			setBeforeClose(undefined);
-		};
-		this.events.once(Phaser.Scenes.Events.SHUTDOWN, cleanup);
-		this.events.once(Phaser.Scenes.Events.DESTROY, cleanup);
+		});
 	}
 
 	private async loadGame() {
@@ -417,17 +404,23 @@ export class GameScene extends BaseScene {
 		this.itemDetailsModal.open();
 	}
 
-	private completeTask(taskId: TaskId): TaskCompletionResult | undefined {
-		if (this.resetting) {
+	private onTaskModalSubmit(taskId: TaskId) {
+		if (!this.ready || this.resetting || this.state != "map" || this.isMapCutsceneActive) { return; }
+
+		const task = this.task.getCurrentTasks().find(task => task.id === taskId);
+		if (!task) { return; }
+		this.taskModal.close();
+		if (!this.mainGrid.completeTask(task)) {
+			this.setState("grid");
 			return;
 		}
 
-		const task = this.task.getTask(taskId);
-		if (!task || !this.mainGrid.completeTask(task)) {
+		const cutscene = this.beginMapCutscene();
+		const result = this.task.completeTask(taskId);
+		if (!result) {
+			this.clearMapCutscene();
 			return;
 		}
-		const result = this.task.completeTask(taskId);
-		if (!result) { return; }
 
 		task.reward.forEach(({ category, tier, amount }) => {
 			if (!tier) {
@@ -438,7 +431,7 @@ export class GameScene extends BaseScene {
 				gameState.enqueueItem({ category, tier }, amount ?? 1);
 			}
 		});
-		return result;
+		this.playMapCutscene(cutscene, result);
 	}
 
 	get isMapCutsceneActive() {
@@ -452,28 +445,61 @@ export class GameScene extends BaseScene {
 	setMapCutsceneSpeed(speed: number) {
 		if (!this.currentCutscene) { return; }
 		this.currentCutscene.speed = speed;
+		this.currentCutscene.sequence?.setTimeScale(speed);
 		this.cutsceneOverlay.setSpeed(speed);
+		this.map.setCutsceneSpeed(speed);
 	}
 
-	private beginMapCutscene(): CutsceneState | undefined {
-		if (!this.ready || this.resetting || this.state != "map" || this.isMapCutsceneActive) { return; }
+	private beginMapCutscene(): CutsceneState {
 		this.currentCutscene = { speed: 1 };
 		this.map.cancelPointerGesture();
 		this.cutsceneOverlay.setSpeed(1);
+		this.map.setCutsceneSpeed(1);
 		this.cutsceneOverlay.setShown(true);
 		return this.currentCutscene;
+	}
+
+	private playMapCutscene(cutscene: CutsceneState, result: TaskCompletionResult) {
+		const sequence = this.tweens.chain({
+			targets: { progress: 0 },
+			tweens: [
+				{
+					progress: 1,
+					delay: MAP_CUTSCENE_DELAYS.start,
+					duration: 0,
+					onStart: () => {
+						if (this.currentCutscene !== cutscene) { return; }
+						// MapPaths resumes after revealing paths
+						sequence.pause();
+						this.map.revealPaths(result);
+					},
+				},
+				{
+					progress: 2,
+					delay: MAP_CUTSCENE_DELAYS.afterPathReveal,
+					duration: 0,
+				},
+			],
+			onComplete: () => this.endMapCutscene(cutscene),
+		});
+		cutscene.sequence = sequence;
+		sequence.setTimeScale(cutscene.speed);
 	}
 
 	private endMapCutscene(cutscene: CutsceneState) {
 		// A delayed completion after reset must not end a newer sequence.
 		if (this.currentCutscene !== cutscene) { return; }
 
+		cutscene.sequence?.stop();
 		this.currentCutscene = undefined;
+		this.map.clearPathReveals(this.task.getMapVisibility());
 		this.cutsceneOverlay.setShown(false);
 	}
 
 	private clearMapCutscene() {
+		this.currentCutscene?.sequence?.stop();
 		this.currentCutscene = undefined;
+		this.map.clearPathReveals(this.task.getMapVisibility());
 		this.cutsceneOverlay.clear();
 	}
 

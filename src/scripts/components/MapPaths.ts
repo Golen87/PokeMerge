@@ -1,10 +1,10 @@
 import { GameScene } from "../scenes/GameScene";
 import { gameState } from "../GameState";
-import { COLOR, MAP_EDIT_MODE, MAP_PATHS_SAVE_URL } from "../constants";
+import { COLOR, MAP_EDIT_MODE, MAP_PATHS_SAVE_URL, MAP_PATH_REVEAL_SPEED } from "../constants";
 import { MapTaskBubble } from "./MapTaskBubble";
 import type { MapEditorPanel } from "./MapEditorPanel";
 import type { Task, TaskCheckResult, TaskId } from "../tasks";
-import type { MapVisibility } from "./TaskManager";
+import type { MapVisibility, TaskCompletionResult } from "./TaskManager";
 import { MapTerrain } from "./MapTerrain";
 import { normalizeNodeData, updateNodeProperties, stringifyPaths, type NodeData, type NodeProperties, type SaveState, type EdgeData } from "./MapPathsData";
 
@@ -203,6 +203,14 @@ interface MapPathChain {
 	readonly bounds: Phaser.Geom.Rectangle;
 }
 
+interface PathRevealState {
+	distance: number;
+	length: number;
+	sections: { section: MapPathSection; startDistance: number }[];
+	nodeDistances: Map<number, number>;
+	tween?: Phaser.Tweens.Tween;
+}
+
 export class MapPaths extends Phaser.GameObjects.Container {
 	public scene: GameScene;
 
@@ -222,8 +230,12 @@ export class MapPaths extends Phaser.GameObjects.Container {
 	private taskBubbleLayer: Phaser.GameObjects.Container;
 	private taskBubbles: MapTaskBubble[] = [];
 	private tasks = new Map<TaskId, Task>();
-	private visibility: MapVisibility = { nodes: new Set(), edges: new Map() };
+	private visibility = { nodes: new Set<number>(), edges: new Map<number, Set<number>>() };
 	private taskResults: ReadonlyMap<TaskId, TaskCheckResult> = new Map();
+
+	private revealedDistances = new Map<string, number>();
+	private pathReveal?: PathRevealState;
+	private pathRevealSpeed = 1;
 
 	// Keep undo snapshots independent of the imported JSON and live edges.
 	private history: SaveState[] = [];
@@ -265,25 +277,10 @@ export class MapPaths extends Phaser.GameObjects.Container {
 				if (!this.editorDisposed) { console.error("Could not load the map editor:", error); }
 			});
 
-			// Destruction clears this.scene before queued shutdown callbacks finish.
 			const keyboard = scene.input.keyboard;
-			const events = scene.events;
-			const cleanupEditor = () => {
-				if (this.editorDisposed) { return; }
-				this.editorDisposed = true;
-				keyboard?.off("keydown", this.onEditorKeyDown, this);
-				keyboard?.off("keyup", this.onEditorKeyUp, this);
-				events.off(Phaser.Scenes.Events.POST_UPDATE, this.updateEditor, this);
-				events.off(Phaser.Scenes.Events.SHUTDOWN, cleanupEditor);
-				this.off(Phaser.GameObjects.Events.DESTROY, cleanupEditor);
-				this.editor?.destroy();
-				this.editor = undefined;
-			};
 			keyboard?.on("keydown", this.onEditorKeyDown, this);
 			keyboard?.on("keyup", this.onEditorKeyUp, this);
-			events.on(Phaser.Scenes.Events.POST_UPDATE, this.updateEditor, this);
-			events.once(Phaser.Scenes.Events.SHUTDOWN, cleanupEditor);
-			this.once(Phaser.GameObjects.Events.DESTROY, cleanupEditor);
+			scene.events.on(Phaser.Scenes.Events.POST_UPDATE, this.updateEditor, this);
 		}
 	}
 
@@ -292,7 +289,13 @@ export class MapPaths extends Phaser.GameObjects.Container {
 	}
 
 	private get isEditorAvailable() {
-		return DEBUG && !this.editorDisposed && this.editingEnabled && this.scene.input.enabled && !this.scene.anyModalOpen;
+		return DEBUG
+			&& !this.editorDisposed
+			&& this.editingEnabled
+			&& this.scene.input.enabled
+			&& !this.scene.anyModalOpen
+			&& !this.scene.isMapCutsceneActive
+			&& !this.pathReveal;
 	}
 
 	setEditingEnabled(enabled: boolean) {
@@ -619,8 +622,131 @@ export class MapPaths extends Phaser.GameObjects.Container {
 
 	updateTasks(tasks: Task[], visibility: MapVisibility) {
 		this.tasks = new Map(tasks.map((task) => [task.id, task]));
-		this.visibility = visibility;
 		this.taskResults = new Map();
+		if (!this.scene.isMapCutsceneActive) {
+			this.setVisibility(visibility);
+		}
+		this.draw();
+	}
+
+	revealPaths(result: TaskCompletionResult) {
+		const reveal = this.createPathReveal(result);
+		this.pathReveal = reveal;
+		this.updateEditor();
+		if (reveal.length === 0) {
+			this.finishPathReveal(reveal);
+			return;
+		}
+
+		this.updatePathReveal(reveal);
+		reveal.tween = this.scene.tweens.add({
+			targets: reveal,
+			distance: reveal.length,
+			duration: reveal.length / MAP_PATH_REVEAL_SPEED * 1000,
+			ease: "Sine.InOut",
+			onUpdate: () => this.updatePathReveal(reveal),
+			onComplete: () => this.finishPathReveal(reveal),
+		});
+		reveal.tween.setTimeScale(this.pathRevealSpeed);
+	}
+
+	private createPathReveal(result: TaskCompletionResult): PathRevealState {
+		const sections = new Set(result.unlockedEdges.map(({ source, target }) => this.getPathSection(source, target)));
+		const children = new Map<number, MapPathSection[]>();
+		const targets = new Set<number>();
+		for (const section of sections) {
+			if (!section) { continue; }
+			const outgoing = children.get(section.source) ?? [];
+			outgoing.push(section);
+			children.set(section.source, outgoing);
+			targets.add(section.target);
+		}
+
+		const reveal: PathRevealState = {
+			distance: 0,
+			length: 0,
+			sections: [],
+			nodeDistances: new Map(result.unlockedNodeIds.map((id) => [id, 0])),
+		};
+		const visit = (nodeId: number, distance: number) => {
+			if (reveal.nodeDistances.has(nodeId)) { reveal.nodeDistances.set(nodeId, distance); }
+			reveal.length = Math.max(reveal.length, distance);
+			for (const section of children.get(nodeId) ?? []) {
+				reveal.sections.push({ section, startDistance: distance });
+				visit(section.target, distance + section.length);
+			}
+		};
+		// Each newly visible subtree starts at its leaves, including prerequisite unlocks elsewhere
+		for (const source of children.keys()) {
+			if (!targets.has(source)) { visit(source, 0); }
+		}
+		return reveal;
+	}
+
+	private updatePathReveal(reveal: PathRevealState) {
+		for (const { section, startDistance } of reveal.sections) {
+			const key = `${section.source}:${section.target}`;
+			if (reveal.distance >= startDistance + section.length) {
+				const targets = this.visibility.edges.get(section.source) ?? new Set<number>();
+				targets.add(section.target);
+				this.visibility.edges.set(section.source, targets);
+				this.revealedDistances.delete(key);
+			} else {
+				const distance = Phaser.Math.Clamp(reveal.distance - startDistance, 0, section.length);
+				this.revealedDistances.set(key, distance);
+			}
+		}
+
+		const reached: number[] = [];
+		for (const [nodeId, distance] of reveal.nodeDistances) {
+			if (reveal.distance >= distance && !this.visibility.nodes.has(nodeId)) {
+				this.visibility.nodes.add(nodeId);
+				reached.push(nodeId);
+			}
+		}
+
+		this.draw();
+
+		for (const nodeId of reached) {
+			this.emit("pathNodeReached", nodeId);
+		}
+		this.emit("pathRevealProgress", reveal.distance);
+	}
+
+	private finishPathReveal(reveal: PathRevealState) {
+		reveal.distance = reveal.length;
+		this.updatePathReveal(reveal);
+		this.pathReveal = undefined;
+		this.revealedDistances.clear();
+		this.updateEditor();
+		this.draw();
+		this.emit("pathRevealComplete");
+	}
+
+	setPathRevealSpeed(speed: number) {
+		this.pathRevealSpeed = Math.max(1, speed);
+		this.pathReveal?.tween?.setTimeScale(this.pathRevealSpeed);
+	}
+
+	private stopPathReveal() {
+		this.pathReveal?.tween?.remove();
+		this.pathReveal = undefined;
+	}
+
+	private setVisibility(visibility: MapVisibility) {
+		this.visibility = {
+			nodes: new Set(visibility.nodes),
+			edges: new Map([...visibility.edges].map(([source, targets]) => [source, new Set(targets)])),
+		};
+		this.revealedDistances.clear();
+	}
+
+	clearPathReveals(visibility: MapVisibility) {
+		if (!this.scene || this.isDestroyed) { return; }
+		this.stopPathReveal();
+		this.pathRevealSpeed = 1;
+		this.setVisibility(visibility);
+		this.updateEditor();
 		this.draw();
 	}
 
@@ -630,7 +756,7 @@ export class MapPaths extends Phaser.GameObjects.Container {
 	}
 
 	onClick(pointer: Phaser.Input.Pointer) {
-		if (this.isEditing || this.scene.anyModalOpen) { return; }
+		if (this.isEditing || this.scene.anyModalOpen || this.scene.isMapCutsceneActive) { return; }
 		const node = this.nodes.find(node => node.visible && this.tasks.has(node.id) &&
 			node.getBounds().contains(pointer.x, pointer.y));
 		if (!node) { return; }
@@ -643,7 +769,7 @@ export class MapPaths extends Phaser.GameObjects.Container {
 		const height = bubbleHeight * gameState.qualityScale;
 		for (const node of this.nodes) {
 			const hasManualTask = Boolean(node.properties.items?.length || node.properties.reward?.length);
-			const showTask = this.isEditing ? node.primary && hasManualTask : this.tasks.has(node.id);
+			const showTask = this.isEditing ? node.primary && hasManualTask : node.revealed && this.tasks.has(node.id);
 			if (!showTask ||
 				node.x + node.displayWidth / 2 < 0 || node.x - node.displayWidth / 2 > this.scene.W ||
 				node.y + node.displayHeight / 2 < 0 || node.y - node.displayHeight / 2 > this.scene.H) {
@@ -684,25 +810,27 @@ export class MapPaths extends Phaser.GameObjects.Container {
 		const tileSize = this.cameraTileSize;
 		this.graphics.lineStyle(PATH_WIDTH * tileSize, 0xffffff, 1);
 		this.chains.forEach((chain) => {
-			if (
-				!this.isInView(chain.bounds) ||
-				(!this.isEditing &&
-					chain.sections.some(
-						(section) =>
-							!this.visibility.edges.get(section.source)?.has(section.target),
-					))
-			) {
-				return;
-			}
+			if (!this.isInView(chain.bounds)) { return; }
 
 			this.graphics.beginPath();
-			const start = chain.sections[0].points[0];
-			this.graphics.moveTo(
-				(start.x - this.cameraLeft) * tileSize,
-				(start.y - this.cameraTop) * tileSize,
-			);
+			let drawing = false;
 			for (const section of chain.sections) {
-				this.drawPathSection(section, section.length);
+				const distance = this.isEditing || this.visibility.edges.get(section.source)?.has(section.target)
+					? section.length
+					: this.revealedDistances.get(`${section.source}:${section.target}`) ?? 0;
+				if (distance <= 0) {
+					drawing = false;
+					continue;
+				}
+				if (!drawing) {
+					const start = section.points[0];
+					this.graphics.moveTo(
+						(start.x - this.cameraLeft) * tileSize,
+						(start.y - this.cameraTop) * tileSize,
+					);
+				}
+				this.drawPathSection(section, distance);
+				drawing = distance >= section.length;
 			}
 			this.graphics.strokePath();
 		});
@@ -1002,5 +1130,17 @@ export class MapPaths extends Phaser.GameObjects.Container {
 			this.emit("pathsChanged", this.lastState);
 			this.updateDirtyStatus();
 		}
+	}
+
+	destroy(fromScene?: boolean) {
+		if (!this.scene) { return; }
+		this.stopPathReveal();
+		this.editorDisposed = true;
+		this.scene.input.keyboard?.off("keydown", this.onEditorKeyDown, this);
+		this.scene.input.keyboard?.off("keyup", this.onEditorKeyUp, this);
+		this.scene.events.off(Phaser.Scenes.Events.POST_UPDATE, this.updateEditor, this);
+		this.editor?.destroy();
+		this.editor = undefined;
+		super.destroy(fromScene);
 	}
 }

@@ -23,7 +23,6 @@ export class TaskModal extends Modal {
 	private itemBoxes: ItemCell[] = [];
 	private rewardBoxes: ItemCell[] = [];
 	private actionButton: TaskActionButton;
-	private taskReady = false;
 	private layoutBounds?: Phaser.Geom.Rectangle;
 	private layoutUnit = 1;
 
@@ -99,7 +98,7 @@ export class TaskModal extends Modal {
 			) {
 				return;
 			}
-			this.emit(this.taskReady ? "button" : "play", this.taskId);
+			this.emit("button", this.taskId);
 		});
 		this.content.add(this.actionButton);
 	}
@@ -179,12 +178,12 @@ export class TaskModal extends Modal {
 	}
 
 	updateTask(result?: TaskCheckResult) {
-		this.taskReady = result?.success ?? false;
-		const itemsColor = this.taskReady ? COLOR.PANEL_SUCCESS : COLOR.PANEL;
+		const taskReady = result?.success ?? false;
+		const itemsColor = taskReady ? COLOR.PANEL_SUCCESS : COLOR.PANEL;
 		this.itemsBackground.setColor(itemsColor);
 		this.itemsLabel.setStroke(colorToString(itemsColor), 2 * this.layoutUnit);
-		this.actionButton.setText(this.taskReady ? "Complete" : "Merge");
-		this.actionButton.setReady(this.taskReady);
+		this.actionButton.setText(taskReady ? "Complete" : "Merge");
+		this.actionButton.setReady(taskReady);
 		this.itemBoxes.forEach((box, index) =>
 			box.setCount(result?.count[index] ?? 0),
 		);

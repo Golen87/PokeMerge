@@ -4,7 +4,7 @@ import { MapPaths } from "./MapPaths";
 import type { SaveState } from "./MapPathsData";
 import { MapTerrain } from "./MapTerrain";
 import type { Task, TaskCheckResult, TaskId } from "../tasks";
-import type { MapVisibility } from "./TaskManager";
+import type { MapVisibility, TaskCompletionResult } from "./TaskManager";
 
 // https://github.com/huderlem/porymap
 // https://github.com/pret/pokefirered/blob/master/data/maps/ViridianForest/map.json
@@ -80,6 +80,9 @@ export class Map extends Phaser.GameObjects.Container {
 		this.paths = new MapPaths(scene, initialPaths);
 		this.paths.on("showTask", (taskId: TaskId) => this.emit("showTask", taskId));
 		this.paths.on("pathsChanged", (state: SaveState) => this.emit("pathsChanged", state));
+		this.paths.on("pathNodeReached", (nodeId: number) => this.emit("pathNodeReached", nodeId));
+		this.paths.on("pathRevealProgress", (distance: number) => this.emit("pathRevealProgress", distance));
+		this.paths.on("pathRevealComplete", () => this.emit("pathRevealComplete"));
 		this.add(this.paths);
 
 		this.overlay.setInteractive({ useHandCursor: true });
@@ -96,6 +99,18 @@ export class Map extends Phaser.GameObjects.Container {
 
 	updateTasks(tasks: Task[], visibility: MapVisibility) {
 		this.paths.updateTasks(tasks, visibility);
+	}
+
+	revealPaths(result: TaskCompletionResult) {
+		this.paths.revealPaths(result);
+	}
+
+	setCutsceneSpeed(speed: number) {
+		this.paths.setPathRevealSpeed(speed);
+	}
+
+	clearPathReveals(visibility: MapVisibility) {
+		this.paths.clearPathReveals(visibility);
 	}
 
 	visualizeTasks(result: ReadonlyMap<TaskId, TaskCheckResult>) {
