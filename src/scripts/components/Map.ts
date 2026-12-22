@@ -30,6 +30,9 @@ export class Map extends Phaser.GameObjects.Container {
 	private cameraSmoothX: number;
 	private cameraSmoothY: number;
 
+	private followedNodeId?: number;
+	private cutsceneSpeed = 1;
+
 	private dragStartX: number;
 	private dragStartY: number;
 	private navigationEnabled = true;
@@ -81,7 +84,10 @@ export class Map extends Phaser.GameObjects.Container {
 		this.paths.on("showTask", (taskId: TaskId) => this.emit("showTask", taskId));
 		this.paths.on("pathsChanged", (state: SaveState) => this.emit("pathsChanged", state));
 		this.paths.on("pathNodeReached", (nodeId: number) => this.emit("pathNodeReached", nodeId));
-		this.paths.on("pathRevealProgress", (distance: number) => this.emit("pathRevealProgress", distance));
+		this.paths.on("pathRevealProgress", (distance: number) => {
+			this.updateCameraFollow();
+			this.emit("pathRevealProgress", distance);
+		});
 		this.paths.on("pathRevealComplete", () => this.emit("pathRevealComplete"));
 		this.add(this.paths);
 
@@ -101,15 +107,19 @@ export class Map extends Phaser.GameObjects.Container {
 		this.paths.updateTasks(tasks, visibility);
 	}
 
-	revealPaths(result: TaskCompletionResult) {
+	revealPaths(result: TaskCompletionResult, followedNodeId?: number) {
+		this.followedNodeId = followedNodeId;
 		this.paths.revealPaths(result);
 	}
 
 	setCutsceneSpeed(speed: number) {
+		this.cutsceneSpeed = Math.max(1, speed);
 		this.paths.setPathRevealSpeed(speed);
 	}
 
 	clearPathReveals(visibility: MapVisibility) {
+		this.followedNodeId = undefined;
+		this.cutsceneSpeed = 1;
 		this.paths.clearPathReveals(visibility);
 	}
 
@@ -145,9 +155,13 @@ export class Map extends Phaser.GameObjects.Container {
 
 	update(time: number, delta: number) {
 		this.updateKeyboardPan(delta);
-		let needsRedraw = false;
-		const lerpFactor = 1 - Math.pow(1 - 0.2, (delta * 60) / 1000);
 
+		const goSlow = this.scene.isMapCutsceneActive || this.scene.anyModalOpen;
+		const smoothing = goSlow ? 0.1 : 0.2;
+		const speed = this.scene.isMapCutsceneActive ? this.cutsceneSpeed : 1;
+		const lerpFactor = 1 - Math.pow(1 - smoothing, (delta * speed * 60) / 1000);
+
+		let needsRedraw = false;
 		const distance = Phaser.Math.Distance.Between(
 			this.cameraSmoothX,
 			this.cameraSmoothY,
@@ -363,6 +377,15 @@ export class Map extends Phaser.GameObjects.Container {
 			this.cameraSmoothY = this.cameraTargetY;
 		}
 		this.drawMap();
+	}
+
+	private updateCameraFollow() {
+		if (this.followedNodeId === undefined) { return; }
+		const position = this.paths.getPathRevealPosition(this.followedNodeId);
+		if (position) {
+			this.cameraTargetX = position.x;
+			this.cameraTargetY = position.y;
+		}
 	}
 
 	private zoomCamera(scaleFactor: number, centerX: number, centerY: number) {

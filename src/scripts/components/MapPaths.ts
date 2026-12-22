@@ -650,6 +650,16 @@ export class MapPaths extends Phaser.GameObjects.Container {
 		reveal.tween.setTimeScale(this.pathRevealSpeed);
 	}
 
+	getPathRevealPosition(nodeId: number): Phaser.Math.Vector2 | undefined {
+		if (!this.pathReveal) { return; }
+		const path = this.pathReveal.sections.find(({ section }) => section.target === nodeId);
+		if (!path) { return; }
+		if (this.pathReveal.distance < path.startDistance) {
+			return this.getPathRevealPosition(path.section.source);
+		}
+		return this.getSectionPosition(path.section, this.pathReveal.distance - path.startDistance);
+	}
+
 	private createPathReveal(result: TaskCompletionResult): PathRevealState {
 		const sections = new Set(result.unlockedEdges.map(({ source, target }) => this.getPathSection(source, target)));
 		const children = new Map<number, MapPathSection[]>();

@@ -10,7 +10,7 @@ export const MAP_CUTSCENE_DELAYS = { // Milliseconds between sequence steps
 	start: 500,
 	afterPathReveal: 500,
 };
-export const MAP_PATH_REVEAL_SPEED = 12; // Tiles per second before easing
+export const MAP_PATH_REVEAL_SPEED = 6; // Tiles per second before easing
 
 // Main grid size
 export const GRID_COLUMNS = 7;

@@ -33,6 +33,7 @@ import { setBeforeClose } from "@/utils/neu";
 interface CutsceneState {
 	speed: number;
 	sequence?: Phaser.Tweens.TweenChain;
+	followedNodeId?: number;
 }
 
 export class GameScene extends BaseScene {
@@ -393,8 +394,15 @@ export class GameScene extends BaseScene {
 
 	private showTask(taskId: TaskId) {
 		if (this.resetting || this.isMapCutsceneActive || this.state != "map" || this.anyModalOpen) { return; }
+
 		const task = this.task.getCurrentTasks().find(task => task.id === taskId);
 		if (!task) { return; }
+
+		const node = this.task.getTaskNode(taskId);
+		if (node) {
+			this.map.panCameraTo(node.x + 0.5, node.y + 0.5);
+		}
+
 		this.taskModal.setTask(task, this.mainGrid.checkTask(task));
 		this.taskModal.open();
 	}
@@ -460,6 +468,12 @@ export class GameScene extends BaseScene {
 	}
 
 	private playMapCutscene(cutscene: CutsceneState, result: TaskCompletionResult) {
+		// TODO: Find "main" path and follow that instead
+		const destinations = result.unlockedNodeIds.filter((nodeId) => this.task.isNodeTaskActive(nodeId));
+		cutscene.followedNodeId = destinations.length > 0 ?
+			Phaser.Math.RND.pick(destinations)
+			: undefined;
+
 		const sequence = this.tweens.chain({
 			targets: { progress: 0 },
 			tweens: [
@@ -471,7 +485,7 @@ export class GameScene extends BaseScene {
 						if (this.currentCutscene !== cutscene) { return; }
 						// MapPaths resumes after revealing paths
 						sequence.pause();
-						this.map.revealPaths(result);
+						this.map.revealPaths(result, cutscene.followedNodeId);
 					},
 				},
 				{
