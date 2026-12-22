@@ -171,7 +171,7 @@ export class Map extends Phaser.GameObjects.Container {
 		if (!keys) return;
 
 		const focused = document.activeElement;
-		if (!this.navigationEnabled || !this.visible || this.scene.anyModalOpen ||
+		if (!this.navigationEnabled || !this.visible || this.scene.anyModalOpen || this.scene.isMapCutsceneActive ||
 			!this.scene.input.keyboard?.isActive() || Object.keys(this.activePointers).length > 0 ||
 			(focused instanceof HTMLElement &&
 				focused.closest("input, textarea, select, button, summary, [contenteditable]"))) {
@@ -197,14 +197,18 @@ export class Map extends Phaser.GameObjects.Container {
 		this.overlay.input!.enabled = enabled;
 		this.paths.setEditingEnabled(enabled);
 		if (!enabled) {
-			this.activePointers = {};
-			this.clickStart = undefined;
-			this.pinchStartDistance = 0;
+			this.cancelPointerGesture();
 		}
 	}
 
+	cancelPointerGesture() {
+		this.activePointers = {};
+		this.clickStart = undefined;
+		this.pinchStartDistance = 0;
+	}
+
 	onPointerDown(pointer: Phaser.Input.Pointer) {
-		if (!this.navigationEnabled || this.scene.anyModalOpen) return;
+		if (!this.navigationEnabled || this.scene.anyModalOpen || this.scene.isMapCutsceneActive) return;
 
 		// Check for Ctrl+Click to add node before clearing selection
 		if (this.paths.isEditing && (pointer.event as MouseEvent).ctrlKey) {
@@ -246,7 +250,7 @@ export class Map extends Phaser.GameObjects.Container {
 	}
 
 	onPointerMove(pointer: Phaser.Input.Pointer) {
-		if (!this.navigationEnabled || this.scene.anyModalOpen) return;
+		if (!this.navigationEnabled || this.scene.anyModalOpen || this.scene.isMapCutsceneActive) return;
 		if (this.clickStart && Phaser.Math.Distance.Between(
 			pointer.x, pointer.y, this.clickStart.x, this.clickStart.y) >= 8) {
 			this.clickStart = undefined;
@@ -307,6 +311,11 @@ export class Map extends Phaser.GameObjects.Container {
 	}
 
 	onPointerUp(pointer: Phaser.Input.Pointer) {
+		if (this.scene.isMapCutsceneActive) {
+			this.cancelPointerGesture();
+			return;
+		}
+
 		const clicked = this.navigationEnabled && this.visible && !this.scene.anyModalOpen &&
 			this.activePointers[pointer.id] && this.clickStart &&
 			Phaser.Math.Distance.Between(pointer.x, pointer.y, this.clickStart.x, this.clickStart.y) < 8;
@@ -373,7 +382,7 @@ export class Map extends Phaser.GameObjects.Container {
 		deltaX: number,
 		deltaY: number
 	) => {
-		if (!this.navigationEnabled || this.scene.anyModalOpen) return;
+		if (!this.navigationEnabled || this.scene.anyModalOpen || this.scene.isMapCutsceneActive) return;
 
 		const scaleFactor = 1 - deltaY * 0.001;
 		this.zoomCamera(scaleFactor, pointer.x, pointer.y);

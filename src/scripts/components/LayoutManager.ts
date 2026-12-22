@@ -167,6 +167,9 @@ export class LayoutManager extends Phaser.GameObjects.Graphics {
 					false
 			  );
 
+		// The top and bottom cutscene bars
+		const barHeight = screenHeight * 0.1;
+
 		// The central grid board
 		const grid = this.newRect(
 			game.left,
@@ -220,6 +223,7 @@ export class LayoutManager extends Phaser.GameObjects.Graphics {
 			grid,
 			info,
 			modal,
+			barHeight,
 
 			cellSize: (grid.width - 4 * this.unit) / GRID_COLUMNS,
 			unit: this.unit,

@@ -50,4 +50,5 @@ export const DEPTH = {
 	MAP_FRONT: 300,
 	MAP_NAVIGATION: 301,
 	MODAL: 400,
+	CUTSCENE: 500,
 };

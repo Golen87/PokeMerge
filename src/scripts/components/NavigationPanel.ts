@@ -37,6 +37,8 @@ export class NavigationPanel extends Phaser.GameObjects.Container {
 	private hintTween: Phaser.Tweens.Tween;
 	private hintAnimation: number;
 
+	private cutsceneProgress = 0;
+
 	constructor(scene: GameScene) {
 		super(scene, 0, 0);
 		this.scene = scene;
@@ -221,6 +223,15 @@ export class NavigationPanel extends Phaser.GameObjects.Container {
 				rect.width/2.5 * (this.mapActive ? 1.5 : 1)
 			);
 		});
+
+		this.setCutsceneProgress(this.cutsceneProgress);
+	}
+
+	setCutsceneProgress(progress: number) {
+		if (!this.scene || this.isDestroyed) { return; }
+		this.cutsceneProgress = progress;
+		this.y = 0.25 * this.height * progress;
+		this.setAlpha(1 - progress);
 	}
 
 	update(time, delta) {
@@ -363,8 +374,8 @@ export class NavigationPanel extends Phaser.GameObjects.Container {
 
 	getQueueItemPosition(): { x: number, y: number } {
 		return {
-			x: this.queueButton.x,
-			y: this.queueButton.y
+			x: this.x + this.queueButton.x,
+			y: this.y + this.queueButton.y
 		};
 	}
 

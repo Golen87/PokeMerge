@@ -17,6 +17,7 @@ import { SettingsModal } from "../components/SettingsModal";
 import { TaskListModal } from "../components/TaskListModal";
 import { TaskModal } from "../components/TaskModal";
 import { ItemDetailsModal } from "../components/ItemDetailsModal";
+import { CutsceneOverlay } from "../components/CutsceneOverlay";
 
 import { LayoutManager } from "../components/LayoutManager";
 import { ParticleManager } from "../components/particles/ParticleManager";
@@ -28,6 +29,10 @@ import { gameState, type CollectionResource } from "../GameState";
 import type { GameComponentSnapshot, OptionsState, SavedGameState } from "../save";
 import pathData from "../assets/paths";
 import { setBeforeClose } from "@/utils/neu";
+
+interface CutsceneState {
+	speed: number;
+}
 
 export class GameScene extends BaseScene {
 	private state?: "grid" | "inventory" | "map";
@@ -41,6 +46,9 @@ export class GameScene extends BaseScene {
 	private mapBlur: BlurPostFilter;
 	private mapBackground?: Phaser.GameObjects.RenderTexture;
 	private mapOverlay: Phaser.GameObjects.Rectangle;
+
+	private cutsceneOverlay: CutsceneOverlay;
+	private currentCutscene?: CutsceneState;
 
 	public task: TaskManager;
 	public layout: LayoutManager;
@@ -282,6 +290,11 @@ export class GameScene extends BaseScene {
 			this.activeGrid.selected = undefined;
 		});
 
+		this.cutsceneOverlay = new CutsceneOverlay(this);
+		this.cutsceneOverlay.on("progress", (progress: number) => {
+			this.navigationPanel.setCutsceneProgress(progress);
+		});
+
 		const resize = () => this.onScreenResize();
 		addEventListener("resize", resize);
 		this.renderer.on(Phaser.Renderer.Events.RESTORE_WEBGL, this.updateMapAppearance, this);
@@ -293,6 +306,8 @@ export class GameScene extends BaseScene {
 			this.events.off(Phaser.Scenes.Events.DESTROY, cleanup);
 			void gameState.dispose();
 			this.ready = false;
+			this.clearMapCutscene();
+			this.cutsceneOverlay.destroy();
 			for (const grid of this.grids.values()) { grid.autoMerges.destroy(); }
 			this.particles.destroy();
 			removeEventListener("resize", resize);
@@ -390,7 +405,7 @@ export class GameScene extends BaseScene {
 	}
 
 	private showTask(taskId: TaskId) {
-		if (this.resetting || this.state != "map" || this.anyModalOpen) { return; }
+		if (this.resetting || this.isMapCutsceneActive || this.state != "map" || this.anyModalOpen) { return; }
 		const task = this.task.getCurrentTasks().find(task => task.id === taskId);
 		if (!task) { return; }
 		this.taskModal.setTask(task, this.mainGrid.checkTask(task));
@@ -426,10 +441,47 @@ export class GameScene extends BaseScene {
 		return result;
 	}
 
+	get isMapCutsceneActive() {
+		return this.currentCutscene !== undefined;
+	}
+
+	get mapCutsceneSpeed() {
+		return this.currentCutscene?.speed ?? 1;
+	}
+
+	setMapCutsceneSpeed(speed: number) {
+		if (!this.currentCutscene) { return; }
+		this.currentCutscene.speed = speed;
+		this.cutsceneOverlay.setSpeed(speed);
+	}
+
+	private beginMapCutscene(): CutsceneState | undefined {
+		if (!this.ready || this.resetting || this.state != "map" || this.isMapCutsceneActive) { return; }
+		this.currentCutscene = { speed: 1 };
+		this.map.cancelPointerGesture();
+		this.cutsceneOverlay.setSpeed(1);
+		this.cutsceneOverlay.setShown(true);
+		return this.currentCutscene;
+	}
+
+	private endMapCutscene(cutscene: CutsceneState) {
+		// A delayed completion after reset must not end a newer sequence.
+		if (this.currentCutscene !== cutscene) { return; }
+
+		this.currentCutscene = undefined;
+		this.cutsceneOverlay.setShown(false);
+	}
+
+	private clearMapCutscene() {
+		this.currentCutscene = undefined;
+		this.cutsceneOverlay.clear();
+	}
+
 	private async resetGame() {
 		if (this.resetting) { return; }
 		this.resetting = true;
 		this.input.enabled = false;
+		this.clearMapCutscene();
 		for (const grid of this.grids.values()) { grid.autoMerges.clear("reset"); }
 		try {
 			await gameState.reset(() => {
@@ -482,6 +534,7 @@ export class GameScene extends BaseScene {
 		this.inventoryGrid.onScreenResize(bounds.grid, bounds.unit);
 		this.map.onScreenResize(this.W, this.H);
 		this.mapOverlay.setSize(this.W, this.H);
+		this.cutsceneOverlay.onScreenResize(this.W, this.H, bounds.barHeight);
 		this.updateMapAppearance();
 
 		this.statusPanel.onScreenResize(bounds.status, bounds.unit);
