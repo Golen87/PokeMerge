@@ -263,6 +263,11 @@ export class GameScene extends BaseScene {
 		this.map.on("pathsChanged", (state: SaveState) => {
 			this.task.setMapPaths(state)
 		});
+		this.map.on("pathNodeReached", (nodeId: number) => {
+			if (this.currentCutscene) {
+				this.spawnMapNodeRing(nodeId);
+			}
+		});
 		this.map.on("pathRevealComplete", () => {
 			this.currentCutscene?.sequence?.resume();
 		});
@@ -446,10 +451,6 @@ export class GameScene extends BaseScene {
 		return this.currentCutscene !== undefined;
 	}
 
-	get mapCutsceneSpeed() {
-		return this.currentCutscene?.speed ?? 1;
-	}
-
 	setMapCutsceneSpeed(speed: number) {
 		if (!this.currentCutscene) { return; }
 		this.currentCutscene.speed = speed;
@@ -480,6 +481,14 @@ export class GameScene extends BaseScene {
 				{
 					progress: 1,
 					delay: MAP_CUTSCENE_DELAYS.start,
+					duration: MAP_CUTSCENE_DELAYS.beforePathReveal,
+					onStart: () => {
+						if (this.currentCutscene !== cutscene) { return; }
+						this.spawnMapNodeRing(result.completedNodeId);
+					},
+				},
+				{
+					progress: 2,
 					duration: 0,
 					onStart: () => {
 						if (this.currentCutscene !== cutscene) { return; }
@@ -489,7 +498,7 @@ export class GameScene extends BaseScene {
 					},
 				},
 				{
-					progress: 2,
+					progress: 3,
 					delay: MAP_CUTSCENE_DELAYS.afterPathReveal,
 					duration: 0,
 				},
@@ -498,6 +507,20 @@ export class GameScene extends BaseScene {
 		});
 		cutscene.sequence = sequence;
 		sequence.setTimeScale(cutscene.speed);
+	}
+
+	private spawnMapNodeRing(nodeId: number) {
+		const position = this.map.getNodeScreenPosition(nodeId);
+		if (!position) { return; }
+
+		const size = 30 * this.layout.unit;
+		this.particles.spawnRing({
+			x: position.x,
+			y: position.y,
+			radius: 0.9 * size,
+			thickness: 0.04 * size,
+			duration: 600,
+		});
 	}
 
 	private endMapCutscene(cutscene: CutsceneState) {

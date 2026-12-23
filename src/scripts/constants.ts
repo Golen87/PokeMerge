@@ -8,7 +8,8 @@ export const MAP_PATHS_SAVE_URL = "/__map-editor/paths";
 // Map cutscenes
 export const MAP_CUTSCENE_DELAYS = { // Milliseconds between sequence steps
 	start: 500,
-	afterPathReveal: 500,
+	beforePathReveal: 600,
+	afterPathReveal: 600,
 };
 export const MAP_PATH_REVEAL_SPEED = 6; // Tiles per second before easing
 
@@ -55,7 +56,8 @@ export const DEPTH = {
 	RAISED_ITEM_BOLTS: 130,
 	EFFECTS: 200,
 	MAP_FRONT: 300,
-	MAP_NAVIGATION: 301,
+	RINGS: 301,
+	MAP_NAVIGATION: 302,
 	MODAL: 400,
 	CUTSCENE: 500,
 };

@@ -235,7 +235,6 @@ export class MapPaths extends Phaser.GameObjects.Container {
 
 	private revealedDistances = new Map<string, number>();
 	private pathReveal?: PathRevealState;
-	private pathRevealSpeed = 1;
 
 	// Keep undo snapshots independent of the imported JSON and live edges.
 	private history: SaveState[] = [];
@@ -629,6 +628,16 @@ export class MapPaths extends Phaser.GameObjects.Container {
 		this.draw();
 	}
 
+	getNodePosition(nodeId: number): Phaser.Math.Vector2 | undefined {
+		const node = this.nodes.find((node) => node.id === nodeId);
+		if (node?.visible) {
+			return new Phaser.Math.Vector2(
+				node.worldX + 0.5,
+				node.worldY + 0.5
+			);
+		}
+	}
+
 	revealPaths(result: TaskCompletionResult) {
 		const reveal = this.createPathReveal(result);
 		this.pathReveal = reveal;
@@ -647,7 +656,6 @@ export class MapPaths extends Phaser.GameObjects.Container {
 			onUpdate: () => this.updatePathReveal(reveal),
 			onComplete: () => this.finishPathReveal(reveal),
 		});
-		reveal.tween.setTimeScale(this.pathRevealSpeed);
 	}
 
 	getPathRevealPosition(nodeId: number): Phaser.Math.Vector2 | undefined {
@@ -733,9 +741,8 @@ export class MapPaths extends Phaser.GameObjects.Container {
 		this.emit("pathRevealComplete");
 	}
 
-	setPathRevealSpeed(speed: number) {
-		this.pathRevealSpeed = Math.max(1, speed);
-		this.pathReveal?.tween?.setTimeScale(this.pathRevealSpeed);
+	setCutsceneSpeed(speed: number) {
+		this.pathReveal?.tween?.setTimeScale(Math.max(1, speed));
 	}
 
 	private stopPathReveal() {
@@ -754,7 +761,6 @@ export class MapPaths extends Phaser.GameObjects.Container {
 	clearPathReveals(visibility: MapVisibility) {
 		if (!this.scene || this.isDestroyed) { return; }
 		this.stopPathReveal();
-		this.pathRevealSpeed = 1;
 		this.setVisibility(visibility);
 		this.updateEditor();
 		this.draw();

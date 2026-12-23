@@ -107,6 +107,15 @@ export class Map extends Phaser.GameObjects.Container {
 		this.paths.updateTasks(tasks, visibility);
 	}
 
+	getNodeScreenPosition(nodeId: number): Phaser.Math.Vector2 | undefined {
+		const position = this.paths.getNodePosition(nodeId);
+		if (!position) { return; }
+		return new Phaser.Math.Vector2(
+			this.scene.CX + (position.x - this.cameraSmoothX) * this.tileSize,
+			this.scene.CY + (position.y - this.cameraSmoothY) * this.tileSize,
+		);
+	}
+
 	revealPaths(result: TaskCompletionResult, followedNodeId?: number) {
 		this.followedNodeId = followedNodeId;
 		this.paths.revealPaths(result);
@@ -114,7 +123,7 @@ export class Map extends Phaser.GameObjects.Container {
 
 	setCutsceneSpeed(speed: number) {
 		this.cutsceneSpeed = Math.max(1, speed);
-		this.paths.setPathRevealSpeed(speed);
+		this.paths.setCutsceneSpeed(speed);
 	}
 
 	clearPathReveals(visibility: MapVisibility) {
