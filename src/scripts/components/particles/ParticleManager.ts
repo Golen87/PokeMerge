@@ -17,9 +17,20 @@ interface CollectionParticle {
 	size: number;
 }
 
-interface GridRings {
-	graphics: Phaser.GameObjects.Graphics;
-	rings: { x: number; y: number; time: number }[];
+interface RingOptions {
+	x: number;
+	y: number;
+	radius: number;
+	thickness: number;
+	duration: number;
+	color?: number;
+	easing?: (progress: number) => number;
+}
+
+interface RingEffect extends RingOptions {
+	color: number;
+	easing: (progress: number) => number;
+	time: number;
 }
 
 interface SunHighlight {
@@ -34,7 +45,8 @@ export class ParticleManager extends Phaser.Events.EventEmitter {
 	private scene: Phaser.Scene;
 	private particles = new Set<CollectionParticle>();
 	private autoMergeEffects = new Map<ManagedAutoMergeEffect, { grid: Grid; targets: Item[] }>();
-	private gridRings = new Map<Grid, GridRings>();
+	private ringGraphics: Phaser.GameObjects.Graphics;
+	private rings: RingEffect[] = [];
 	private suns = new Set<SunHighlight>();
 	private disposed = false;
 	private particleSize;
@@ -54,6 +66,8 @@ export class ParticleManager extends Phaser.Events.EventEmitter {
 				});
 			}
 		}
+
+		this.ringGraphics = scene.add.graphics().setDepth(DEPTH.RINGS);
 	}
 
 	onScreenResize(cellSize: number) {
@@ -67,29 +81,18 @@ export class ParticleManager extends Phaser.Events.EventEmitter {
 	}
 
 	update(time: number) {
-		for (const [grid, effects] of this.gridRings) {
-			if (!grid.scene || !grid.visible) {
-				this.clearGrid(grid);
+		this.ringGraphics.clear();
+		for (let i = this.rings.length - 1; i >= 0; i--) {
+			const ring = this.rings[i];
+			const progress = Math.max(0, (time - ring.time) / ring.duration);
+			if (progress >= 1) {
+				this.rings.splice(i, 1);
 				continue;
 			}
-			const size = grid.scene.GRID_SIZE;
-			effects.graphics.clear();
-			for (let i = effects.rings.length - 1; i >= 0; i--) {
-				const ring = effects.rings[i];
-				const t = Math.max(0, (time - ring.time) / 300);
-				if (t > 1) {
-					effects.rings.splice(i, 1);
-					continue;
-				}
-				const radius = 0.9 * size * Phaser.Math.Easing.Cubic.Out(t);
-				const width = 0.15 * size * (1 - Phaser.Math.Easing.Sine.In(t));
-				effects.graphics.lineStyle(width, 0xFFFFFF);
-				effects.graphics.strokeCircle(grid.x + ring.x * size, grid.y + ring.y * size, radius + width);
-			}
-			if (!effects.rings.length) {
-				effects.graphics.destroy();
-				this.gridRings.delete(grid);
-			}
+			const radius = ring.radius * ring.easing(progress);
+			const thickness = ring.thickness * (1 - Phaser.Math.Easing.Sine.In(progress));
+			this.ringGraphics.lineStyle(thickness, ring.color);
+			this.ringGraphics.strokeCircle(ring.x, ring.y, radius + thickness);
 		}
 		for (const [effect, { grid }] of this.autoMergeEffects) {
 			if (!grid.scene || !grid.visible) { effect.destroy(); }
@@ -172,17 +175,17 @@ export class ParticleManager extends Phaser.Events.EventEmitter {
 		}
 	}
 
-	spawnRing(grid: Grid, x: number, y: number) {
-		if (this.disposed || !grid.scene || !grid.visible) { return; }
-		let effects = this.gridRings.get(grid);
-		if (!effects) {
-			effects = { graphics: this.scene.add.graphics().setDepth(DEPTH.EFFECTS), rings: [] };
-			this.gridRings.set(grid, effects);
-		}
-		// Store offsets in cell units so a resize follows the board, even after
-		// the item that triggered the ring has already been consumed.
-		const size = grid.scene.GRID_SIZE;
-		effects.rings.push({ x: (x - grid.x) / size, y: (y - grid.y) / size, time: this.scene.time.now });
+	spawnRing({
+		x,
+		y,
+		radius,
+		thickness,
+		duration,
+		color = 0xFFFFFF,
+		easing = Phaser.Math.Easing.Cubic.Out,
+	}: RingOptions) {
+		if (this.disposed) { return; }
+		this.rings.push({ x, y, radius, thickness, duration, color, easing, time: this.scene.time.now });
 	}
 
 	createConnection(
@@ -202,8 +205,6 @@ export class ParticleManager extends Phaser.Events.EventEmitter {
 	/** Quiet board cleanup must not affect effects or resource deliveries elsewhere. */
 	clearGrid(grid: Grid) {
 		this.clearSun(grid);
-		this.gridRings.get(grid)?.graphics.destroy();
-		this.gridRings.delete(grid);
 		for (const [effect, scope] of this.autoMergeEffects) {
 			if (scope.grid == grid) { effect.destroy(); }
 		}
@@ -290,8 +291,8 @@ export class ParticleManager extends Phaser.Events.EventEmitter {
 		}
 		this.suns.clear();
 		for (const effect of this.autoMergeEffects.keys()) { effect.destroy(); }
-		for (const effects of this.gridRings.values()) { effects.graphics.destroy(); }
-		this.gridRings.clear();
+		this.rings.length = 0;
+		if (!this.ringGraphics.isDestroyed) { this.ringGraphics.clear(); }
 		for (const particle of this.particles) {
 			particle.tween.remove();
 			particle.sprite.destroy();
@@ -303,6 +304,7 @@ export class ParticleManager extends Phaser.Events.EventEmitter {
 		if (this.disposed) { return; }
 		this.disposed = true;
 		this.clear();
+		if (!this.ringGraphics.isDestroyed) { this.ringGraphics.destroy(); }
 		super.destroy();
 	}
 }

@@ -419,7 +419,7 @@ export class Grid extends Phaser.GameObjects.Container {
 				if (collectible) {
 					const slot = item.slot;
 
-					this.scene.particles.spawnRing(this, item.x, item.y);
+					this.spawnRing(item.x, item.y);
 					this.items.delete(item.slot.toKey());
 					item.destroy();
 					this.dirty();
@@ -609,9 +609,21 @@ export class Grid extends Phaser.GameObjects.Container {
 	rechargeSelected() {
 		if (this.selected?.itemData.generator) {
 			this.selected.forceRecharge();
-			this.scene.particles.spawnRing(this, this.selected.x, this.selected.y);
+			this.spawnRing(this.selected.x, this.selected.y);
 			this.dirty();
 		}
+	}
+
+	private spawnRing(x: number, y: number) {
+		if (!this.visible) { return; }
+		const size = this.scene.GRID_SIZE;
+		this.scene.particles.spawnRing({
+			x,
+			y,
+			radius: 0.9 * size,
+			thickness: 0.15 * size,
+			duration: 300
+		});
 	}
 
 	openSight(spot: Slot) {
@@ -800,7 +812,7 @@ export class Grid extends Phaser.GameObjects.Container {
 		}
 		occupant.destroy();
 		item.startMergeAnimation();
-		this.scene.particles.spawnRing(this, manual ? item.x : effectX, manual ? item.y : effectY);
+		this.spawnRing(manual ? item.x : effectX, manual ? item.y : effectY);
 		this.openSight(newSlot);
 
 		const audioRate = 1.0 + (item.tier - 2) / Math.max(1, itemData[item.category].length - 2);
@@ -997,7 +1009,7 @@ export class Grid extends Phaser.GameObjects.Container {
 			for (let j = 0; j < (task.items[i].amount || 1); j++) {
 				let item = items[i][j];
 
-				this.scene.particles.spawnRing(this, item.x, item.y);
+				this.spawnRing(item.x, item.y);
 				this.items.delete(item.slot.toKey());
 				item.destroy();
 				if (this.selected == item) {
