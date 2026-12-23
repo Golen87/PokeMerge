@@ -33,6 +33,7 @@ export class NavigationPanel extends Phaser.GameObjects.Container {
 	private queueCountPill: RoundRectangle;
 	private queueCount: Phaser.GameObjects.Text;
 	private visibleQueueCount = 0;
+	private pendingQueueItems = 0;
 
 	private hintTween: Phaser.Tweens.Tween;
 	private hintAnimation: number;
@@ -349,9 +350,25 @@ export class NavigationPanel extends Phaser.GameObjects.Container {
 		});
 	}
 
+	deferQueueCollection(amount: number) {
+		this.pendingQueueItems += amount;
+	}
+
+	collectQueueItem() {
+		if (this.pendingQueueItems <= 0) { return; }
+		this.pendingQueueItems--;
+		this.updateQueue();
+	}
+
+	clearQueueCollections() {
+		this.pendingQueueItems = 0;
+		this.updateQueue();
+	}
+
 	private updateQueue() {
-		const item = gameState.nextQueuedItem;
-		const count = gameState.queuedItemCount;
+		if (!this.scene || this.isDestroyed) { return; }
+		const count = Math.max(0, gameState.queuedItemCount - this.pendingQueueItems);
+		const item = count > 0 ? gameState.nextQueuedItem : undefined;
 		const added = count > this.visibleQueueCount;
 		this.visibleQueueCount = count;
 		this.queueCountPill.setVisible(count >= 2);

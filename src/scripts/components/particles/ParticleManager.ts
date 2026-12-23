@@ -1,7 +1,9 @@
 import { DEPTH } from "../../constants";
 import type { CollectionResource } from "../../GameState";
+import type { Item as ItemReference } from "../../items/ItemData";
 import type { Grid } from "../Grid";
 import type { Item } from "../Item";
+import { ItemImage } from "../ItemImage";
 import { SunEffect } from "../SunEffect";
 import type { AutoMergeEffect, ManagedAutoMergeEffect } from "./AutoMergeEffect";
 import { createConnectionEffect } from "./ConnectionEffect";
@@ -11,10 +13,27 @@ const COLLECTION_TEXTURES: Record<CollectionResource, string> = {
 	experience: "experience_spin",
 };
 
+interface CollectionOptions {
+	source: CollectionResource | ItemReference;
+	count: number;
+	position: Phaser.Types.Math.Vector2Like;
+	getTarget: () => Phaser.Types.Math.Vector2Like;
+	onArrival: () => void;
+	duration?: number;
+	durationVariation?: number;
+	burstDuration?: number;
+	burstDurationVariation?: number;
+	burstRadius?: number;
+	burstRadiusVariation?: number;
+	easing?: (progress: number) => number;
+	burstEasing?: (progress: number) => number;
+}
+
 interface CollectionParticle {
-	sprite: Phaser.GameObjects.Sprite;
+	sprite: Phaser.GameObjects.Sprite | ItemImage;
 	tween: Phaser.Tweens.Tween;
 	size: number;
+	refresh: () => void;
 }
 
 interface RingOptions {
@@ -50,8 +69,8 @@ export class ParticleManager extends Phaser.Events.EventEmitter {
 	private rings: RingEffect[] = [];
 	private suns = new Set<SunHighlight>();
 	private disposed = false;
+	private cellSize: number;
 	private particleSize;
-	private burstRadius;
 
 	constructor(scene: Phaser.Scene) {
 		super();
@@ -72,11 +91,15 @@ export class ParticleManager extends Phaser.Events.EventEmitter {
 	}
 
 	onScreenResize(cellSize: number) {
+		this.cellSize = cellSize;
 		this.particleSize = 0.4 * cellSize;
-		this.burstRadius = 1.0 * cellSize;
 		for (const particle of this.particles) {
-			const size = this.particleSize * particle.size;
-			particle.sprite.setDisplaySize(size, size);
+			if (particle.sprite instanceof ItemImage) {
+				particle.sprite.resize(cellSize);
+			} else {
+				const size = this.particleSize * particle.size;
+				particle.sprite.setDisplaySize(size, size);
+			}
 		}
 		this.update(this.scene.time.now);
 	}
@@ -123,6 +146,10 @@ export class ParticleManager extends Phaser.Events.EventEmitter {
 				sun.effect.destroy();
 				this.suns.delete(sun);
 			}
+		}
+		// Refresh collection flights for layout and target changes
+		for (const particle of this.particles) {
+			particle.refresh();
 		}
 	}
 
@@ -222,61 +249,83 @@ export class ParticleManager extends Phaser.Events.EventEmitter {
 		}
 	}
 
-	spawnCollectParticles(
-		resource: CollectionResource,
-		count: number,
-		position: Phaser.Types.Math.Vector2Like,
-		getTarget: () => Phaser.Types.Math.Vector2Like,
-		onArrival: () => void,
-	) {
+	spawnCollectParticles({
+		source,
+		count,
+		position,
+		getTarget,
+		onArrival,
+		duration = 1250,
+		durationVariation = 350,
+		burstDuration = 500,
+		burstDurationVariation = 100,
+		burstRadius = 1,
+		burstRadiusVariation = 0.5,
+		easing = Phaser.Math.Easing.Expo.In,
+		burstEasing = Phaser.Math.Easing.Sine.Out,
+	}: CollectionOptions) {
 		if (this.disposed) { return; }
-		const texture = COLLECTION_TEXTURES[resource];
 		const originX = position.x / this.scene.scale.width;
 		const originY = position.y / this.scene.scale.height;
 
 		for (let i = 0; i < count; i++) {
 			const angle = Phaser.Math.FloatBetween(0, 2 * Math.PI);
-			const radius = this.burstRadius * Phaser.Math.FloatBetween(0.5, 1.5);
-			const burstX = originX + (Math.cos(angle) * radius) / this.scene.scale.width;
-			const burstY = originY + (Math.sin(angle) * radius) / this.scene.scale.height;
-			const burstDuration = Phaser.Math.FloatBetween(0.3, 0.5);
-			const size = Phaser.Math.FloatBetween(1, 1.25);
+			const radius = Math.max(0, Phaser.Math.FloatBetween(
+				burstRadius - burstRadiusVariation,
+				burstRadius + burstRadiusVariation,
+			));
+			const burstX = Math.cos(angle) * radius;
+			const burstY = Math.sin(angle) * radius;
+			const burstTime = Math.max(1, Phaser.Math.FloatBetween(
+				burstDuration - burstDurationVariation,
+				burstDuration + burstDurationVariation,
+			));
+			const flightDuration = Math.max(1, Phaser.Math.FloatBetween(
+				duration - durationVariation,
+				duration + durationVariation,
+			));
+			const size = typeof source == "string" ? Phaser.Math.FloatBetween(1, 1.25) : 1;
 
-			const sprite = this.scene.add.sprite(position.x, position.y, texture);
-			sprite.setDepth(DEPTH.EFFECTS);
-			sprite.setDisplaySize(this.particleSize * size, this.particleSize * size);
+			let sprite: Phaser.GameObjects.Sprite | ItemImage;
+			if (typeof source == "string") {
+				const texture = COLLECTION_TEXTURES[source];
+				sprite = this.scene.add.sprite(position.x, position.y, texture);
+				sprite.setDepth(DEPTH.EFFECTS);
+				sprite.setDisplaySize(this.particleSize * size, this.particleSize * size);
+				sprite.play({ key: texture, randomFrame: true });
+			} else {
+				// Use the board's item sizing and atlas frames, independently of map zoom.
+				sprite = new ItemImage(this.scene, position.x, position.y, this.cellSize);
+				sprite.setItem(source.category, source.tier);
+				sprite.setDepth(DEPTH.REWARD_FLIGHTS);
+			}
 			sprite.setAlpha(0);
-			sprite.play({ key: texture, randomFrame: true });
 
 			const motion = { progress: 0 };
 			const particle: CollectionParticle = {
 				sprite,
 				size,
+				refresh: () => {
+					const progress = motion.progress;
+					// Let the target pull build while the outward burst slows down.
+					const burst = burstEasing(Math.min(1, progress * flightDuration / burstTime));
+					const flight = easing(progress);
+					const x = originX * this.scene.scale.width + burstX * this.cellSize * burst;
+					const y = originY * this.scene.scale.height + burstY * this.cellSize * burst;
+					const target = getTarget();
+					sprite.setPosition(
+						Phaser.Math.Linear(x, target.x, flight),
+						Phaser.Math.Linear(y, target.y, flight),
+					);
+					sprite.setAlpha(
+						Math.min(1, progress / 0.05, (1 - progress) / 0.05),
+					);
+				},
 				tween: this.scene.tweens.add({
 					targets: motion,
 					progress: 1,
-					duration: Phaser.Math.Between(900, 1600),
+					duration: flightDuration,
 					ease: "Linear",
-					onUpdate: () => {
-						const progress = motion.progress;
-						const width = this.scene.scale.width;
-						const height = this.scene.scale.height;
-						// Let the target pull build while the outward burst slows down.
-						const burst = Phaser.Math.Easing.Sine.Out(
-							Math.min(1, progress / burstDuration),
-						);
-						const flight = Phaser.Math.Easing.Expo.In(progress);
-						const x = Phaser.Math.Linear(originX, burstX, burst) * width;
-						const y = Phaser.Math.Linear(originY, burstY, burst) * height;
-						const target = getTarget();
-						sprite.setPosition(
-							Phaser.Math.Linear(x, target.x, flight),
-							Phaser.Math.Linear(y, target.y, flight),
-						);
-						sprite.setAlpha(
-							Math.min(1, progress / 0.05, (1 - progress) / 0.05),
-						);
-					},
 					onComplete: () => {
 						this.particles.delete(particle);
 						sprite.destroy();

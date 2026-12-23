@@ -5,7 +5,7 @@ import { InventoryGrid } from "../components/InventoryGrid";
 import type { Item } from "../components/Item";
 import type { Slot } from "../components/Slot";
 import { TaskId, TaskManager } from "../components/TaskManager";
-import type { TaskCheckResult, TaskCompletionResult } from "../components/TaskManager";
+import type { TaskCheckResult, TaskCompletionResult, TaskItem } from "../components/TaskManager";
 import { Map } from "../components/Map";
 import type { SaveState } from "../components/MapPathsData";
 
@@ -32,6 +32,7 @@ import { setBeforeClose } from "@/utils/neu";
 
 interface CutsceneState {
 	speed: number;
+	rewards: TaskItem[];
 	sequence?: Phaser.Tweens.TweenChain;
 	followedNodeId?: number;
 }
@@ -388,13 +389,13 @@ export class GameScene extends BaseScene {
 		} else {
 			gameState.gainExperience(amount);
 		}
-		this.particles.spawnCollectParticles(
-			resource,
-			amount,
-			grid.toCoords(slot),
-			() => this.statusPanel.getCollectionTarget(resource),
-			() => this.statusPanel.collectParticle(resource),
-		);
+		this.particles.spawnCollectParticles({
+			source: resource,
+			count: amount,
+			position: grid.toCoords(slot),
+			getTarget: () => this.statusPanel.getCollectionTarget(resource),
+			onArrival: () => this.statusPanel.collectParticle(resource),
+		});
 	}
 
 	private showTask(taskId: TaskId) {
@@ -441,9 +442,13 @@ export class GameScene extends BaseScene {
 			} else if (!itemData[category]?.[tier - 1]) {
 				console.error(`Item not found: ${category}:${tier}`);
 			} else {
-				gameState.enqueueItem({ category, tier }, amount ?? 1);
+				const count = amount ?? 1;
+				this.navigationPanel.deferQueueCollection(count);
+				gameState.enqueueItem({ category, tier }, count);
+				cutscene.rewards.push({ category, tier, amount: count });
 			}
 		});
+		void gameState.save();
 		this.playMapCutscene(cutscene, result);
 	}
 
@@ -460,7 +465,7 @@ export class GameScene extends BaseScene {
 	}
 
 	private beginMapCutscene(): CutsceneState {
-		this.currentCutscene = { speed: 1 };
+		this.currentCutscene = { speed: 1, rewards: [] };
 		this.map.cancelPointerGesture();
 		this.cutsceneOverlay.setSpeed(1);
 		this.map.setCutsceneSpeed(1);
@@ -485,6 +490,7 @@ export class GameScene extends BaseScene {
 					onStart: () => {
 						if (this.currentCutscene !== cutscene) { return; }
 						this.spawnMapNodeRing(result.completedNodeId);
+						this.spawnMapRewardFlights(cutscene, result.completedNodeId);
 					},
 				},
 				{
@@ -524,6 +530,28 @@ export class GameScene extends BaseScene {
 		});
 	}
 
+	private spawnMapRewardFlights(cutscene: CutsceneState, nodeId: number) {
+		const position = this.map.getNodeScreenPosition(nodeId);
+		if (!position) {
+			this.navigationPanel.clearQueueCollections();
+			return;
+		}
+
+		for (const { category, tier, amount } of cutscene.rewards) {
+			this.particles.spawnCollectParticles({
+				source: { category, tier },
+				count: amount ?? 1,
+				position,
+				getTarget: () => this.navigationPanel.getQueueItemPosition(),
+				onArrival: () => this.navigationPanel.collectQueueItem(),
+				duration: 1200,
+				durationVariation: 100,
+				burstDurationVariation: 40,
+				burstRadiusVariation: 0.15,
+			});
+		}
+	}
+
 	private endMapCutscene(cutscene: CutsceneState) {
 		// A delayed completion after reset must not end a newer sequence.
 		if (this.currentCutscene !== cutscene) { return; }
@@ -539,6 +567,7 @@ export class GameScene extends BaseScene {
 		this.currentCutscene = undefined;
 		this.map.clearPathReveals(this.task.getMapVisibility());
 		this.cutsceneOverlay.clear();
+		this.navigationPanel.clearQueueCollections();
 	}
 
 	private async resetGame() {
