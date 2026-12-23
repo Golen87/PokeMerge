@@ -517,6 +517,7 @@ export class GameScene extends BaseScene {
 		this.particles.spawnRing({
 			x: position.x,
 			y: position.y,
+			getPosition: () => this.map.getNodeScreenPosition(nodeId) ?? position,
 			radius: 0.9 * size,
 			thickness: 0.04 * size,
 			duration: 600,

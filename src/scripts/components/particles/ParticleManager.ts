@@ -25,6 +25,7 @@ interface RingOptions {
 	duration: number;
 	color?: number;
 	easing?: (progress: number) => number;
+	getPosition?: () => Phaser.Types.Math.Vector2Like;
 }
 
 interface RingEffect extends RingOptions {
@@ -89,10 +90,11 @@ export class ParticleManager extends Phaser.Events.EventEmitter {
 				this.rings.splice(i, 1);
 				continue;
 			}
+			const position = ring.getPosition?.() ?? ring;
 			const radius = ring.radius * ring.easing(progress);
 			const thickness = ring.thickness * (1 - Phaser.Math.Easing.Sine.In(progress));
 			this.ringGraphics.lineStyle(thickness, ring.color);
-			this.ringGraphics.strokeCircle(ring.x, ring.y, radius + thickness);
+			this.ringGraphics.strokeCircle(position.x, position.y, radius + thickness);
 		}
 		for (const [effect, { grid }] of this.autoMergeEffects) {
 			if (!grid.scene || !grid.visible) { effect.destroy(); }
@@ -183,9 +185,10 @@ export class ParticleManager extends Phaser.Events.EventEmitter {
 		duration,
 		color = 0xFFFFFF,
 		easing = Phaser.Math.Easing.Cubic.Out,
+		getPosition,
 	}: RingOptions) {
 		if (this.disposed) { return; }
-		this.rings.push({ x, y, radius, thickness, duration, color, easing, time: this.scene.time.now });
+		this.rings.push({ x, y, radius, thickness, duration, color, easing, getPosition, time: this.scene.time.now });
 	}
 
 	createConnection(
