@@ -1,10 +1,10 @@
-import { GameScene } from "../scenes/GameScene";
-import { MapEntities } from "./MapEntities";
-import { MapPaths } from "./MapPaths";
-import type { SaveState } from "./MapPathsData";
-import { MapTerrain } from "./MapTerrain";
-import type { Task, TaskCheckResult, TaskId } from "../tasks";
-import type { MapVisibility, TaskCompletionResult } from "./TaskManager";
+import { GameScene } from "@/scripts/scenes/GameScene";
+import { MapEntities } from "@/scripts/map/MapEntities";
+import { MapPaths } from "@/scripts/map/MapPaths";
+import type { SaveState } from "@/scripts/map/MapPathsData";
+import { MapTerrain } from "@/scripts/map/MapTerrain";
+import type { Task, TaskCheckResult, TaskId } from "@/scripts/tasks";
+import type { MapVisibility, TaskCompletionResult } from "@/scripts/components/TaskManager";
 
 // https://github.com/huderlem/porymap
 // https://github.com/pret/pokefirered/blob/master/data/maps/ViridianForest/map.json

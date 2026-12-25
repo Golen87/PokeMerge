@@ -1,5 +1,5 @@
-import tiledMap from "../../assets/tiled/Map.json";
-import { entitiesAtlas } from "../assets/map";
+import tiledMap from "@/assets/tiled/Map.json";
+import { entitiesAtlas } from "@/scripts/assets/map";
 
 interface Property {
 	name: string;

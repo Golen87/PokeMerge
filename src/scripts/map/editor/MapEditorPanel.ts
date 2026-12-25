@@ -1,9 +1,9 @@
 import { createApp, reactive, type App } from "vue";
-import MapEditorPanelComponent from "./MapEditorPanel.vue";
-import type { NodeData, NodeProperties } from "./MapPathsData";
-import { MapTerrain } from "./MapTerrain";
-import type { TaskDifficulty, TaskSourceLevels } from "../tasks/generationConfig";
-import { createNodeTask } from "../tasks/generateTask";
+import MapEditorPanelComponent from "@/scripts/map/editor/MapEditorPanel.vue";
+import type { NodeData, NodeProperties } from "@/scripts/map/MapPathsData";
+import { MapTerrain } from "@/scripts/map/MapTerrain";
+import type { TaskDifficulty, TaskSourceLevels } from "@/scripts/tasks/generationConfig";
+import { createNodeTask } from "@/scripts/tasks/generateTask";
 
 export interface MapEditorPanelState {
 	visible: boolean;

@@ -1,8 +1,5 @@
 import pathData from "./paths.json";
-import {
-	normalizeNodeData,
-	type SaveState,
-} from "../components/MapPathsData";
+import { normalizeNodeData, type SaveState } from "@/scripts/map/MapPathsData";
 import { readTaskItems } from "../taskItems";
 import { itemData, type ItemCategory } from "../items";
 

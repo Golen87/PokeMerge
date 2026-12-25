@@ -1,5 +1,5 @@
 import { itemData, type ItemCategory } from "../items";
-import type { NodeData } from "../components/MapPathsData";
+import type { NodeData } from "@/scripts/map/MapPathsData";
 import { readTaskItems } from "../taskItems";
 import type { TaskDefinition, TaskItem } from "../tasks";
 import {

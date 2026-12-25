@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { itemData, type ItemCategory } from "../items";
-import type { TaskItem } from "../tasks";
+import { itemData, type ItemCategory } from "../../items";
+import type { TaskItem } from "../../tasks";
 
 const props = defineProps<{
 	label: string;

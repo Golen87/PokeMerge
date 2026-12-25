@@ -6,8 +6,8 @@ import type { Item } from "../items/Item";
 import type { Slot } from "../components/Slot";
 import { TaskId, TaskManager } from "../components/TaskManager";
 import type { TaskCheckResult, TaskCompletionResult, TaskItem } from "../components/TaskManager";
-import { Map } from "../components/Map";
-import type { SaveState } from "../components/MapPathsData";
+import { Map } from "@/scripts/map/Map";
+import type { SaveState } from "@/scripts/map/MapPathsData";
 
 import { StatusPanel } from "@/scripts/ui/hud/StatusPanel";
 import { ItemInfoPanel } from "@/scripts/ui/hud/ItemInfoPanel";

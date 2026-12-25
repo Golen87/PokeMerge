@@ -1,5 +1,5 @@
-import { createMap, mapTileset } from "../assets/map";
-import tiledMap from "../../assets/tiled/Map.json";
+import { createMap, mapTileset } from "@/scripts/assets/map";
+import tiledMap from "@/assets/tiled/Map.json";
 
 export class MapTerrain extends Phaser.GameObjects.Container {
 	private map: Phaser.Tilemaps.Tilemap;

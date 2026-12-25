@@ -1,10 +1,10 @@
 import { itemData, type ItemCategory } from "../items";
 import { GameScene } from "../scenes/GameScene";
 import { gameState } from "../GameState";
-import type { EdgeData, NodeData, SaveState } from "./MapPathsData";
+import type { EdgeData, NodeData, SaveState } from "@/scripts/map/MapPathsData";
 import { DEFAULT_TASK_TITLE, type Task, type TaskId, type TaskItem } from "../tasks";
 import { validateTaskItems } from "../taskItems";
-import { MapTerrain } from "./MapTerrain";
+import { MapTerrain } from "@/scripts/map/MapTerrain";
 
 export type { Task, TaskId, TaskItem, TaskReward, TaskCheckResult } from "../tasks";
 

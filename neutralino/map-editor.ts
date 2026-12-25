@@ -8,7 +8,7 @@ import {
 	stringifyPaths,
 	type EdgeData,
 	type SaveState,
-} from "../src/scripts/components/MapPathsData";
+} from "../src/scripts/map/MapPathsData";
 import type { TaskItem } from "../src/scripts/tasks";
 
 const MAX_BODY_BYTES = 1024 * 1024;

@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import type { MapEditorPanelState } from "./MapEditorPanel";
-import type { NodeProperties } from "./MapPathsData";
-import { DEFAULT_TASK_TITLE, type TaskItem } from "../tasks";
-import { taskItemCategories, taskRewardCategories } from "../taskItems";
-import { DEFAULT_EDITOR_TASK_LEVELS, TASK_SOURCE_CATEGORIES, getValidGeneratorLevels, getTaskSourceError, type TaskDifficulty, type TaskSourceLevels } from "../tasks/generationConfig";
+import type { NodeProperties } from "../MapPathsData";
+import { DEFAULT_TASK_TITLE, type TaskItem } from "../../tasks";
+import { taskItemCategories, taskRewardCategories } from "../../taskItems";
+import { DEFAULT_EDITOR_TASK_LEVELS, TASK_SOURCE_CATEGORIES, getValidGeneratorLevels, getTaskSourceError, type TaskDifficulty, type TaskSourceLevels } from "../../tasks/generationConfig";
 import MapEditorItems from "./MapEditorItems.vue";
 
 const props = defineProps<{

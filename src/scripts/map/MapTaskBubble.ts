@@ -1,9 +1,9 @@
-import { GameScene } from "../scenes/GameScene";
-import { COLOR } from "../constants";
-import { itemData } from "../items";
-import { colorToString } from "../utils";
-import { ItemCell } from "../items/ItemCell";
-import type { TaskId, TaskItem, TaskReward, TaskCheckResult } from "../tasks";
+import { GameScene } from "@/scripts/scenes/GameScene";
+import { COLOR } from "@/scripts/constants";
+import { itemData } from "@/scripts/items";
+import { colorToString } from "@/scripts/utils";
+import { ItemCell } from "@/scripts/items/ItemCell";
+import type { TaskId, TaskItem, TaskReward, TaskCheckResult } from "@/scripts/tasks";
 
 interface TaskBubbleData {
 	items?: TaskItem[];
