@@ -1,5 +1,5 @@
 import { FONT_FAMILY } from "../constants";
-import { OutlinedText } from "../components/OutlinedText";
+import { OutlinedText } from "@/scripts/ui/elements/OutlinedText";
 
 export enum Weights {
 	thin = "100",

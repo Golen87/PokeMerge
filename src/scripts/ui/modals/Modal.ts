@@ -1,6 +1,6 @@
-import { GameScene } from "../scenes/GameScene";
-import { RoundRectangle } from "./RoundRectangle";
-import { COLOR, DEPTH } from "../constants";
+import { GameScene } from "@/scripts/scenes/GameScene";
+import { RoundRectangle } from "@/scripts/ui/elements/RoundRectangle";
+import { COLOR, DEPTH } from "@/scripts/constants";
 
 export class Modal extends Phaser.GameObjects.Container {
 	public scene: GameScene;

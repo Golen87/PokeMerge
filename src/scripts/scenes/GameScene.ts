@@ -9,17 +9,17 @@ import type { TaskCheckResult, TaskCompletionResult, TaskItem } from "../compone
 import { Map } from "../components/Map";
 import type { SaveState } from "../components/MapPathsData";
 
-import { StatusPanel } from "../components/StatusPanel";
-import { ItemInfoPanel } from "../components/ItemInfoPanel";
-import { NavigationPanel } from "../components/NavigationPanel";
+import { StatusPanel } from "@/scripts/ui/hud/StatusPanel";
+import { ItemInfoPanel } from "@/scripts/ui/hud/ItemInfoPanel";
+import { NavigationPanel } from "@/scripts/ui/hud/NavigationPanel";
 
-import { SettingsModal } from "../components/SettingsModal";
-import { TaskListModal } from "../components/TaskListModal";
-import { TaskModal } from "../components/TaskModal";
-import { ItemDetailsModal } from "../components/ItemDetailsModal";
-import { CutsceneOverlay } from "../components/CutsceneOverlay";
+import { SettingsModal } from "@/scripts/ui/modals/SettingsModal";
+import { TaskListModal } from "@/scripts/ui/modals/TaskListModal";
+import { TaskModal } from "@/scripts/ui/modals/TaskModal";
+import { ItemDetailsModal } from "@/scripts/ui/modals/ItemDetailsModal";
+import { CutsceneOverlay } from "@/scripts/ui/CutsceneOverlay";
 
-import { LayoutManager } from "../components/LayoutManager";
+import { LayoutManager } from "@/scripts/ui/LayoutManager";
 import { ParticleManager } from "../components/particles/ParticleManager";
 import { COLOR, DEPTH, MAP_EDIT_MODE, MAP_CUTSCENE } from "../constants";
 import { BlurPostFilter } from "../pipelines/BlurPostFilter";

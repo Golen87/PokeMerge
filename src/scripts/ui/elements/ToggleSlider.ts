@@ -1,6 +1,6 @@
-import { BaseScene } from "../scenes/BaseScene";
-import { Slider } from "./Slider";
-import { COLOR } from "../constants";
+import { BaseScene } from "@/scripts/scenes/BaseScene";
+import { Slider } from "@/scripts/ui/elements/Slider";
+import { COLOR } from "@/scripts/constants";
 
 export class ToggleSlider extends Slider {
 	public scene: BaseScene;

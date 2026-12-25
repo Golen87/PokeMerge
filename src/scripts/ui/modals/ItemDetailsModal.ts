@@ -1,12 +1,12 @@
-import { GameScene } from "../scenes/GameScene";
-import { gameState } from "../GameState";
-import { Modal } from "./Modal";
-import { ItemCell } from "../items/ItemCell";
-import { itemData } from "../items";
-import type { ItemCategory } from "../items";
-import { itemCategoryDetails } from "../items/definitions/categoryDetails";
-import { COLOR } from "../constants";
-import { colorToString } from "../utils";
+import { GameScene } from "@/scripts/scenes/GameScene";
+import { gameState } from "@/scripts/GameState";
+import { Modal } from "@/scripts/ui/modals/Modal";
+import { ItemCell } from "@/scripts/items/ItemCell";
+import { itemData } from "@/scripts/items";
+import type { ItemCategory } from "@/scripts/items";
+import { itemCategoryDetails } from "@/scripts/items/definitions/categoryDetails";
+import { COLOR } from "@/scripts/constants";
+import { colorToString } from "@/scripts/utils";
 
 const COLUMNS = 4;
 

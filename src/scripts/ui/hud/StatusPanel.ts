@@ -1,11 +1,11 @@
-import { GameScene } from "../scenes/GameScene";
-import { gameState, getExperienceRequirement } from "../GameState";
-import type { CollectionResource } from "../GameState";
-import { Button } from "./Button";
-import { RoundRectangle } from "./RoundRectangle";
-import { ExperienceBar } from "./ExperienceBar";
-import { COLOR } from "../constants";
-import { pulseText } from "../utils";
+import { GameScene } from "@/scripts/scenes/GameScene";
+import { gameState, getExperienceRequirement } from "@/scripts/GameState";
+import type { CollectionResource } from "@/scripts/GameState";
+import { Button } from "@/scripts/ui/elements/Button";
+import { RoundRectangle } from "@/scripts/ui/elements/RoundRectangle";
+import { ExperienceBar } from "@/scripts/ui/hud/ExperienceBar";
+import { COLOR } from "@/scripts/constants";
+import { pulseText } from "@/scripts/utils";
 
 export class StatusPanel extends Phaser.GameObjects.Container {
 	public scene: GameScene;

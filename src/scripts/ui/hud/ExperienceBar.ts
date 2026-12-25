@@ -1,8 +1,8 @@
-import { GameScene } from "../scenes/GameScene";
-import { Button } from "./Button";
-import { RoundRectangle } from "./RoundRectangle";
-import { colorToString, pulseText } from "../utils";
-import { COLOR } from "../constants";
+import { GameScene } from "@/scripts/scenes/GameScene";
+import { Button } from "@/scripts/ui/elements/Button";
+import { RoundRectangle } from "@/scripts/ui/elements/RoundRectangle";
+import { colorToString, pulseText } from "@/scripts/utils";
+import { COLOR } from "@/scripts/constants";
 
 export class ExperienceBar extends Button {
 	public scene: GameScene;

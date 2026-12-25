@@ -1,12 +1,12 @@
-import { GameScene } from "../scenes/GameScene";
-import { Button } from "./Button";
-import { RoundRectangle } from "./RoundRectangle";
-import { ItemCell } from "../items/ItemCell";
-import { TaskActionButton } from "./TaskActionButton";
-import { itemData } from "../items";
-import { colorToString } from "../utils";
-import { COLOR } from "../constants";
-import { Task, TaskId } from "./TaskManager";
+import { GameScene } from "@/scripts/scenes/GameScene";
+import { Button } from "@/scripts/ui/elements/Button";
+import { RoundRectangle } from "@/scripts/ui/elements/RoundRectangle";
+import { ItemCell } from "@/scripts/items/ItemCell";
+import { TaskActionButton } from "@/scripts/ui/elements/TaskActionButton";
+import { itemData } from "@/scripts/items";
+import { colorToString } from "@/scripts/utils";
+import { COLOR } from "@/scripts/constants";
+import { Task, TaskId } from "@/scripts/components/TaskManager";
 
 export class TaskBox extends Button {
 	public scene: GameScene;

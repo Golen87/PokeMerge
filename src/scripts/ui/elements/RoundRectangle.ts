@@ -1,4 +1,4 @@
-import { BaseScene } from "../scenes/BaseScene";
+import { BaseScene } from "@/scripts/scenes/BaseScene";
 
 const TEXTURE_KEY = "round_rectangle";
 const TEXTURE_RADIUS = 128;

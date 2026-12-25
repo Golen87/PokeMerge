@@ -2,7 +2,7 @@ import { GameScene } from "../scenes/GameScene";
 import { gameState } from "../GameState";
 import { COLOR, MAP_EDIT_MODE, MAP_PATHS_SAVE_URL, MAP_PATH_REVEAL_SPEED } from "../constants";
 import { MapTaskBubble } from "./MapTaskBubble";
-import { Button } from "./Button";
+import { Button } from "@/scripts/ui/elements/Button";
 import type { MapEditorPanel } from "./MapEditorPanel";
 import type { Task, TaskCheckResult, TaskId } from "../tasks";
 import type { MapVisibility, TaskCompletionResult } from "./TaskManager";

@@ -1,6 +1,6 @@
 import { GameScene } from "../scenes/GameScene";
 import { Item } from "../items/Item";
-import { RoundRectangle } from "./RoundRectangle";
+import { RoundRectangle } from "@/scripts/ui/elements/RoundRectangle";
 import { randInt } from "../utils";
 import type { GridState } from "../save";
 import { itemData } from "../items";

@@ -1,11 +1,11 @@
-import { GameScene } from "../scenes/GameScene";
-import { gameState } from "../GameState";
-import { Item } from "../items/Item";
-import { itemData } from "../items";
-import { RoundRectangle } from "./RoundRectangle";
-import { ItemCell } from "../items/ItemCell";
-import { WideButton } from "./WideButton";
-import { COLOR } from "../constants";
+import { GameScene } from "@/scripts/scenes/GameScene";
+import { gameState } from "@/scripts/GameState";
+import { Item } from "@/scripts/items/Item";
+import { itemData } from "@/scripts/items";
+import { RoundRectangle } from "@/scripts/ui/elements/RoundRectangle";
+import { ItemCell } from "@/scripts/items/ItemCell";
+import { WideButton } from "@/scripts/ui/elements/WideButton";
+import { COLOR } from "@/scripts/constants";
 
 export class ItemInfoPanel extends Phaser.GameObjects.Container {
 	public scene: GameScene;

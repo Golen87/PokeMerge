@@ -1,6 +1,6 @@
-import { BaseScene } from "../scenes/BaseScene";
-import { RoundRectangle } from "./RoundRectangle";
-import { COLOR } from "../constants";
+import { BaseScene } from "@/scripts/scenes/BaseScene";
+import { RoundRectangle } from "@/scripts/ui/elements/RoundRectangle";
+import { COLOR } from "@/scripts/constants";
 
 export class Slider extends Phaser.GameObjects.Container {
 	public scene: BaseScene;

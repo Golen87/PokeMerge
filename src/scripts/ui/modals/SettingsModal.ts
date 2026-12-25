@@ -1,10 +1,10 @@
-import { GameScene } from "../scenes/GameScene";
-import { gameState, QUALITY_SCALES } from "../GameState";
-import { Modal } from "./Modal";
-import { COLOR } from "../constants";
+import { GameScene } from "@/scripts/scenes/GameScene";
+import { gameState, QUALITY_SCALES } from "@/scripts/GameState";
+import { Modal } from "@/scripts/ui/modals/Modal";
+import { COLOR } from "@/scripts/constants";
 
-import { WideButton } from "./WideButton";
-import { ToggleSlider } from "./ToggleSlider";
+import { WideButton } from "@/scripts/ui/elements/WideButton";
+import { ToggleSlider } from "@/scripts/ui/elements/ToggleSlider";
 
 const PADDING = 2; // Multi-line text gets cut off. Padding solves this visual bug.
 

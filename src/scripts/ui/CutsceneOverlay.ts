@@ -1,5 +1,5 @@
-import type { BaseScene } from "../scenes/BaseScene";
-import { DEPTH } from "../constants";
+import type { BaseScene } from "@/scripts/scenes/BaseScene";
+import { DEPTH } from "@/scripts/constants";
 
 export class CutsceneOverlay extends Phaser.GameObjects.Container {
 	public scene: BaseScene;

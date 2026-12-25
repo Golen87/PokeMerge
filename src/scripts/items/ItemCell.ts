@@ -1,5 +1,5 @@
 import { GameScene } from "../scenes/GameScene";
-import { Button } from "../components/Button";
+import { Button } from "@/scripts/ui/elements/Button";
 import { ItemImage } from "./ItemImage";
 import type ItemData from "./ItemData";
 import type { ItemCategory } from ".";

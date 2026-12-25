@@ -1,8 +1,8 @@
-import { COLOR } from "../constants";
-import { BaseScene } from "../scenes/BaseScene";
-import { colorToString, interpolateColor } from "../utils";
-import { RoundRectangle } from "./RoundRectangle";
-import { WideButton } from "./WideButton";
+import { COLOR } from "@/scripts/constants";
+import { BaseScene } from "@/scripts/scenes/BaseScene";
+import { colorToString, interpolateColor } from "@/scripts/utils";
+import { RoundRectangle } from "@/scripts/ui/elements/RoundRectangle";
+import { WideButton } from "@/scripts/ui/elements/WideButton";
 
 export class TaskActionButton extends WideButton {
 	private outline: RoundRectangle;

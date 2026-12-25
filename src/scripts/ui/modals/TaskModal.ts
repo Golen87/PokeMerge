@@ -1,12 +1,12 @@
-import { GameScene } from "../scenes/GameScene";
-import { COLOR } from "../constants";
-import { itemData } from "../items";
-import { Modal } from "./Modal";
-import { RoundRectangle } from "./RoundRectangle";
-import { TaskActionButton } from "./TaskActionButton";
-import { ItemCell } from "../items/ItemCell";
-import type { Task, TaskCheckResult, TaskId, TaskReward } from "./TaskManager";
-import { colorToString } from "../utils";
+import { GameScene } from "@/scripts/scenes/GameScene";
+import { COLOR } from "@/scripts/constants";
+import { itemData } from "@/scripts/items";
+import { Modal } from "@/scripts/ui/modals/Modal";
+import { RoundRectangle } from "@/scripts/ui/elements/RoundRectangle";
+import { TaskActionButton } from "@/scripts/ui/elements/TaskActionButton";
+import { ItemCell } from "@/scripts/items/ItemCell";
+import type { Task, TaskCheckResult, TaskId, TaskReward } from "@/scripts/components/TaskManager";
+import { colorToString } from "@/scripts/utils";
 
 const COLUMNS = 3;
 

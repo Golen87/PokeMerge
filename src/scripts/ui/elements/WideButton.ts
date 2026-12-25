@@ -1,7 +1,7 @@
-import { BaseScene } from "../scenes/BaseScene";
-import { Button } from "./Button";
-import { RoundRectangle } from "./RoundRectangle";
-import { colorToString } from "../utils";
+import { BaseScene } from "@/scripts/scenes/BaseScene";
+import { Button } from "@/scripts/ui/elements/Button";
+import { RoundRectangle } from "@/scripts/ui/elements/RoundRectangle";
+import { colorToString } from "@/scripts/utils";
 
 export class WideButton extends Button {
 	public scene: BaseScene;

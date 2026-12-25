@@ -1,5 +1,5 @@
-import { GameScene } from "../scenes/GameScene";
-import { GRID_COLUMNS, GRID_ROWS } from "../constants";
+import { GameScene } from "@/scripts/scenes/GameScene";
+import { GRID_COLUMNS, GRID_ROWS } from "@/scripts/constants";
 
 export enum LayoutMode {
 	PORTRAIT,

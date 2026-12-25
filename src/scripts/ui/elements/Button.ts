@@ -1,4 +1,4 @@
-import { BaseScene } from "../scenes/BaseScene";
+import { BaseScene } from "@/scripts/scenes/BaseScene";
 
 export class Button extends Phaser.GameObjects.Container {
 	public scene: BaseScene;
