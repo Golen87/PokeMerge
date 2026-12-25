@@ -89,7 +89,7 @@ export class CutsceneOverlay extends Phaser.GameObjects.Container {
 		this.transition = this.scene.tweens.add({
 			targets: this,
 			progress: shown ? 1 : 0,
-			duration: 300,
+			duration: 500,
 			ease: "Sine.InOut",
 			onStart: () => this.updateBars(),
 			onUpdate: () => this.updateBars(),

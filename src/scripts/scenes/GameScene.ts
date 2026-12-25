@@ -265,9 +265,11 @@ export class GameScene extends BaseScene {
 		this.map.on("pathsChanged", (state: SaveState) => {
 			this.task.setMapPaths(state)
 		});
-		this.map.on("pathNodeReached", (nodeId: number) => {
+		this.map.on("pathNodeReached", (nodeId: number, primary: boolean) => {
 			if (this.currentCutscene) {
-				this.spawnMapNodeRing(nodeId);
+				if (primary) {
+					this.spawnMapNodeRing(nodeId);
+				}
 				if (nodeId === this.currentCutscene.followedNodeId) {
 					this.arriveMapCutscene(this.currentCutscene);
 				}

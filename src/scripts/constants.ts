@@ -5,12 +5,12 @@ export const LOAD_SAVED_GAME = true;
 export const MAP_EDIT_MODE = false;
 export const MAP_PATHS_SAVE_URL = "/__map-editor/paths";
 
-// Cutscene delays in ms
+// Cutscene timing in ms
 export const MAP_CUTSCENE = {
 	start: 500,
 	rewardCollection: 1200,
 	beforePathReveal: 600,
-	afterPathReveal: 600,
+	afterPathReveal: 800,
 };
 export const MAP_PATH_REVEAL_SPEED = 6; // Tiles per second
 

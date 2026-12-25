@@ -36,6 +36,8 @@ class PathNode extends Button {
 	private background: Phaser.GameObjects.Image;
 	private icon: Phaser.GameObjects.Image;
 	private readonly hitArea = new Phaser.Geom.Circle();
+	private animatedScale?: number;
+	private scaleTween?: Phaser.Tweens.Tween;
 
 	// transform params used to map between world and screen during drag
 	private cameraLeft = 0;
@@ -205,7 +207,31 @@ class PathNode extends Button {
 		this.setSize(nodeSize, nodeSize);
 		this.hitArea.setTo(nodeSize / 2, nodeSize / 2, size * hitAreaScale / 2);
 
-		this.updateAppearance(nodeSize);
+		this.updateAppearance(size * (this.animatedScale ?? this.getNodeScale()));
+	}
+
+	public animateAppear() {
+		this.clearScaleTween();
+		this.animatedScale = 0;
+		this.setTileSize(this.cameraTileSize);
+		this.scaleTween = this.scene.tweens.add({
+			targets: this,
+			animatedScale: this.getNodeScale(),
+			duration: 400,
+			ease: "Back.Out",
+			onUpdate: () => this.setTileSize(this.cameraTileSize),
+			onComplete: () => {
+				this.scaleTween = undefined;
+				this.animatedScale = undefined;
+				this.setTileSize(this.cameraTileSize);
+			},
+		});
+	}
+
+	public clearScaleTween() {
+		this.scaleTween?.remove();
+		this.scaleTween = undefined;
+		this.animatedScale = undefined;
 	}
 
 	private getNodeScale() {
@@ -222,7 +248,7 @@ class PathNode extends Button {
 		const hidden = this.primary && this.hidden && !completed;
 		const showIcon = this.primary && !completed;
 
-		this.background.setTexture(completed ? "cell" : "circle");
+		this.background.setTexture("circle");
 		this.background.setDisplaySize(nodeSize, nodeSize);
 		this.background.setVisible(!hidden);
 		this.background.setAlpha(showIcon ? 0.75 : 1.0);
@@ -238,6 +264,12 @@ class PathNode extends Button {
 		if (this.input && this.input.draggable !== editing) {
 			this.scene.input.setDraggable(this, editing);
 		}
+	}
+
+	destroy(fromScene?: boolean) {
+		if (!this.scene) { return; }
+		this.clearScaleTween();
+		super.destroy(fromScene);
 	}
 }
 
@@ -705,8 +737,9 @@ export class MapPaths extends Phaser.GameObjects.Container {
 
 	completeNode(nodeId: number) {
 		const node = this.nodes.find((node) => node.id === nodeId);
-		if (node) {
+		if (node && !node.completed) {
 			node.completed = true;
+			node.animateAppear();
 			this.draw();
 		}
 	}
@@ -798,18 +831,23 @@ export class MapPaths extends Phaser.GameObjects.Container {
 			}
 		}
 
-		const reached: number[] = [];
+		const reached: PathNode[] = [];
 		for (const [nodeId, distance] of reveal.nodeDistances) {
 			if (reveal.distance >= distance && !this.visibility.nodes.has(nodeId)) {
 				this.visibility.nodes.add(nodeId);
-				reached.push(nodeId);
+				const node = this.nodes.find((node) => node.id === nodeId);
+				if (node) {
+					node.revealed = true;
+					node.animateAppear();
+					reached.push(node);
+				}
 			}
 		}
 
 		this.draw();
 
-		for (const nodeId of reached) {
-			this.emit("pathNodeReached", nodeId);
+		for (const node of reached) {
+			this.emit("pathNodeReached", node.id, node.primary);
 		}
 		this.emit("pathRevealProgress", reveal.distance);
 	}
@@ -844,6 +882,7 @@ export class MapPaths extends Phaser.GameObjects.Container {
 	clearPathReveals(visibility: MapVisibility) {
 		if (!this.scene || this.isDestroyed) { return; }
 		this.stopPathReveal();
+		this.nodes.forEach((node) => node.clearScaleTween());
 		this.setVisibility(visibility);
 		this.updateEditor();
 		this.draw();

@@ -82,7 +82,7 @@ export class Map extends Phaser.GameObjects.Container {
 		this.paths = new MapPaths(scene, initialPaths);
 		this.paths.on("showTask", (taskId: TaskId) => this.emit("showTask", taskId));
 		this.paths.on("pathsChanged", (state: SaveState) => this.emit("pathsChanged", state));
-		this.paths.on("pathNodeReached", (nodeId: number) => this.emit("pathNodeReached", nodeId));
+		this.paths.on("pathNodeReached", (nodeId: number, primary: boolean) => this.emit("pathNodeReached", nodeId, primary));
 		this.paths.on("pathRevealProgress", (distance: number) => {
 			this.updateCameraFollow();
 			this.emit("pathRevealProgress", distance);
