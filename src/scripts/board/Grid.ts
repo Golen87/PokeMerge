@@ -1,20 +1,20 @@
-import { GameScene } from "../scenes/GameScene";
-import { Item } from "../items/Item";
+import { GameScene } from "@/scripts/scenes/GameScene";
+import { Item } from "@/scripts/items/Item";
 import { RoundRectangle } from "@/scripts/ui/elements/RoundRectangle";
-import { randInt } from "../utils";
-import type { GridState } from "../save";
-import { itemData } from "../items";
-import type { ItemCategory } from "../items";
-import { GRID_COLUMNS, GRID_ROWS, COLOR, DEPTH } from "../constants";
-import { Task } from "./TaskManager";
-import type { TaskCheckResult } from "./TaskManager";
-import { canMergePair, findMergePair } from "./MergeSearch";
-import type { MergePair, MergeSearchContext, MergeSearchOptions } from "./MergeSearch";
-import { getMergeRewards } from "./MergeRewards";
-import type { Item as ItemReference } from "../items/ItemData";
-import { AutoMergeController } from "./AutoMergeController";
-import { Slot } from "./Slot";
-import type { SlotKey } from "./Slot";
+import { randInt } from "@/scripts/utils";
+import type { GridState } from "@/scripts/save";
+import { itemData } from "@/scripts/items";
+import type { ItemCategory } from "@/scripts/items";
+import { GRID_COLUMNS, GRID_ROWS, COLOR, DEPTH } from "@/scripts/constants";
+import { Task } from "@/scripts/components/TaskManager";
+import type { TaskCheckResult } from "@/scripts/components/TaskManager";
+import { canMergePair, findMergePair } from "@/scripts/board/merging/MergeSearch";
+import type { MergePair, MergeSearchContext, MergeSearchOptions } from "@/scripts/board/merging/MergeSearch";
+import { getMergeRewards } from "@/scripts/board/merging/MergeRewards";
+import type { Item as ItemReference } from "@/scripts/items/ItemData";
+import { AutoMergeController } from "@/scripts/board/merging/AutoMergeController";
+import { Slot } from "@/scripts/board/Slot";
+import type { SlotKey } from "@/scripts/board/Slot";
 
 
 interface GridHintMove {

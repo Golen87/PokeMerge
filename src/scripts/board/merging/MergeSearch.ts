@@ -1,6 +1,6 @@
-import type { Item } from "../items/Item";
-import type { Slot } from "./Slot";
-import type { Task } from "./TaskManager";
+import type { Item } from "@/scripts/items/Item";
+import type { Slot } from "@/scripts/board/Slot";
+import type { Task } from "@/scripts/components/TaskManager";
 
 /** Merge inputs, with the first item moving into the second item's slot. */
 export interface MergePair {

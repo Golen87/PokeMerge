@@ -1,4 +1,4 @@
-import type { Item } from "../items/ItemData";
+import type { Item } from "@/scripts/items/ItemData";
 
 /** Determines extra drops from the input category and tier, before upgrading. */
 export function getMergeRewards(input: Item): Item[] {

@@ -6,8 +6,8 @@ import { COLOR, DEPTH } from "../constants";
 import ItemData from "./ItemData";
 import { ItemImage } from "./ItemImage";
 import { TimerIndicator } from "./TimerIndicator";
-import type { Grid } from "../components/Grid";
-import { Slot } from "../components/Slot";
+import type { Grid } from "@/scripts/board/Grid";
+import { Slot } from "@/scripts/board/Slot";
 import { createAbilityBehavior } from "./abilities";
 import type { AbilityBehavior } from "./abilities";
 

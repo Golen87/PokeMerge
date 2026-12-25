@@ -1,6 +1,6 @@
-import { GameScene } from "../scenes/GameScene";
-import { Grid } from "./Grid";
-import { GRID_COLUMNS, GRID_ROWS } from "../constants";
+import { GameScene } from "@/scripts/scenes/GameScene";
+import { Grid } from "@/scripts/board/Grid";
+import { GRID_COLUMNS, GRID_ROWS } from "@/scripts/constants";
 
 export class InventoryGrid extends Grid {
 	constructor(scene: GameScene, x: number, y: number) {

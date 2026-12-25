@@ -1,5 +1,5 @@
-import type { AutoMergeJob } from "../../components/AutoMergeController";
-import type { Grid } from "../../components/Grid";
+import type { AutoMergeJob } from "@/scripts/board/merging/AutoMergeController";
+import type { Grid } from "@/scripts/board/Grid";
 import type { Item } from "../Item";
 import type { AutoMergeEffect } from "../../components/particles/AutoMergeEffect";
 import { AuraEffect } from "../../components/particles/AuraEffect";

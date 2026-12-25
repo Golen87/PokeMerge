@@ -1,7 +1,7 @@
 import { DEPTH } from "../../constants";
 import type { CollectionResource } from "../../GameState";
 import type { Item as ItemReference } from "../../items/ItemData";
-import type { Grid } from "../Grid";
+import type { Grid } from "@/scripts/board/Grid";
 import type { Item } from "../../items/Item";
 import { ItemImage } from "../../items/ItemImage";
 import { SunEffect } from "../SunEffect";

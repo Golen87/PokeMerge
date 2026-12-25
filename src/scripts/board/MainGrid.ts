@@ -1,9 +1,9 @@
-import { GRID_COLUMNS } from "../constants";
-import { ItemCategory } from "../items";
-import ItemData from "../items/ItemData";
-import { pokemonGroups } from "../items/definitions/pokemons";
-import { GameScene } from "../scenes/GameScene";
-import { Grid } from "./Grid";
+import { GRID_COLUMNS } from "@/scripts/constants";
+import { ItemCategory } from "@/scripts/items";
+import ItemData from "@/scripts/items/ItemData";
+import { pokemonGroups } from "@/scripts/items/definitions/pokemons";
+import { GameScene } from "@/scripts/scenes/GameScene";
+import { Grid } from "@/scripts/board/Grid";
 
 export class MainGrid extends Grid {
 	constructor(scene: GameScene, x: number, y: number) {

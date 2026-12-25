@@ -1,4 +1,4 @@
-import type { Grid } from "../../components/Grid";
+import type { Grid } from "@/scripts/board/Grid";
 import type { Item } from "../Item";
 import type { Item as ItemReference } from "../ItemData";
 

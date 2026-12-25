@@ -1,9 +1,9 @@
 import { BaseScene } from "./BaseScene";
-import { Grid, GridItemDrop } from "../components/Grid";
-import { MainGrid } from "../components/MainGrid";
-import { InventoryGrid } from "../components/InventoryGrid";
+import { Grid, GridItemDrop } from "@/scripts/board/Grid";
+import { MainGrid } from "@/scripts/board/MainGrid";
+import { InventoryGrid } from "@/scripts/board/InventoryGrid";
 import type { Item } from "../items/Item";
-import type { Slot } from "../components/Slot";
+import type { Slot } from "@/scripts/board/Slot";
 import { TaskId, TaskManager } from "../components/TaskManager";
 import type { TaskCheckResult, TaskCompletionResult, TaskItem } from "../components/TaskManager";
 import { Map } from "@/scripts/map/Map";

@@ -1,5 +1,5 @@
 import type { AbilityBehavior } from ".";
-import type { Grid } from "@/scripts/components/Grid";
+import type { Grid } from "@/scripts/board/Grid";
 import type { Item } from "@/scripts/items/Item";
 
 export interface ExampleAbility {

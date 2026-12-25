@@ -1,6 +1,6 @@
-import type { Grid } from "./Grid";
-import type { Item } from "../items/Item";
-import type { MergePair } from "./MergeSearch";
+import type { Grid } from "@/scripts/board/Grid";
+import type { Item } from "@/scripts/items/Item";
+import type { MergePair } from "@/scripts/board/merging/MergeSearch";
 
 export interface AutoMergeOptions {
 	source?: Item;
