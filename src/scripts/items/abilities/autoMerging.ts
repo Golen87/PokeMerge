@@ -1,8 +1,8 @@
 import type { AutoMergeJob } from "@/scripts/board/merging/AutoMergeController";
 import type { Grid } from "@/scripts/board/Grid";
 import type { Item } from "../Item";
-import type { AutoMergeEffect } from "../../components/particles/AutoMergeEffect";
-import { AuraEffect } from "../../components/particles/AuraEffect";
+import type { AutoMergeEffect } from "@/scripts/particles/AutoMergeEffect";
+import { AuraEffect } from "@/scripts/particles/AuraEffect";
 import type { AbilityBehavior } from ".";
 
 export interface AutoMergeAbility {

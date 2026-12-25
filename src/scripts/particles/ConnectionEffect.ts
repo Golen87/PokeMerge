@@ -1,6 +1,6 @@
-import { DEPTH } from "../../constants";
-import { createAutoMergeEffect } from "./AutoMergeEffect";
-import type { ManagedAutoMergeEffect } from "./AutoMergeEffect";
+import { DEPTH } from "@/scripts/constants";
+import { createAutoMergeEffect } from "@/scripts/particles/AutoMergeEffect";
+import type { ManagedAutoMergeEffect } from "@/scripts/particles/AutoMergeEffect";
 
 /** Scene-level connection; endpoints follow the two items while active. */
 export function createConnectionEffect(

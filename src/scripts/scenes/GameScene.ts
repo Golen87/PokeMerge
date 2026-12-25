@@ -20,7 +20,7 @@ import { ItemDetailsModal } from "@/scripts/ui/modals/ItemDetailsModal";
 import { CutsceneOverlay } from "@/scripts/ui/CutsceneOverlay";
 
 import { LayoutManager } from "@/scripts/ui/LayoutManager";
-import { ParticleManager } from "../components/particles/ParticleManager";
+import { ParticleManager } from "@/scripts/particles/ParticleManager";
 import { COLOR, DEPTH, MAP_EDIT_MODE, MAP_CUTSCENE } from "../constants";
 import { BlurPostFilter } from "../pipelines/BlurPostFilter";
 import { itemData } from "../items";

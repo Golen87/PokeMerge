@@ -1,12 +1,12 @@
-import { DEPTH } from "../../constants";
-import type { CollectionResource } from "../../GameState";
-import type { Item as ItemReference } from "../../items/ItemData";
+import { DEPTH } from "@/scripts/constants";
+import type { CollectionResource } from "@/scripts/GameState";
+import type { Item as ItemReference } from "@/scripts/items/ItemData";
 import type { Grid } from "@/scripts/board/Grid";
-import type { Item } from "../../items/Item";
-import { ItemImage } from "../../items/ItemImage";
-import { SunEffect } from "../SunEffect";
-import type { AutoMergeEffect, ManagedAutoMergeEffect } from "./AutoMergeEffect";
-import { createConnectionEffect } from "./ConnectionEffect";
+import type { Item } from "@/scripts/items/Item";
+import { ItemImage } from "@/scripts/items/ItemImage";
+import { SunEffect } from "@/scripts/particles/SunEffect";
+import type { AutoMergeEffect, ManagedAutoMergeEffect } from "@/scripts/particles/AutoMergeEffect";
+import { createConnectionEffect } from "@/scripts/particles/ConnectionEffect";
 
 const COLLECTION_TEXTURES: Record<CollectionResource, string> = {
 	gold: "coin_spin",
