@@ -1,7 +1,7 @@
 import { GRID_COLUMNS } from "../constants";
 import { ItemCategory } from "../items";
 import ItemData from "../items/ItemData";
-import { pokemonGroups } from "../items/pokemons";
+import { pokemonGroups } from "../items/definitions/pokemons";
 import { GameScene } from "../scenes/GameScene";
 import { Grid } from "./Grid";
 

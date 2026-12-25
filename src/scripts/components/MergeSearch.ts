@@ -1,4 +1,4 @@
-import type { Item } from "./Item";
+import type { Item } from "../items/Item";
 import type { Slot } from "./Slot";
 import type { Task } from "./TaskManager";
 

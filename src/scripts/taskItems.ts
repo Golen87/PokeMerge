@@ -1,6 +1,6 @@
 import { itemData, type ItemCategory } from "./items";
-import { chests } from "./items/chests";
-import { pokemonGroups } from "./items/pokemons";
+import { chests } from "./items/definitions/chests";
+import { pokemonGroups } from "./items/definitions/pokemons";
 import type { TaskItem } from "./tasks";
 
 // Allowed categories for task items

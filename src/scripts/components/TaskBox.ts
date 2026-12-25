@@ -1,7 +1,7 @@
 import { GameScene } from "../scenes/GameScene";
 import { Button } from "./Button";
 import { RoundRectangle } from "./RoundRectangle";
-import { ItemCell } from "./ItemCell";
+import { ItemCell } from "../items/ItemCell";
 import { TaskActionButton } from "./TaskActionButton";
 import { itemData } from "../items";
 import { colorToString } from "../utils";

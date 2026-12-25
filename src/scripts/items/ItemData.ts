@@ -1,6 +1,6 @@
-import type { ItemCategory } from "../items";
+import type { ItemCategory } from ".";
 import type { CollectionResource } from "../GameState";
-import type { ItemAbility } from "../components/abilities";
+import type { ItemAbility } from "./abilities";
 
 export interface Item {
 	category: ItemCategory;

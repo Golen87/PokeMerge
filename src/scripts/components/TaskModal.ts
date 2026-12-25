@@ -1,11 +1,10 @@
 import { GameScene } from "../scenes/GameScene";
 import { COLOR } from "../constants";
 import { itemData } from "../items";
-import { gameState } from "../GameState";
 import { Modal } from "./Modal";
 import { RoundRectangle } from "./RoundRectangle";
 import { TaskActionButton } from "./TaskActionButton";
-import { ItemCell } from "./ItemCell";
+import { ItemCell } from "../items/ItemCell";
 import type { Task, TaskCheckResult, TaskId, TaskReward } from "./TaskManager";
 import { colorToString } from "../utils";
 

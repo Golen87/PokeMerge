@@ -1,5 +1,5 @@
 import type { Grid } from "./Grid";
-import type { Item } from "./Item";
+import type { Item } from "../items/Item";
 import type { MergePair } from "./MergeSearch";
 
 export interface AutoMergeOptions {

@@ -2,7 +2,7 @@ import { BaseScene } from "./BaseScene";
 import { Grid, GridItemDrop } from "../components/Grid";
 import { MainGrid } from "../components/MainGrid";
 import { InventoryGrid } from "../components/InventoryGrid";
-import type { Item } from "../components/Item";
+import type { Item } from "../items/Item";
 import type { Slot } from "../components/Slot";
 import { TaskId, TaskManager } from "../components/TaskManager";
 import type { TaskCheckResult, TaskCompletionResult, TaskItem } from "../components/TaskManager";

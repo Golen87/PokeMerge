@@ -1,7 +1,7 @@
 import { GameScene } from "../scenes/GameScene";
 import { gameState } from "../GameState";
 import { Button } from "./Button";
-import { ItemImage } from "./ItemImage";
+import { ItemImage } from "../items/ItemImage";
 import { RoundRectangle } from "./RoundRectangle";
 import { COLOR, DEPTH } from "../constants";
 import { Task } from "./TaskManager";

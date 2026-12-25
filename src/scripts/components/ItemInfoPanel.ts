@@ -1,9 +1,9 @@
 import { GameScene } from "../scenes/GameScene";
 import { gameState } from "../GameState";
-import { Item } from "./Item";
+import { Item } from "../items/Item";
 import { itemData } from "../items";
 import { RoundRectangle } from "./RoundRectangle";
-import { ItemCell } from "./ItemCell";
+import { ItemCell } from "../items/ItemCell";
 import { WideButton } from "./WideButton";
 import { COLOR } from "../constants";
 

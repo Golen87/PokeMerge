@@ -2,7 +2,7 @@ import { GameScene } from "../scenes/GameScene";
 import { COLOR } from "../constants";
 import { itemData } from "../items";
 import { colorToString } from "../utils";
-import { ItemCell } from "./ItemCell";
+import { ItemCell } from "../items/ItemCell";
 import type { TaskId, TaskItem, TaskReward, TaskCheckResult } from "../tasks";
 
 interface TaskBubbleData {

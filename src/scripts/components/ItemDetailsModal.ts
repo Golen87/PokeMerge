@@ -1,10 +1,10 @@
 import { GameScene } from "../scenes/GameScene";
 import { gameState } from "../GameState";
 import { Modal } from "./Modal";
-import { ItemCell } from "./ItemCell";
+import { ItemCell } from "../items/ItemCell";
 import { itemData } from "../items";
 import type { ItemCategory } from "../items";
-import { itemCategoryDetails } from "../items/categoryDetails";
+import { itemCategoryDetails } from "../items/definitions/categoryDetails";
 import { COLOR } from "../constants";
 import { colorToString } from "../utils";
 

@@ -1,5 +1,5 @@
 import { GameScene } from "../scenes/GameScene";
-import { Item } from "./Item";
+import { Item } from "../items/Item";
 import { RoundRectangle } from "./RoundRectangle";
 import { randInt } from "../utils";
 import type { GridState } from "../save";
