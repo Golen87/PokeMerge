@@ -21,7 +21,7 @@ import { CutsceneOverlay } from "../components/CutsceneOverlay";
 
 import { LayoutManager } from "../components/LayoutManager";
 import { ParticleManager } from "../components/particles/ParticleManager";
-import { COLOR, DEPTH, MAP_EDIT_MODE, MAP_CUTSCENE_DELAYS } from "../constants";
+import { COLOR, DEPTH, MAP_EDIT_MODE, MAP_CUTSCENE } from "../constants";
 import { BlurPostFilter } from "../pipelines/BlurPostFilter";
 import { itemData } from "../items";
 import type { ItemCategory } from "../items";
@@ -32,6 +32,7 @@ import { setBeforeClose } from "@/utils/neu";
 
 interface CutsceneState {
 	speed: number;
+	phase: "rewards" | "movement" | "arrival";
 	rewards: TaskItem[];
 	sequence?: Phaser.Tweens.TweenChain;
 	followedNodeId?: number;
@@ -267,10 +268,16 @@ export class GameScene extends BaseScene {
 		this.map.on("pathNodeReached", (nodeId: number) => {
 			if (this.currentCutscene) {
 				this.spawnMapNodeRing(nodeId);
+				if (nodeId === this.currentCutscene.followedNodeId) {
+					this.arriveMapCutscene(this.currentCutscene);
+				}
 			}
 		});
 		this.map.on("pathRevealComplete", () => {
-			this.currentCutscene?.sequence?.resume();
+			if (this.currentCutscene) {
+				this.arriveMapCutscene(this.currentCutscene);
+				this.currentCutscene.sequence?.resume();
+			}
 		});
 		this.map.updateTasks(this.task.getCurrentTasks(), this.task.getMapVisibility());
 		this.map.enableFilters();
@@ -292,6 +299,11 @@ export class GameScene extends BaseScene {
 		this.cutsceneOverlay = new CutsceneOverlay(this);
 		this.cutsceneOverlay.on("progress", (progress: number) => {
 			this.navigationPanel.setCutsceneProgress(progress);
+		});
+		this.cutsceneOverlay.on("click", () => {
+			if (!this.currentCutscene) { return; }
+			const newSpeed = Math.min(this.currentCutscene.speed * 1.25, 3.0);
+			this.setMapCutsceneSpeed(newSpeed);
 		});
 
 		const resize = () => this.onScreenResize();
@@ -399,7 +411,12 @@ export class GameScene extends BaseScene {
 	}
 
 	private showTask(taskId: TaskId) {
-		if (this.resetting || this.isMapCutsceneActive || this.state != "map" || this.anyModalOpen) { return; }
+		if (this.isMapCutsceneActive) { return; }
+		this.openTask(taskId);
+	}
+
+	private openTask(taskId: TaskId) {
+		if (this.resetting || this.state != "map" || this.anyModalOpen) { return; }
 
 		const task = this.task.getCurrentTasks().find(task => task.id === taskId);
 		if (!task) { return; }
@@ -457,15 +474,19 @@ export class GameScene extends BaseScene {
 	}
 
 	setMapCutsceneSpeed(speed: number) {
-		if (!this.currentCutscene) { return; }
+		if (!this.currentCutscene || this.currentCutscene.phase === "arrival") {
+			return;
+		}
+
 		this.currentCutscene.speed = speed;
-		this.currentCutscene.sequence?.setTimeScale(speed);
-		this.cutsceneOverlay.setSpeed(speed);
-		this.map.setCutsceneSpeed(speed);
+		const playbackSpeed = this.currentCutscene.phase === "movement" ? speed : 1;
+		this.currentCutscene.sequence?.setTimeScale(playbackSpeed);
+		this.cutsceneOverlay.setSpeed(playbackSpeed);
+		this.map.setCutsceneSpeed(playbackSpeed);
 	}
 
 	private beginMapCutscene(): CutsceneState {
-		this.currentCutscene = { speed: 1, rewards: [] };
+		this.currentCutscene = { speed: 1, phase: "rewards", rewards: [] };
 		this.map.cancelPointerGesture();
 		this.cutsceneOverlay.setSpeed(1);
 		this.map.setCutsceneSpeed(1);
@@ -479,22 +500,34 @@ export class GameScene extends BaseScene {
 		cutscene.followedNodeId = destinations.length > 0 ?
 			Phaser.Math.RND.pick(destinations)
 			: undefined;
+		const hasPaths = result.unlockedEdges.length > 0;
 
 		const sequence = this.tweens.chain({
 			targets: { progress: 0 },
 			tweens: [
 				{
 					progress: 1,
-					delay: MAP_CUTSCENE_DELAYS.start,
-					duration: MAP_CUTSCENE_DELAYS.beforePathReveal,
+					delay: MAP_CUTSCENE.start,
+					duration: cutscene.rewards.length > 0 ? MAP_CUTSCENE.rewardCollection : 0,
 					onStart: () => {
 						if (this.currentCutscene !== cutscene) { return; }
+						this.map.completeNode(result.completedNodeId);
 						this.spawnMapNodeRing(result.completedNodeId);
 						this.spawnMapRewardFlights(cutscene, result.completedNodeId);
 					},
 				},
 				{
 					progress: 2,
+					duration: hasPaths ? MAP_CUTSCENE.beforePathReveal : 0,
+					onStart: () => {
+						if (this.currentCutscene !== cutscene || !hasPaths) { return; }
+						cutscene.phase = "movement";
+						this.setMapCutsceneSpeed(cutscene.speed);
+						this.cutsceneOverlay.setBarsShown(true);
+					},
+				},
+				{
+					progress: 3,
 					duration: 0,
 					onStart: () => {
 						if (this.currentCutscene !== cutscene) { return; }
@@ -504,15 +537,14 @@ export class GameScene extends BaseScene {
 					},
 				},
 				{
-					progress: 3,
-					delay: MAP_CUTSCENE_DELAYS.afterPathReveal,
+					progress: 4,
+					delay: MAP_CUTSCENE.afterPathReveal,
 					duration: 0,
 				},
 			],
 			onComplete: () => this.endMapCutscene(cutscene),
 		});
 		cutscene.sequence = sequence;
-		sequence.setTimeScale(cutscene.speed);
 	}
 
 	private spawnMapNodeRing(nodeId: number) {
@@ -544,17 +576,28 @@ export class GameScene extends BaseScene {
 				position,
 				getTarget: () => this.navigationPanel.getQueueItemPosition(),
 				onArrival: () => this.navigationPanel.collectQueueItem(),
-				duration: 1200,
-				durationVariation: 100,
+				duration: MAP_CUTSCENE.rewardCollection,
+				durationVariation: 0,
 				burstDurationVariation: 40,
 				burstRadiusVariation: 0.15,
 			});
 		}
 	}
 
+	private arriveMapCutscene(cutscene: CutsceneState) {
+		if (this.currentCutscene !== cutscene || cutscene.phase === "arrival") { return; }
+		this.setMapCutsceneSpeed(1);
+		cutscene.phase = "arrival";
+		this.cutsceneOverlay.setBarsShown(false);
+	}
+
 	private endMapCutscene(cutscene: CutsceneState) {
 		// A delayed completion after reset must not end a newer sequence.
 		if (this.currentCutscene !== cutscene) { return; }
+
+		if (cutscene.followedNodeId) {
+			this.openTask(cutscene.followedNodeId);
+		}
 
 		cutscene.sequence?.stop();
 		this.currentCutscene = undefined;
@@ -567,6 +610,7 @@ export class GameScene extends BaseScene {
 		this.currentCutscene = undefined;
 		this.map.clearPathReveals(this.task.getMapVisibility());
 		this.cutsceneOverlay.clear();
+		this.particles.clearRewardFlights();
 		this.navigationPanel.clearQueueCollections();
 	}
 

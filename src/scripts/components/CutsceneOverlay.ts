@@ -8,6 +8,7 @@ export class CutsceneOverlay extends Phaser.GameObjects.Container {
 	private topBar: Phaser.GameObjects.Rectangle;
 	private bottomBar: Phaser.GameObjects.Rectangle;
 	private shown = false;
+	private barsShown = false;
 	private speed = 1;
 	private progress = 0;
 	private transition?: Phaser.Tweens.Tween;
@@ -31,6 +32,11 @@ export class CutsceneOverlay extends Phaser.GameObjects.Container {
 		this.blocker.on("pointermove", this.blockPointer, this);
 		this.blocker.on("pointerup", this.blockPointer, this);
 		this.blocker.on("wheel", (_p, _dx, _dy, _dz, event) => event.stopPropagation());
+		this.blocker.on("pointerdown", () => {
+			if (this.shown) {
+				this.emit("click");
+			}
+		});
 
 		this.add(this.blocker);
 
@@ -68,11 +74,17 @@ export class CutsceneOverlay extends Phaser.GameObjects.Container {
 
 	setShown(shown: boolean) {
 		if (!this.scene || this.isDestroyed || this.shown === shown) { return; }
-		this.setVisible(true);
 		this.shown = shown;
 		this.blocker.input!.enabled = shown;
 		this.blocker.setVisible(shown);
-		
+		this.setVisible(shown || this.barsShown || this.progress > 0);
+	}
+
+	setBarsShown(shown: boolean) {
+		if (!this.scene || this.isDestroyed || this.barsShown === shown) { return; }
+		this.setVisible(true);
+		this.barsShown = shown;
+
 		this.transition?.remove();
 		this.transition = this.scene.tweens.add({
 			targets: this,
@@ -83,7 +95,7 @@ export class CutsceneOverlay extends Phaser.GameObjects.Container {
 			onUpdate: () => this.updateBars(),
 			onComplete: () => {
 				this.transition = undefined;
-				this.setVisible(this.shown);
+				this.setVisible(this.shown || this.barsShown);
 			},
 		});
 		this.transition.setTimeScale(this.speed);
@@ -100,6 +112,7 @@ export class CutsceneOverlay extends Phaser.GameObjects.Container {
 		this.transition?.remove();
 		this.transition = undefined;
 		this.shown = false;
+		this.barsShown = false;
 		this.speed = 1;
 		this.blocker.input!.enabled = false;
 		this.blocker.setVisible(false);

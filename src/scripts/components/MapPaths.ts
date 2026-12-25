@@ -2,6 +2,7 @@ import { GameScene } from "../scenes/GameScene";
 import { gameState } from "../GameState";
 import { COLOR, MAP_EDIT_MODE, MAP_PATHS_SAVE_URL, MAP_PATH_REVEAL_SPEED } from "../constants";
 import { MapTaskBubble } from "./MapTaskBubble";
+import { Button } from "./Button";
 import type { MapEditorPanel } from "./MapEditorPanel";
 import type { Task, TaskCheckResult, TaskId } from "../tasks";
 import type { MapVisibility, TaskCompletionResult } from "./TaskManager";
@@ -12,10 +13,11 @@ export type { NodeData, NodeProperties, SaveState, EdgeData } from "./MapPathsDa
 
 const DEBUG = import.meta.env.DEV && MAP_EDIT_MODE;
 const PATH_WIDTH = 0.16; // In tiles
+const NODE_HIT_AREA_SCALE = 1.25;
+const PRIMARY_NODE_HIT_AREA_SCALE = 1.75;
+const SMALL_NODE_SCALE = 0.5;
 
-// A draggable node represented by a Phaser Image. It owns its own interactivity
-// (no global scene.input.on usage). The image texture used is "cell".
-class PathNode extends Phaser.GameObjects.Image {
+class PathNode extends Button {
 	public id: number;
 
 	public worldX: number;
@@ -29,6 +31,11 @@ class PathNode extends Phaser.GameObjects.Image {
 	public degree: number = 0; // Number of connected edges
 	public properties: NodeProperties;
 	public revealed = false;
+	public completed = false;
+	private hidden = false;
+	private background: Phaser.GameObjects.Image;
+	private icon: Phaser.GameObjects.Image;
+	private readonly hitArea = new Phaser.Geom.Circle();
 
 	// transform params used to map between world and screen during drag
 	private cameraLeft = 0;
@@ -42,21 +49,28 @@ class PathNode extends Phaser.GameObjects.Image {
 	private dragAllowed = false;
 
 	constructor(
-		scene: Phaser.Scene,
+		scene: GameScene,
 		data: NodeData,
-		private readonly canEdit: () => boolean
+		private readonly canEdit: () => boolean,
+		private readonly canOpenTask: () => boolean
 	) {
-		// create image at (0,0) initially; MapPaths will position it each frame
-		super(scene, 0, 0, "cell");
+		// Create at (0,0) initially; MapPaths will position it each frame
+		super(scene, 0, 0);
 		const { id, x, y, ...properties } = normalizeNodeData(data);
 		this.id = id;
 		this.worldX = x;
 		this.worldY = y;
 		this.properties = properties;
 
-		if (DEBUG) {
-			this.setInteractive({ useHandCursor: true, draggable: true });
-		}
+		this.background = scene.add.image(0, 0, "circle");
+		this.icon = scene.add.image(0, 0, "blank");
+		this.add([this.background, this.icon]);
+
+		this.makeInteractive(this, {
+			hitArea: this.hitArea,
+			hitAreaCallback: (hitArea: Phaser.Geom.Circle, x: number, y: number) =>
+				Phaser.Geom.Circle.Contains(hitArea, x, y) && (this.canEdit() || this.canOpenTask()),
+		});
 
 		// Track drag start position
 		this.on("dragstart", (pointer: Phaser.Input.Pointer) => {
@@ -78,8 +92,7 @@ class PathNode extends Phaser.GameObjects.Image {
 		});
 
 		// When dragged, update position and check if we've moved enough to consider it a drag
-		this.on(
-			"drag",
+		this.on("drag",
 			(pointer: Phaser.Input.Pointer, dragX: number, dragY: number) => {
 				if (!this.dragAllowed || !canEdit()) return;
 				const distance = Phaser.Math.Distance.Between(
@@ -139,6 +152,10 @@ class PathNode extends Phaser.GameObjects.Image {
 		});
 	}
 
+	override update(time: number, delta: number) {
+		this.setScale(1.0 - 0.1 * this.holdSmooth);
+	}
+
 	// Update transform parameters and reposition the image according to world coords
 	public updateTransform(left: number, top: number, tileSize: number) {
 		this.cameraLeft = left;
@@ -154,7 +171,15 @@ class PathNode extends Phaser.GameObjects.Image {
 
 	public setSelected(selected: boolean) {
 		this.selected = selected;
-		this.setTint(selected && this.canEdit() ? 0xffff00 : 0xffffff);
+		const highlight = selected && this.canEdit();
+		this.background.setTint(highlight ? 0xffff00 : 0xffffff);
+		// this.background.setTint(COLOR.SUCCESS);
+	}
+
+	// TODO: Implement later
+	public setHidden(hidden = true) {
+		this.hidden = hidden;
+		this.setTileSize(this.cameraTileSize);
 	}
 
 	get primary() {
@@ -175,14 +200,44 @@ class PathNode extends Phaser.GameObjects.Image {
 	}
 
 	public setTileSize(size: number) {
+		const nodeSize = size * this.getNodeScale();
+		const hitAreaScale = this.primary ? PRIMARY_NODE_HIT_AREA_SCALE : NODE_HIT_AREA_SCALE;
+		this.setSize(nodeSize, nodeSize);
+		this.hitArea.setTo(nodeSize / 2, nodeSize / 2, size * hitAreaScale / 2);
+
+		this.updateAppearance(nodeSize);
+	}
+
+	private getNodeScale() {
+		if (this.primary) {
+			return this.completed ? SMALL_NODE_SCALE : 1.25;
+		}
+		return this.degree > 2 ? 0.35 : 0.75;
+	}
+
+	private updateAppearance(nodeSize: number) {
 		const editing = this.canEdit();
 		const junction = this.degree > 2;
-		const scale = this.primary ? 1.0 : junction ? 0.5 : 0.75;
-		this.setDisplaySize(size * scale, size * scale);
+		const completed = this.primary && this.completed;
+		const hidden = this.primary && this.hidden && !completed;
+		const showIcon = this.primary && !completed;
+
+		this.background.setTexture(completed ? "cell" : "circle");
+		this.background.setDisplaySize(nodeSize, nodeSize);
+		this.background.setVisible(!hidden);
+		this.background.setAlpha(showIcon ? 0.75 : 1.0);
+
+		this.icon.setScale(1.5 * nodeSize / this.icon.width);
+		this.icon.setVisible(showIcon);
+		this.icon.setAlpha(hidden ? 0.5 : 1.0);
+
 		this.setAlpha(this.primary || junction ? 1.0 : 0.5);
 		this.setVisible(editing || (this.revealed && (this.primary || junction)));
 		this.setSelected(this.selected);
-		if (this.input) { this.input.enabled = editing; }
+
+		if (this.input && this.input.draggable !== editing) {
+			this.scene.input.setDraggable(this, editing);
+		}
 	}
 }
 
@@ -241,7 +296,7 @@ export class MapPaths extends Phaser.GameObjects.Container {
 	private static readonly MAX_SAVE_STATES = 30;
 	private lastState: SaveState;
 	private savedState: string;
-	private editingEnabled = false;
+	private navigationEnabled = false;
 	private editingActive = false;
 	private editor?: MapEditorPanel;
 	private editorDisposed = false;
@@ -290,15 +345,19 @@ export class MapPaths extends Phaser.GameObjects.Container {
 	private get isEditorAvailable() {
 		return DEBUG
 			&& !this.editorDisposed
-			&& this.editingEnabled
+			&& this.canInteract;
+	}
+
+	private get canInteract() {
+		return this.navigationEnabled
 			&& this.scene.input.enabled
 			&& !this.scene.anyModalOpen
 			&& !this.scene.isMapCutsceneActive
 			&& !this.pathReveal;
 	}
 
-	setEditingEnabled(enabled: boolean) {
-		this.editingEnabled = DEBUG && enabled;
+	setNavigationEnabled(enabled: boolean) {
+		this.navigationEnabled = enabled;
 		this.updateEditor();
 	}
 
@@ -384,12 +443,17 @@ export class MapPaths extends Phaser.GameObjects.Container {
 	}
 
 	private addNode(data: NodeData) {
-		const node = new PathNode(this.scene, data, () => this.isEditing);
+		const node = new PathNode(this.scene, data, () => this.isEditing, () => this.canOpenTask(node));
 		node.on("moved", this.onNodeMoved, this);
 		node.on("save", this.recordState, this);
 		node.on("select", () => this.selectNode(node));
 		node.on("toggle", this.onToggleNodePrimary, this);
 		node.on("toggleRequirement", () => this.onToggleRequirement(node));
+		node.on("click", () => {
+			if (this.canOpenTask(node)) {
+				this.emit("showTask", node.id);
+			}
+		});
 		this.add(node);
 		this.bringToTop(this.taskBubbleLayer);
 		this.nodes.push(node);
@@ -605,9 +669,14 @@ export class MapPaths extends Phaser.GameObjects.Container {
 	}
 
 	draw() {
-		// update each node's screen position from its world coords
+		// Update each node's screen position from its world coords
+		const completedTasks = new Set(gameState.completedTasks);
 		for (const node of this.nodes) {
 			node.revealed = this.visibility.nodes.has(node.id);
+			// The cutscene applies completion visuals at its reward cue.
+			if (!this.scene.isMapCutsceneActive) {
+				node.completed = completedTasks.has(String(node.id));
+			}
 			node.updateTransform(
 				this.cameraLeft,
 				this.cameraTop,
@@ -619,6 +688,12 @@ export class MapPaths extends Phaser.GameObjects.Container {
 		this.drawTaskBubbles();														
 	}
 
+	update(time: number, delta: number) {
+		for (const node of this.nodes) {
+			node.update(time, delta);
+		}
+	}
+
 	updateTasks(tasks: Task[], visibility: MapVisibility) {
 		this.tasks = new Map(tasks.map((task) => [task.id, task]));
 		this.taskResults = new Map();
@@ -626,6 +701,14 @@ export class MapPaths extends Phaser.GameObjects.Container {
 			this.setVisibility(visibility);
 		}
 		this.draw();
+	}
+
+	completeNode(nodeId: number) {
+		const node = this.nodes.find((node) => node.id === nodeId);
+		if (node) {
+			node.completed = true;
+			this.draw();
+		}
 	}
 
 	getNodePosition(nodeId: number): Phaser.Math.Vector2 | undefined {
@@ -652,7 +735,7 @@ export class MapPaths extends Phaser.GameObjects.Container {
 			targets: reveal,
 			distance: reveal.length,
 			duration: reveal.length / MAP_PATH_REVEAL_SPEED * 1000,
-			ease: "Sine.InOut",
+			ease: "Sine.In",
 			onUpdate: () => this.updatePathReveal(reveal),
 			onComplete: () => this.finishPathReveal(reveal),
 		});
@@ -771,12 +854,14 @@ export class MapPaths extends Phaser.GameObjects.Container {
 		this.drawTaskBubbles();
 	}
 
-	onClick(pointer: Phaser.Input.Pointer) {
-		if (this.isEditing || this.scene.anyModalOpen || this.scene.isMapCutsceneActive) { return; }
-		const node = this.nodes.find(node => node.visible && this.tasks.has(node.id) &&
-			node.getBounds().contains(pointer.x, pointer.y));
-		if (!node) { return; }
-		this.emit("showTask", node.id);
+	private canOpenTask(node: PathNode) {
+		return this.canInteract
+			&& !this.isEditing
+			&& node.visible
+			&& node.revealed
+			&& node.primary
+			&& !node.completed
+			&& this.tasks.has(node.id);
 	}
 
 	private drawTaskBubbles() {

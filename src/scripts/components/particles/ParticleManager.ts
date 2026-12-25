@@ -337,6 +337,15 @@ export class ParticleManager extends Phaser.Events.EventEmitter {
 		}
 	}
 
+	clearRewardFlights() {
+		for (const particle of this.particles) {
+			if (!(particle.sprite instanceof ItemImage)) { continue; }
+			particle.tween.remove();
+			particle.sprite.destroy();
+			this.particles.delete(particle);
+		}
+	}
+
 	clear() {
 		for (const sun of this.suns) {
 			if (!sun.effect.isDestroyed) { sun.effect.destroy(); }

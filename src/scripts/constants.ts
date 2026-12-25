@@ -5,13 +5,14 @@ export const LOAD_SAVED_GAME = true;
 export const MAP_EDIT_MODE = false;
 export const MAP_PATHS_SAVE_URL = "/__map-editor/paths";
 
-// Map cutscenes
-export const MAP_CUTSCENE_DELAYS = { // Milliseconds between sequence steps
+// Cutscene delays in ms
+export const MAP_CUTSCENE = {
 	start: 500,
+	rewardCollection: 1200,
 	beforePathReveal: 600,
 	afterPathReveal: 600,
 };
-export const MAP_PATH_REVEAL_SPEED = 6; // Tiles per second before easing
+export const MAP_PATH_REVEAL_SPEED = 6; // Tiles per second
 
 // Main grid size
 export const GRID_COLUMNS = 7;
@@ -58,6 +59,7 @@ export const DEPTH = {
 	MAP_FRONT: 300,
 	RINGS: 301,
 	MAP_NAVIGATION: 302,
+	REWARD_FLIGHTS: 303,
 	MODAL: 400,
 	CUTSCENE: 500,
 };

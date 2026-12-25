@@ -40,7 +40,6 @@ export class Map extends Phaser.GameObjects.Container {
 
 	// Multi-touch / pinch state (we only track up to 2 pointers)
 	private activePointers: { [id: number]: Phaser.Input.Pointer } = {};
-	private clickStart?: Phaser.Math.Vector2;
 	private pinchStartDistance: number = 0;
 	private pinchStartTileSize: number = 0;
 	private pinchStartCameraX: number = 0;
@@ -91,10 +90,9 @@ export class Map extends Phaser.GameObjects.Container {
 		this.paths.on("pathRevealComplete", () => this.emit("pathRevealComplete"));
 		this.add(this.paths);
 
-		this.overlay.setInteractive({ useHandCursor: true });
 		this.overlay.on("pointerdown", this.onPointerDown, this);
 		this.overlay.on("pointermove", this.onPointerMove, this);
-		this.scene.input.on("wheel", this.onWheel, this);
+		this.overlay.on("wheel", this.onWheel, this);
 
 		// Enable multi-touch pointers and listen for pointerup to track active touches
 		this.scene.input.on("pointerup", this.onPointerUp, this);
@@ -105,6 +103,10 @@ export class Map extends Phaser.GameObjects.Container {
 
 	updateTasks(tasks: Task[], visibility: MapVisibility) {
 		this.paths.updateTasks(tasks, visibility);
+	}
+
+	completeNode(nodeId: number) {
+		this.paths.completeNode(nodeId);
 	}
 
 	getNodeScreenPosition(nodeId: number): Phaser.Math.Vector2 | undefined {
@@ -119,6 +121,7 @@ export class Map extends Phaser.GameObjects.Container {
 	revealPaths(result: TaskCompletionResult, followedNodeId?: number) {
 		this.followedNodeId = followedNodeId;
 		this.paths.revealPaths(result);
+		this.paths.setCutsceneSpeed(this.cutsceneSpeed);
 	}
 
 	setCutsceneSpeed(speed: number) {
@@ -202,6 +205,8 @@ export class Map extends Phaser.GameObjects.Container {
 		if (needsRedraw) {
 			this.drawMap();
 		}
+
+		this.paths.update(time, delta);
 	}
 
 	private updateKeyboardPan(delta: number) {
@@ -233,7 +238,7 @@ export class Map extends Phaser.GameObjects.Container {
 	setNavigationEnabled(enabled: boolean) {
 		this.navigationEnabled = enabled;
 		this.overlay.input!.enabled = enabled;
-		this.paths.setEditingEnabled(enabled);
+		this.paths.setNavigationEnabled(enabled);
 		if (!enabled) {
 			this.cancelPointerGesture();
 		}
@@ -241,7 +246,6 @@ export class Map extends Phaser.GameObjects.Container {
 
 	cancelPointerGesture() {
 		this.activePointers = {};
-		this.clickStart = undefined;
 		this.pinchStartDistance = 0;
 	}
 
@@ -266,12 +270,10 @@ export class Map extends Phaser.GameObjects.Container {
 
 		if (pointers.length === 1) {
 			// Single-finger start: prepare for panning
-			this.clickStart = new Phaser.Math.Vector2(pointer.x, pointer.y);
 			this.dragStartX = this.cameraTargetX + pointer.x / this.tileSize;
 			this.dragStartY = this.cameraTargetY + pointer.y / this.tileSize;
 		} else if (pointers.length === 2) {
 			// Two-finger start: prepare for pinch-zoom + pan
-			this.clickStart = undefined;
 			const [p1, p2] = pointers;
 			this.pinchStartDistance = Phaser.Math.Distance.Between(
 				p1.x,
@@ -289,10 +291,6 @@ export class Map extends Phaser.GameObjects.Container {
 
 	onPointerMove(pointer: Phaser.Input.Pointer) {
 		if (!this.navigationEnabled || this.scene.anyModalOpen || this.scene.isMapCutsceneActive) return;
-		if (this.clickStart && Phaser.Math.Distance.Between(
-			pointer.x, pointer.y, this.clickStart.x, this.clickStart.y) >= 8) {
-			this.clickStart = undefined;
-		}
 
 		// Update tracked pointer position
 		if (this.activePointers[pointer.id])
@@ -354,10 +352,7 @@ export class Map extends Phaser.GameObjects.Container {
 			return;
 		}
 
-		const clicked = this.navigationEnabled && this.visible && !this.scene.anyModalOpen &&
-			this.activePointers[pointer.id] && this.clickStart &&
-			Phaser.Math.Distance.Between(pointer.x, pointer.y, this.clickStart.x, this.clickStart.y) < 8;
-		this.clickStart = undefined;
+		if (!this.activePointers[pointer.id]) { return; }
 
 		// Remove from active pointers
 		delete this.activePointers[pointer.id];
@@ -372,8 +367,6 @@ export class Map extends Phaser.GameObjects.Container {
 			// clear pinch start
 			this.pinchStartDistance = 0;
 		}
-
-		if (clicked) { this.paths.onClick(pointer); }
 	}
 
 	panCameraTo(tileX: number, tileY: number, instantly = false) {
@@ -425,7 +418,6 @@ export class Map extends Phaser.GameObjects.Container {
 
 	private onWheel = (
 		pointer: Phaser.Input.Pointer,
-		gameObjects: any,
 		deltaX: number,
 		deltaY: number
 	) => {
@@ -453,5 +445,11 @@ export class Map extends Phaser.GameObjects.Container {
 			this.cameraSmoothY,
 			this.tileSize
 		);
+	}
+
+	destroy(fromScene?: boolean) {
+		if (!this.scene) { return; }
+		this.scene.input.off("pointerup", this.onPointerUp, this);
+		super.destroy(fromScene);
 	}
 }
