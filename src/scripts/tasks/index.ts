@@ -1,4 +1,4 @@
-import type { ItemCategory } from "./items";
+import type { ItemCategory } from "../items";
 
 export type TaskId = number;
 

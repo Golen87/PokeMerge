@@ -1,8 +1,8 @@
 import { GameScene } from "@/scripts/scenes/GameScene";
 import { Modal } from "@/scripts/ui/modals/Modal";
 import { TaskBox } from "@/scripts/ui/elements/TaskBox";
-import { Task } from "@/scripts/components/TaskManager";
-import type { TaskCheckResult } from "@/scripts/components/TaskManager";
+import { Task } from "@/scripts/tasks/TaskManager";
+import type { TaskCheckResult } from "@/scripts/tasks/TaskManager";
 
 export class TaskListModal extends Modal {
 	private taskBoxes: TaskBox[];

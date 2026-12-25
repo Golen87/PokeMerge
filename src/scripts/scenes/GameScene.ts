@@ -4,8 +4,8 @@ import { MainGrid } from "@/scripts/board/MainGrid";
 import { InventoryGrid } from "@/scripts/board/InventoryGrid";
 import type { Item } from "../items/Item";
 import type { Slot } from "@/scripts/board/Slot";
-import { TaskId, TaskManager } from "../components/TaskManager";
-import type { TaskCheckResult, TaskCompletionResult, TaskItem } from "../components/TaskManager";
+import { TaskId, TaskManager } from "@/scripts/tasks/TaskManager";
+import type { TaskCheckResult, TaskCompletionResult, TaskItem } from "@/scripts/tasks/TaskManager";
 import { Map } from "@/scripts/map/Map";
 import type { SaveState } from "@/scripts/map/MapPathsData";
 

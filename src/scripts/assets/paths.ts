@@ -1,6 +1,6 @@
 import pathData from "./paths.json";
 import { normalizeNodeData, type SaveState } from "@/scripts/map/MapPathsData";
-import { readTaskItems } from "../taskItems";
+import { readTaskItems } from "@/scripts/tasks/taskItems";
 import { itemData, type ItemCategory } from "../items";
 
 // JSON imports infer categories as strings. Validate them before using game types.

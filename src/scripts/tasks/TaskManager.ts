@@ -1,12 +1,12 @@
-import { itemData, type ItemCategory } from "../items";
-import { GameScene } from "../scenes/GameScene";
-import { gameState } from "../GameState";
+import { itemData, type ItemCategory } from "@/scripts/items";
+import { GameScene } from "@/scripts/scenes/GameScene";
+import { gameState } from "@/scripts/GameState";
 import type { EdgeData, NodeData, SaveState } from "@/scripts/map/MapPathsData";
-import { DEFAULT_TASK_TITLE, type Task, type TaskId, type TaskItem } from "../tasks";
-import { validateTaskItems } from "../taskItems";
+import { DEFAULT_TASK_TITLE, type Task, type TaskId, type TaskItem } from "@/scripts/tasks";
+import { validateTaskItems } from "@/scripts/tasks/taskItems";
 import { MapTerrain } from "@/scripts/map/MapTerrain";
 
-export type { Task, TaskId, TaskItem, TaskReward, TaskCheckResult } from "../tasks";
+export type { Task, TaskId, TaskItem, TaskReward, TaskCheckResult } from "@/scripts/tasks";
 
 export interface MapVisibility {
 	nodes: ReadonlySet<number>;

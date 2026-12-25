@@ -1,7 +1,7 @@
-import { itemData, type ItemCategory } from "./items";
-import { chests } from "./items/definitions/chests";
-import { pokemonGroups } from "./items/definitions/pokemons";
-import type { TaskItem } from "./tasks";
+import { itemData, type ItemCategory } from "@/scripts/items";
+import { chests } from "@/scripts/items/definitions/chests";
+import { pokemonGroups } from "@/scripts/items/definitions/pokemons";
+import type { TaskItem } from "@/scripts/tasks";
 
 // Allowed categories for task items
 export const taskItemCategories: ItemCategory[] = [

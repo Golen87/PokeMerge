@@ -199,7 +199,7 @@ export default function mapEditor(): PluginOption {
 					}
 					// Load through Vite so the item registry's image imports resolve on the server.
 					const { readTaskItems } = await server.ssrLoadModule(
-						"/scripts/taskItems.ts",
+						"/scripts/tasks/taskItems.ts",
 					);
 					data = parsePaths(JSON.parse(body), readTaskItems);
 				} catch (error) {

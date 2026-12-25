@@ -1,5 +1,5 @@
 import { itemData, type ItemCategory } from "../items";
-import type { TaskItem } from "../tasks";
+import type { TaskItem } from "@/scripts/tasks";
 
 export const TASK_SOURCE_CATEGORIES = [
 	"center",

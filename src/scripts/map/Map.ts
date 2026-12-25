@@ -4,7 +4,7 @@ import { MapPaths } from "@/scripts/map/MapPaths";
 import type { SaveState } from "@/scripts/map/MapPathsData";
 import { MapTerrain } from "@/scripts/map/MapTerrain";
 import type { Task, TaskCheckResult, TaskId } from "@/scripts/tasks";
-import type { MapVisibility, TaskCompletionResult } from "@/scripts/components/TaskManager";
+import type { MapVisibility, TaskCompletionResult } from "@/scripts/tasks/TaskManager";
 
 // https://github.com/huderlem/porymap
 // https://github.com/pret/pokefirered/blob/master/data/maps/ViridianForest/map.json

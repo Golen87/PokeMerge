@@ -6,7 +6,7 @@ import { TaskActionButton } from "@/scripts/ui/elements/TaskActionButton";
 import { itemData } from "@/scripts/items";
 import { colorToString } from "@/scripts/utils";
 import { COLOR } from "@/scripts/constants";
-import { Task, TaskId } from "@/scripts/components/TaskManager";
+import { Task, TaskId } from "@/scripts/tasks/TaskManager";
 
 export class TaskBox extends Button {
 	public scene: GameScene;

@@ -5,7 +5,7 @@ import { MapTaskBubble } from "@/scripts/map/MapTaskBubble";
 import { PathNode } from "@/scripts/map/PathNode";
 import type { MapEditorPanel } from "@/scripts/map/editor/MapEditorPanel";
 import type { Task, TaskCheckResult, TaskId } from "@/scripts/tasks";
-import type { MapVisibility, TaskCompletionResult } from "@/scripts/components/TaskManager";
+import type { MapVisibility, TaskCompletionResult } from "@/scripts/tasks/TaskManager";
 import { MapTerrain } from "@/scripts/map/MapTerrain";
 import { updateNodeProperties, stringifyPaths, type NodeData, type NodeProperties, type SaveState, type EdgeData } from "@/scripts/map/MapPathsData";
 

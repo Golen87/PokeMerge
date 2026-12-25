@@ -4,8 +4,8 @@ import { Button } from "@/scripts/ui/elements/Button";
 import { ItemImage } from "@/scripts/items/ItemImage";
 import { RoundRectangle } from "@/scripts/ui/elements/RoundRectangle";
 import { COLOR, DEPTH } from "@/scripts/constants";
-import { Task } from "@/scripts/components/TaskManager";
-import type { TaskCheckResult } from "@/scripts/components/TaskManager";
+import { Task } from "@/scripts/tasks/TaskManager";
+import type { TaskCheckResult } from "@/scripts/tasks/TaskManager";
 
 export class NavigationPanel extends Phaser.GameObjects.Container {
 	public scene: GameScene;

@@ -5,7 +5,7 @@ import { Modal } from "@/scripts/ui/modals/Modal";
 import { RoundRectangle } from "@/scripts/ui/elements/RoundRectangle";
 import { TaskActionButton } from "@/scripts/ui/elements/TaskActionButton";
 import { ItemCell } from "@/scripts/items/ItemCell";
-import type { Task, TaskCheckResult, TaskId, TaskReward } from "@/scripts/components/TaskManager";
+import type { Task, TaskCheckResult, TaskId, TaskReward } from "@/scripts/tasks/TaskManager";
 import { colorToString } from "@/scripts/utils";
 
 const COLUMNS = 3;
