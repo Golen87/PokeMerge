@@ -5,7 +5,7 @@ import { normalizeNodeData, type NodeData, type NodeProperties } from "@/scripts
 
 const NODE_HIT_AREA_SCALE = 1.25;
 const PRIMARY_NODE_HIT_AREA_SCALE = 1.75;
-const SMALL_NODE_SCALE = 0.5;
+const SMALL_NODE_SCALE = 0.75;
 
 export class PathNode extends Button {
 	public id: number;

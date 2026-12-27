@@ -181,6 +181,12 @@ export class LayoutManager extends Phaser.GameObjects.Graphics {
 			false
 		);
 
+		// Match the cell area's padding on both axes while keeping the grid centered
+		const cellSize = (grid.width - 4 * this.unit) / GRID_COLUMNS;
+		const gridHeight = GRID_ROWS * cellSize + 4 * this.unit;
+		grid.y += (grid.height - gridHeight) / 2;
+		grid.height = gridHeight;
+
 		// The item information bar
 		const info = this.isLandscape
 			? this.newRect(
@@ -225,7 +231,7 @@ export class LayoutManager extends Phaser.GameObjects.Graphics {
 			modal,
 			barHeight,
 
-			cellSize: (grid.width - 4 * this.unit) / GRID_COLUMNS,
+			cellSize,
 			unit: this.unit,
 		};
 	}

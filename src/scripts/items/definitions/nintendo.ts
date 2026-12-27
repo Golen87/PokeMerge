@@ -60,7 +60,7 @@ const nintendoDefinitions: ItemData[] = [
 		scale: 0.95,
 		generator: {
 			maxCharges: 3,
-			rechargeCount: 2,
+			rechargeCount: 3,
 			rechargeTime: 18 * 60 * 60 * 1000,
 			unlockedOnly: true,
 			items: [
@@ -81,7 +81,7 @@ const nintendoDefinitions: ItemData[] = [
 		scale: 1.05,
 		generator: {
 			maxCharges: 4,
-			rechargeCount: 2,
+			rechargeCount: 4,
 			rechargeTime: 12 * 60 * 60 * 1000,
 			unlockedOnly: true,
 			items: [
@@ -102,7 +102,7 @@ const nintendoDefinitions: ItemData[] = [
 		scale: 1.15,
 		generator: {
 			maxCharges: 6,
-			rechargeCount: 2,
+			rechargeCount: 6,
 			rechargeTime: 8 * 60 * 60 * 1000,
 			unlockedOnly: true,
 			items: [

@@ -117,7 +117,7 @@ export class ItemDetailsModal extends Modal {
 				this.content.add([box, tierLabel]);
 			}
 			const { box, tierLabel } = this.chainItems[index];
-			box.setItem(item).setVisible(true);
+			box.setItem(item, { tier: index + 1 }).setVisible(true);
 			box.setExplored(
 				gameState.isDiscovered(category, index + 1),
 				index + 1 <= highestDiscoveredTier,
@@ -151,7 +151,7 @@ export class ItemDetailsModal extends Modal {
 					: Math.max(1, items.findIndex(item => item.generator || item.dispenser) + 1);
 
 				const box = this.createPreview();
-				box.setItem(items[tier - 1], { category: relatedCategory });
+				box.setItem(items[tier - 1], { tier, category: relatedCategory });
 				box.setExplored(
 					gameState.isDiscovered(relatedCategory, tier),
 					!details.produces,

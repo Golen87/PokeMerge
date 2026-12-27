@@ -221,9 +221,9 @@ export class ItemCell extends Phaser.GameObjects.Container {
 		const gap = 0.03 * this.size;
 		const width = this.tierPrefix.width + gap + this.labels.tier.width + 2*paddingX;
 		const height = Math.max(this.tierPrefix.height, this.labels.tier.height) + 2*paddingY;
-		const offsetX = 0.15 * this.size;
+		const offsetX = 0.12 * this.size;
 		const offsetY = 0.25 * height;
-		const shrink = 0.07 * this.size;
+		const shrink = 0.04 * this.size;
 
 		this.tierBadge.setSize(width, height);
 		this.tierBadge.setPosition(-this.size/2 - offsetX + width/2, this.size/2 + offsetY - height/2);
