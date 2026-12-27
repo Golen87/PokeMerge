@@ -171,6 +171,38 @@ export class TaskManager extends Phaser.GameObjects.Container {
 		return this.activeNodes.has(nodeId);
 	}
 
+	// Look for the longest continued branch and treat that as main path at junctions
+	getMainPathDestination(nodeIds: readonly number[]): number | undefined {
+		const pathLengths = new Map<number, number>();
+		const getPathLength = (nodeId: number): number => {
+			const cached = pathLengths.get(nodeId);
+			if (cached !== undefined) { return cached; }
+
+			// Mark before descending so malformed paths cannot recurse forever
+			pathLengths.set(nodeId, 0);
+			let longestChild = 0;
+			for (const childId of this.children.get(nodeId) ?? []) {
+				longestChild = Math.max(longestChild, getPathLength(childId));
+			}
+			const unfinishedTask = this.nodes.get(nodeId)?.primary && !this.completedTasks.has(String(nodeId));
+			const length = longestChild + (unfinishedTask ? 1 : 0);
+			pathLengths.set(nodeId, length);
+			return length;
+		};
+
+		let destination: number | undefined;
+		let longestPath = -1;
+		for (const nodeId of nodeIds) {
+			if (!this.isNodeTaskActive(nodeId)) { continue; }
+			const length = getPathLength(nodeId);
+			if (length > longestPath) {
+				destination = nodeId;
+				longestPath = length;
+			}
+		}
+		return destination;
+	}
+
 	completeTask(taskId: TaskId): TaskCompletionResult | undefined {
 		const completedId = String(taskId);
 		if (

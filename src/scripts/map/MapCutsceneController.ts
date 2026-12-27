@@ -49,11 +49,7 @@ export class MapCutsceneController extends Phaser.Events.EventEmitter {
 		if (!cutscene) { return; }
 		cutscene.rewards = rewards;
 
-		// TODO: Find "main" path and follow that instead
-		const destinations = result.unlockedNodeIds.filter((nodeId) => this.scene.task.isNodeTaskActive(nodeId));
-		cutscene.followedNodeId = destinations.length > 0 ?
-			Phaser.Math.RND.pick(destinations)
-			: undefined;
+		cutscene.followedNodeId = this.scene.task.getMainPathDestination(result.unlockedNodeIds);
 		const hasPaths = result.unlockedEdges.length > 0;
 
 		const sequence = this.scene.tweens.chain({
