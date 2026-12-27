@@ -1,5 +1,6 @@
 import type Atlas from "@/scripts/assets/Atlas";
 import type ItemData from "@/scripts/items/ItemData";
+import { sellPrices } from "@/scripts/items/sellPrices";
 
 import driveImage from "@/assets/items/drives/drives.png";
 import driveAtlasData from "@/assets/items/drives/drives.atlas.json";
@@ -38,8 +39,9 @@ const driveDefinitions: ItemData[] = [
 	},
 ];
 
-export const driveItems: ItemData[] = driveDefinitions.map(data => ({
+export const driveItems: ItemData[] = driveDefinitions.map((data, index) => ({
 	...data,
+	sellValue: sellPrices.uncommon[index],
 	textureKey: driveAtlas.key,
 	frame: data.key,
 }));

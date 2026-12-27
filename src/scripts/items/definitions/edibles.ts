@@ -1,5 +1,6 @@
 import type Atlas from "@/scripts/assets/Atlas";
 import type ItemData from "@/scripts/items/ItemData";
+import { sellPrices } from "@/scripts/items/sellPrices";
 
 import edibleImage from "@/assets/items/edibles/edibles.png";
 import edibleAtlasData from "@/assets/items/edibles/edibles.atlas.json";
@@ -22,8 +23,9 @@ const edibleDefinitions: ItemData[] = [
 	{ key: "rareCandy", name: "Rare Candy", scale: 1.14 },
 ];
 
-export const edibleItems: ItemData[] = edibleDefinitions.map(data => ({
+export const edibleItems: ItemData[] = edibleDefinitions.map((data, index) => ({
 	...data,
+	sellValue: sellPrices.uncommon[index],
 	textureKey: edibleAtlas.key,
 	frame: data.key,
 }));

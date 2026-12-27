@@ -1,5 +1,6 @@
 import type Atlas from "@/scripts/assets/Atlas";
 import type ItemData from "@/scripts/items/ItemData";
+import { sellPrices } from "@/scripts/items/sellPrices";
 
 import centerImage from "@/assets/items/centers/centers.png";
 import centerAtlasData from "@/assets/items/centers/centers.atlas.json";
@@ -273,8 +274,9 @@ const centerDefinitions: ItemData[] = [
 	},
 ];
 
-export const centerItems: ItemData[] = centerDefinitions.map(data => ({
+export const centerItems: ItemData[] = centerDefinitions.map((data, index) => ({
 	...data,
+	sellValue: sellPrices.generators[index],
 	textureKey: centerAtlas.key,
 	frame: data.key,
 }));

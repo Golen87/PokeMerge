@@ -1,5 +1,6 @@
 import type Atlas from "@/scripts/assets/Atlas";
 import type ItemData from "@/scripts/items/ItemData";
+import { sellPrices } from "@/scripts/items/sellPrices";
 
 import shellImage from "@/assets/items/shells/shells.png";
 import shellAtlasData from "@/assets/items/shells/shells.atlas.json";
@@ -75,8 +76,9 @@ const shellDefinitions: ItemData[] = [
 	},
 ];
 
-export const shellItems: ItemData[] = shellDefinitions.map((data) => ({
+export const shellItems: ItemData[] = shellDefinitions.map((data, index) => ({
 	...data,
+	sellValue: sellPrices.rare[index],
 	textureKey: shellAtlas.key,
 	frame: data.key,
 }));
@@ -86,6 +88,7 @@ export const filledShellItems: ItemData[] = [
 		key: "filledShell",
 		name: "Filled Shell",
 		scale: 1.07,
+		sellValue: sellPrices.epic[0],
 		categoryAlias: "shell",
 		generator: {
 			depletable: true,

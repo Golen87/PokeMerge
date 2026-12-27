@@ -1,5 +1,6 @@
 import type Atlas from "@/scripts/assets/Atlas";
 import type ItemData from "@/scripts/items/ItemData";
+import { sellPrices } from "@/scripts/items/sellPrices";
 
 import vendingImage from "@/assets/items/vending/vending.png";
 import vendingAtlasData from "@/assets/items/vending/vending.atlas.json";
@@ -39,8 +40,9 @@ const vendingDefinitions: ItemData[] = [
 	},
 ];
 
-export const vendingItems: ItemData[] = vendingDefinitions.map(data => ({
+export const vendingItems: ItemData[] = vendingDefinitions.map((data, index) => ({
 	...data,
+	sellValue: sellPrices.uncommon[index],
 	textureKey: vendingAtlas.key,
 	frame: data.key,
 }));

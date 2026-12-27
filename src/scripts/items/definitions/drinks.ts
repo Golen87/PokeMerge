@@ -1,5 +1,6 @@
 import type Atlas from "@/scripts/assets/Atlas";
 import type ItemData from "@/scripts/items/ItemData";
+import { sellPrices } from "@/scripts/items/sellPrices";
 
 import drinkImage from "@/assets/items/drinks/drinks.png";
 import drinkAtlasData from "@/assets/items/drinks/drinks.atlas.json";
@@ -21,8 +22,9 @@ const drinkDefinitions: ItemData[] = [
 	{ key: "criticalHerbTea", name: "Critical Herb Tea", scale: 1.7 },
 ];
 
-export const drinkItems: ItemData[] = drinkDefinitions.map(data => ({
+export const drinkItems: ItemData[] = drinkDefinitions.map((data, index) => ({
 	...data,
+	sellValue: sellPrices.rare[index],
 	textureKey: drinkAtlas.key,
 	frame: data.key,
 }));

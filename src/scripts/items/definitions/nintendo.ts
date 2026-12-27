@@ -1,5 +1,6 @@
 import type Atlas from "@/scripts/assets/Atlas";
 import type ItemData from "@/scripts/items/ItemData";
+import { sellPrices } from "@/scripts/items/sellPrices";
 
 import nintendoImage from "@/assets/items/nintendo/nintendo.png";
 import nintendoAtlasData from "@/assets/items/nintendo/nintendo.atlas.json";
@@ -118,8 +119,9 @@ const nintendoDefinitions: ItemData[] = [
 	},
 ];
 
-export const nintendoItems: ItemData[] = nintendoDefinitions.map(data => ({
+export const nintendoItems: ItemData[] = nintendoDefinitions.map((data, index) => ({
 	...data,
+	sellValue: sellPrices.nintendo[index],
 	textureKey: nintendoAtlas.key,
 	frame: data.key,
 }));

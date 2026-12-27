@@ -1,6 +1,7 @@
 import type Atlas from "@/scripts/assets/Atlas";
 import type ItemData from "@/scripts/items/ItemData";
 import type { Item } from "@/scripts/items/ItemData";
+import { sellPrices } from "@/scripts/items/sellPrices";
 
 import boatImage from "@/assets/items/boats/boats.png";
 import boatAtlasData from "@/assets/items/boats/boats.atlas.json";
@@ -155,8 +156,9 @@ const boatDefinitions: ItemData[] = [
 	},
 ];
 
-export const boatItems: ItemData[] = boatDefinitions.map((data) => ({
+export const boatItems: ItemData[] = boatDefinitions.map((data, index) => ({
 	...data,
+	sellValue: sellPrices.generators[index],
 	textureKey: boatAtlas.key,
 	frame: data.key,
 }));

@@ -1,5 +1,6 @@
 import type Atlas from "@/scripts/assets/Atlas";
 import type ItemData from "@/scripts/items/ItemData";
+import { sellPrices } from "@/scripts/items/sellPrices";
 
 import techImage from "@/assets/items/tech/tech.png";
 import techAtlasData from "@/assets/items/tech/tech.atlas.json";
@@ -60,8 +61,9 @@ const techDefinitions: ItemData[] = [
 	},
 ];
 
-export const techItems: ItemData[] = techDefinitions.map(data => ({
+export const techItems: ItemData[] = techDefinitions.map((data, index) => ({
 	...data,
+	sellValue: sellPrices.rare[index],
 	textureKey: techAtlas.key,
 	frame: data.key,
 }));

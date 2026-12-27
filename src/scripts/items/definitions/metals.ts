@@ -1,5 +1,6 @@
 import type Atlas from "@/scripts/assets/Atlas";
 import type ItemData from "@/scripts/items/ItemData";
+import { sellPrices } from "@/scripts/items/sellPrices";
 
 import metalImage from "@/assets/items/metal/metal.png";
 import metalAtlasData from "@/assets/items/metal/metal.atlas.json";
@@ -54,8 +55,9 @@ const metalDefinitions: ItemData[] = [
 	},
 ];
 
-export const metalItems: ItemData[] = metalDefinitions.map((data) => ({
+export const metalItems: ItemData[] = metalDefinitions.map((data, index) => ({
 	...data,
+	sellValue: sellPrices.legendary[index],
 	textureKey: metalAtlas.key,
 	frame: data.key,
 }));

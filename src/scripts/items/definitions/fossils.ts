@@ -1,5 +1,6 @@
 import type Atlas from "@/scripts/assets/Atlas";
 import type ItemData from "@/scripts/items/ItemData";
+import { sellPrices } from "@/scripts/items/sellPrices";
 
 import fossilImage from "@/assets/items/fossils/fossils.png";
 import fossilAtlasData from "@/assets/items/fossils/fossils.atlas.json";
@@ -96,8 +97,9 @@ const fossilDefinitions: ItemData[] = [
 	},
 ];
 
-export const fossilItems: ItemData[] = fossilDefinitions.map(data => ({
+export const fossilItems: ItemData[] = fossilDefinitions.map((data, index) => ({
 	...data,
+	sellValue: sellPrices.common[index],
 	textureKey: fossilAtlas.key,
 	frame: data.key,
 }));

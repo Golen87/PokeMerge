@@ -1,5 +1,6 @@
 import type Atlas from "@/scripts/assets/Atlas";
 import type ItemData from "@/scripts/items/ItemData";
+import { sellPrices } from "@/scripts/items/sellPrices";
 
 import treeImage from "@/assets/items/tree/tree.png";
 import treeAtlasData from "@/assets/items/tree/tree.atlas.json";
@@ -207,8 +208,9 @@ const treeDefinitions: ItemData[] = [
 	},
 ];
 
-export const treeItems: ItemData[] = treeDefinitions.map((data) => ({
+export const treeItems: ItemData[] = treeDefinitions.map((data, index) => ({
 	...data,
+	sellValue: sellPrices.generators[index],
 	textureKey: treeAtlas.key,
 	frame: data.key,
 }));

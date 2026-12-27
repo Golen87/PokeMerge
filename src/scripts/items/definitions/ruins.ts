@@ -1,5 +1,6 @@
 import type Atlas from "@/scripts/assets/Atlas";
 import type ItemData from "@/scripts/items/ItemData";
+import { sellPrices } from "@/scripts/items/sellPrices";
 
 import ruinImage from "@/assets/items/ruins/ruins.png";
 import ruinAtlasData from "@/assets/items/ruins/ruins.atlas.json";
@@ -294,8 +295,9 @@ const ruinDefinitions: ItemData[] = [
 	},
 ];
 
-export const ruinItems: ItemData[] = ruinDefinitions.map(data => ({
+export const ruinItems: ItemData[] = ruinDefinitions.map((data, index) => ({
 	...data,
+	sellValue: sellPrices.generators[index],
 	textureKey: ruinAtlas.key,
 	frame: data.key,
 }));

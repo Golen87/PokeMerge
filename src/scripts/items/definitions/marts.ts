@@ -1,5 +1,6 @@
 import type Atlas from "@/scripts/assets/Atlas";
 import type ItemData from "@/scripts/items/ItemData";
+import { sellPrices } from "@/scripts/items/sellPrices";
 
 import martImage from "@/assets/items/marts/marts.png";
 import martAtlasData from "@/assets/items/marts/marts.atlas.json";
@@ -146,8 +147,9 @@ const martDefinitions: ItemData[] = [
 	},
 ];
 
-export const martItems: ItemData[] = martDefinitions.map(data => ({
+export const martItems: ItemData[] = martDefinitions.map((data, index) => ({
 	...data,
+	sellValue: sellPrices.generators[index],
 	textureKey: martAtlas.key,
 	frame: data.key,
 }));

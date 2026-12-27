@@ -1,5 +1,6 @@
 import type Atlas from "@/scripts/assets/Atlas";
 import type ItemData from "@/scripts/items/ItemData";
+import { sellPrices } from "@/scripts/items/sellPrices";
 
 import pokeballImage from "@/assets/items/pokeballs/pokeballs.png";
 import pokeballAtlasData from "@/assets/items/pokeballs/pokeballs.atlas.json";
@@ -27,7 +28,7 @@ const pokeballDefinitions: ItemData[] = [
 
 export const pokeballItems: ItemData[] = pokeballDefinitions.map((data, index) => ({
 	...data,
-	sellValue: 2 ** index,
+	sellValue: sellPrices.common[index],
 	textureKey: pokeballAtlas.key,
 	frame: data.key,
 }));

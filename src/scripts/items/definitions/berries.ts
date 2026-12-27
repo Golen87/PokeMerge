@@ -1,5 +1,6 @@
 import type Atlas from "@/scripts/assets/Atlas";
 import type ItemData from "@/scripts/items/ItemData";
+import { sellPrices } from "@/scripts/items/sellPrices";
 
 import berryImage from "@/assets/items/berries/berries.png";
 import berryAtlasData from "@/assets/items/berries/berries.atlas.json";
@@ -88,8 +89,9 @@ const berryDefinitions: ItemData[] = [
 	},
 ];
 
-export const berryItems: ItemData[] = berryDefinitions.map(data => ({
+export const berryItems: ItemData[] = berryDefinitions.map((data, index) => ({
 	...data,
+	sellValue: sellPrices.uncommon[index],
 	textureKey: berryAtlas.key,
 	frame: data.key,
 }));

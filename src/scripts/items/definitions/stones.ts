@@ -1,5 +1,6 @@
 import type Atlas from "@/scripts/assets/Atlas";
 import type ItemData from "@/scripts/items/ItemData";
+import { sellPrices } from "@/scripts/items/sellPrices";
 
 import stoneImage from "@/assets/items/stones/stones.png";
 import stoneAtlasData from "@/assets/items/stones/stones.atlas.json";
@@ -82,8 +83,9 @@ const stoneDefinitions: ItemData[] = [
 	},
 ];
 
-export const stoneItems: ItemData[] = stoneDefinitions.map(data => ({
+export const stoneItems: ItemData[] = stoneDefinitions.map((data, index) => ({
 	...data,
+	sellValue: sellPrices.epic[index],
 	textureKey: stoneAtlas.key,
 	frame: data.key,
 }));

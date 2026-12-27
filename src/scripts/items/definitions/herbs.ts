@@ -1,5 +1,6 @@
 import type Atlas from "@/scripts/assets/Atlas";
 import type ItemData from "@/scripts/items/ItemData";
+import { sellPrices } from "@/scripts/items/sellPrices";
 
 import herbImage from "@/assets/items/herbs/herbs.png";
 import herbAtlasData from "@/assets/items/herbs/herbs.atlas.json";
@@ -22,8 +23,9 @@ const herbDefinitions: ItemData[] = [
 	{ key: "laxIncense", name: "Lax Incense", scale: 1.1 },
 ];
 
-export const herbItems: ItemData[] = herbDefinitions.map(data => ({
+export const herbItems: ItemData[] = herbDefinitions.map((data, index) => ({
 	...data,
+	sellValue: sellPrices.common[index],
 	textureKey: herbAtlas.key,
 	frame: data.key,
 }));

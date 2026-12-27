@@ -1,5 +1,6 @@
 import type Atlas from "@/scripts/assets/Atlas";
 import type ItemData from "@/scripts/items/ItemData";
+import { sellPrices } from "@/scripts/items/sellPrices";
 
 import constructionImage from "@/assets/items/constructions/constructions.png";
 import constructionAtlasData from "@/assets/items/constructions/constructions.atlas.json";
@@ -182,8 +183,9 @@ const constructionDefinitions: ItemData[] = [
 ];
 
 export const constructionItems: ItemData[] = constructionDefinitions.map(
-	(data) => ({
+	(data, index) => ({
 		...data,
+		sellValue: sellPrices.generators[index],
 		textureKey: constructionAtlas.key,
 		frame: data.key,
 	}),
