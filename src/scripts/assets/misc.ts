@@ -23,6 +23,9 @@ import squiggle1 from "@/assets/misc/squiggle1.png";
 import squiggle2 from "@/assets/misc/squiggle2.png";
 import blank from "@/assets/misc/blank.png";
 import pokedex from "@/assets/misc/pokédex.png";
+import time from "@/assets/misc/time.png";
+import undo from "@/assets/misc/undo.png";
+import coin from "@/assets/misc/coin.png";
 // import handy_bag from "@/assets/misc/handy_bag.png";
 import timer from "@/assets/misc/timer/timer.png";
 
@@ -50,6 +53,9 @@ const misc: Asset[] = [
 	{ key: "squiggle2",		path: squiggle2 },
 	{ key: "blank",			path: blank },
 	{ key: "pokedex",		path: pokedex },
+	{ key: "time",			path: time },
+	{ key: "undo",			path: undo },
+	{ key: "coin",			path: coin },
 	// { key: "handy_bag",		path: handy_bag },
 	{ key: "timer",			path: timer },
 ];

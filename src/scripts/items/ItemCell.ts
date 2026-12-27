@@ -1,14 +1,17 @@
 import { GameScene } from "../scenes/GameScene";
 import { Button } from "@/scripts/ui/elements/Button";
 import { ItemImage } from "./ItemImage";
+import { RoundRectangle } from "@/scripts/ui/elements/RoundRectangle";
 import type ItemData from "./ItemData";
 import type { ItemCategory } from ".";
 import { COLOR } from "../constants";
+import { colorToString } from "@/scripts/utils";
 
 export type ItemCellLabel = "tier" | "count";
 
 export interface ItemCellOptions {
 	color?: number;
+	tierBackgroundColor?: number;
 	labels?: Partial<Record<ItemCellLabel, boolean>>;
 	interactive?: boolean;
 	fullCellInteractive?: boolean;
@@ -30,6 +33,9 @@ export class ItemCell extends Phaser.GameObjects.Container {
 	private image: ItemImage;
 	private infoButton: InfoButton;
 	private labels: Record<ItemCellLabel, Phaser.GameObjects.Text>;
+	private tierBadge: Phaser.GameObjects.Container;
+	private tierBackground: RoundRectangle;
+	private tierPrefix: Phaser.GameObjects.Text;
 	private visibleLabels: Record<ItemCellLabel, boolean>;
 	private cellColor: number;
 	private interactive: boolean;
@@ -49,6 +55,7 @@ export class ItemCell extends Phaser.GameObjects.Container {
 	) {
 		super(scene, x, y);
 		this.scene = scene;
+		this.size = size;
 		this.cellColor = options.color ?? COLOR.BUTTON;
 		this.interactive = options.interactive ?? true;
 		this.visibleLabels = { tier: false, count: false, ...options.labels };
@@ -59,20 +66,35 @@ export class ItemCell extends Phaser.GameObjects.Container {
 		this.image = new ItemImage(scene, 0, 0, size);
 		this.add(this.image);
 
+		this.tierBadge = scene.add.container(0, 0);
+		this.add(this.tierBadge);
+		this.tierBackground = new RoundRectangle(scene, 0, 0, 1, 1, 0.5, options.tierBackgroundColor ?? COLOR.GRID);
+		this.tierBadge.add(this.tierBackground);
+		this.tierPrefix = scene.addText({
+			size: 1,
+			text: "lv",
+			color: colorToString(COLOR.BORDER),
+			weight: this.scene.weights.bold,
+			origin: [0, 0.5],
+		});
+		this.tierBadge.add(this.tierPrefix);
+
 		this.labels = {
 			tier: scene.addText({
 				size: 1,
 				weight: scene.weights.bold,
-				color: "#000",
+				color: colorToString(COLOR.BORDER),
+				origin: [0, 0.5],
 			}),
 			count: scene.addText({
 				size: 1,
 				weight: scene.weights.bold,
 				color: "#000",
-				origin: 1,
+				origin: [1, 1],
 			}),
 		};
-		this.add(Object.values(this.labels));
+		this.tierBadge.add(this.labels.tier);
+		this.add(this.labels.count);
 
 		this.infoButton = new InfoButton(
 			scene,
@@ -99,15 +121,15 @@ export class ItemCell extends Phaser.GameObjects.Container {
 		this.background.setScale(size / this.background.width);
 		this.image.resize(size);
 
-		const offset = 0.55 * size;
-		this.labels.tier.setPosition(-offset, -offset);
-		this.labels.tier.setFontSize(size / 5).setStroke("#FFF", size / 20);
-		this.labels.count.setPosition(offset, offset);
+		this.tierPrefix.setFontSize(0.15 * size);
+		this.labels.tier.setFontSize(0.2 * size);
+		this.layoutTierBadge();
+		this.labels.count.setPosition(0.6 * size, 0.6 * size);
 		this.labels.count.setFontSize(size / 4).setStroke("#FFF", size / 16);
 
 		const radius = 0.12 * size;
-		const x = offset - radius;
-		const y = -offset + radius;
+		const x = 0.6 * size - radius;
+		const y = -0.6 * size + radius;
 		this.infoButton.setPosition(x, y).resize(radius, unit);
 
 		return this;
@@ -143,7 +165,8 @@ export class ItemCell extends Phaser.GameObjects.Container {
 
 	setTier(tier?: number): this {
 		this.tier = tier;
-		this.labels.tier.setText(tier === undefined ? "" : `lv. ${tier}`);
+		this.labels.tier.setText(tier === undefined ? "" : `${tier}`);
+		this.layoutTierBadge();
 		this.updateLabelVisibility();
 		return this;
 	}
@@ -173,6 +196,11 @@ export class ItemCell extends Phaser.GameObjects.Container {
 		return this;
 	}
 
+	setTierBackgroundColor(color: number): this {
+		this.tierBackground.setColor(color);
+		return this;
+	}
+
 	setExplored(discovered: boolean, showSilhouette = true): this {
 		this.discovered = discovered;
 		this.image.setExplored(discovered, showSilhouette);
@@ -187,8 +215,29 @@ export class ItemCell extends Phaser.GameObjects.Container {
 		return this;
 	}
 
+	private layoutTierBadge() {
+		const paddingX = 0.08 * this.size;
+		const paddingY = 0.02 * this.size;
+		const gap = 0.03 * this.size;
+		const width = this.tierPrefix.width + gap + this.labels.tier.width + 2*paddingX;
+		const height = Math.max(this.tierPrefix.height, this.labels.tier.height) + 2*paddingY;
+		const offsetX = 0.15 * this.size;
+		const offsetY = 0.25 * height;
+		const shrink = 0.07 * this.size;
+
+		this.tierBadge.setSize(width, height);
+		this.tierBadge.setPosition(-this.size/2 - offsetX + width/2, this.size/2 + offsetY - height/2);
+		// Trim the background's left padding without moving the label.
+		this.tierBackground.setX(shrink / 2);
+		this.tierBackground.setRadius(height/2);
+		this.tierBackground.setWidth(width - shrink);
+		this.tierBackground.setHeight(height);
+		this.tierPrefix.setPosition(-width/2 + paddingX, 0.02 * this.size);
+		this.labels.tier.setPosition(this.tierPrefix.x + this.tierPrefix.width + gap, 0);
+	}
+
 	private updateLabelVisibility() {
-		this.labels.tier.setVisible(
+		this.tierBadge.setVisible(
 			this.known &&
 				this.discovered &&
 				this.tier !== undefined &&

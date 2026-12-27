@@ -26,7 +26,7 @@ import { BlurPostFilter } from "../pipelines/BlurPostFilter";
 import { itemData } from "../items";
 import type { ItemCategory } from "../items";
 import { gameState, type CollectionResource } from "../GameState";
-import type { GameComponentSnapshot, OptionsState, SavedGameState } from "../save";
+import type { GameComponentSnapshot, ItemReferenceState, OptionsState, SavedGameState } from "../save";
 import pathData from "../assets/paths";
 import { setBeforeClose } from "@/utils/neu";
 
@@ -125,7 +125,16 @@ export class GameScene extends BaseScene {
 		// this.itemInfoPanel.setVisible(false);
 
 		this.itemInfoPanel.on("sell", () => {
-			this.activeGrid.sellSelected();
+			const soldItem = this.activeGrid.sellSelected();
+			if (soldItem) {
+				this.itemInfoPanel.setSoldItem(soldItem);
+			}
+		});
+		this.itemInfoPanel.on("undo", () => {
+			const soldItem = this.itemInfoPanel.soldItem;
+			if (soldItem && soldItem.grid.undoSale(soldItem)) {
+				this.itemInfoPanel.clearSoldItem();
+			}
 		});
 		this.itemInfoPanel.on("recharge", () => {
 			this.activeGrid.rechargeSelected();
@@ -133,12 +142,13 @@ export class GameScene extends BaseScene {
 		this.itemInfoPanel.on("showDetails", this.showItemDetails, this);
 
 		for (const grid of this.grids.values()) {
-			grid.on("gold", (amount: number, slot: Slot) => {
-				this.collectResource("gold", amount, grid, slot);
+			grid.on("gold", (amount: number, slot: Slot, position?: Phaser.Types.Math.Vector2Like) => {
+				this.collectResource("gold", amount, grid, slot, position);
 			});
 			grid.on("experience", (amount: number, slot: Slot) => {
 				this.collectResource("experience", amount, grid, slot);
 			});
+			grid.on("queueItem", this.queueItem, this);
 			grid.on("changed", () => {
 				if (!this.ready || this.resetting) { return; }
 				this.discoverGridItems(grid);
@@ -363,7 +373,7 @@ export class GameScene extends BaseScene {
 		return categories;
 	}
 
-	private collectResource(resource: CollectionResource, amount: number, grid: Grid, slot: Slot) {
+	private collectResource(resource: CollectionResource, amount: number, grid: Grid, slot: Slot, position: Phaser.Types.Math.Vector2Like = grid.toCoords(slot)) {
 		if (!Number.isSafeInteger(amount) || amount <= 0) { return; }
 		this.statusPanel.deferCollection(resource, amount);
 		if (resource == "gold") {
@@ -374,9 +384,21 @@ export class GameScene extends BaseScene {
 		this.particles.spawnCollectParticles({
 			source: resource,
 			count: amount,
-			position: grid.toCoords(slot),
+			position,
 			getTarget: () => this.statusPanel.getCollectionTarget(resource),
 			onArrival: () => this.statusPanel.collectParticle(resource),
+		});
+	}
+
+	private queueItem(item: ItemReferenceState, position: Phaser.Types.Math.Vector2Like) {
+		this.navigationPanel.deferQueueCollection(1);
+		gameState.enqueueItem(item);
+		this.particles.spawnCollectParticles({
+			source: item,
+			count: 1,
+			position,
+			getTarget: () => this.navigationPanel.getQueueItemPosition(),
+			onArrival: () => this.navigationPanel.collectQueueItem(),
 		});
 	}
 
@@ -449,6 +471,7 @@ export class GameScene extends BaseScene {
 		if (this.resetting) { return; }
 		this.resetting = true;
 		this.input.enabled = false;
+		this.itemInfoPanel.clearSoldItem();
 		this.mapCutscene.clear();
 		for (const grid of this.grids.values()) { grid.autoMerges.clear("reset"); }
 		try {

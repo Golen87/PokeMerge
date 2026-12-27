@@ -25,8 +25,9 @@ const pokeballDefinitions: ItemData[] = [
 	{ key: "masterBall", name: "Master Ball", scale: 0.9 },
 ];
 
-export const pokeballItems: ItemData[] = pokeballDefinitions.map(data => ({
+export const pokeballItems: ItemData[] = pokeballDefinitions.map((data, index) => ({
 	...data,
+	sellValue: 2 ** index,
 	textureKey: pokeballAtlas.key,
 	frame: data.key,
 }));

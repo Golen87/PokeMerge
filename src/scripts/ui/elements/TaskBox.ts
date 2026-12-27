@@ -56,6 +56,7 @@ export class TaskBox extends Button {
 	private addItemBox() {
 		const image = new ItemCell(this.scene, 0, 0, 100, {
 			color: COLOR.BUTTON,
+			tierBackgroundColor: this.background.getColor(),
 			labels: { tier: true, count: true },
 		});
 		image.setVisible(false);
@@ -167,14 +168,16 @@ export class TaskBox extends Button {
 	updateTask(success: boolean, count: number[]) {
 		console.assert(this.taskBoxImages.length >= count.length);
 
+		const backgroundColor = success ? COLOR.PANEL_SUCCESS : COLOR.PANEL;
 		const boxesToUse = this.getWhichBoxes(this.taskItemCount);
 		boxesToUse.forEach((boxIndex, itemIndex) => {
 			const box = this.taskBoxImages[boxIndex];
 			box.setCount(count[itemIndex]);
+			box.setTierBackgroundColor(backgroundColor);
 		});
 
 		this.goButton.setReady(success);
-		this.background.setColor(success ? COLOR.PANEL_SUCCESS : COLOR.PANEL);
+		this.background.setColor(backgroundColor);
 		this.title.setStroke(colorToString(this.background.getColor()), 2*this.scene.layout.unit);
 	}
 }

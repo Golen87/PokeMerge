@@ -100,7 +100,7 @@ export class MapTaskBubble extends Phaser.GameObjects.Container {
 		this.height = height;
 
 		const padding = 0.08 * height;
-		const gap = 0.06 * height;
+		const gap = 0.16 * height;
 		const titleHeight = 0.22 * height;
 		const size = height - 2 * padding - titleHeight;
 		const showArrow = this.itemCount > 0 && this.rewardCount > 0;

@@ -1,8 +1,9 @@
 import { GameScene } from "@/scripts/scenes/GameScene";
 import { Item } from "@/scripts/items/Item";
+import { gameState } from "@/scripts/GameState";
 import { RoundRectangle } from "@/scripts/ui/elements/RoundRectangle";
 import { randInt } from "@/scripts/utils";
-import type { GridState } from "@/scripts/save";
+import type { GridState, ItemState } from "@/scripts/save";
 import { itemData } from "@/scripts/items";
 import type { ItemCategory } from "@/scripts/items";
 import { GRID_COLUMNS, GRID_ROWS, COLOR, DEPTH } from "@/scripts/constants";
@@ -26,6 +27,13 @@ export interface GridItemDrop {
 	item: Item;
 	position: Phaser.Math.Vector2;
 	handled: boolean;
+}
+
+export interface SoldItem {
+	grid: Grid;
+	slot: Slot;
+	data: ItemState;
+	value: number;
 }
 
 
@@ -592,26 +600,83 @@ export class Grid extends Phaser.GameObjects.Container {
 	}
 
 	canSellItem(item: Item): boolean {
-		return !item.blocked && (
-			!item.isGeneratorCategory || item.tier < (this.getMaxTierMap()[item.category] ?? 0)
-		);
+		const { sellValue: sell, generator } = item.itemData;
+		return !item.blocked
+			&& !!sell
+			&& sell >= 0
+			&& (!generator || item.charges >= generator.maxCharges);
 	}
 
-	sellSelected() {
-		if (this.selected && this.canSellItem(this.selected)) {
-			this.items.delete(this.selected.slot.toKey());
-			this.selected.destroy();
-			this.selected = undefined;
-			this.dirty();
+	sellSelected(): SoldItem | undefined {
+		const item = this.selected;
+		if (!item || !this.visible || !this.scene.input.enabled || this.scene.anyModalOpen) { return; }
+		if (item.hold || item.spawnBlocked || !this.canSellItem(item)) { return; }
+		if (this.items.get(item.slot.toKey()) != item) { return; }
+
+		const slot = item.slot;
+		const soldItem: SoldItem = {
+			grid: this,
+			slot,
+			data: item.serialize(),
+			value: item.itemData.sellValue!,
+		};
+		const position = new Phaser.Math.Vector2(item.x, item.y);
+		this.spawnRing(item.x, item.y);
+		this.items.delete(slot.toKey());
+		item.destroy();
+		this.selected = undefined;
+		this.emit("gold", soldItem.value, slot, position);
+		this.dirty();
+		return soldItem;
+	}
+
+	undoSale(soldItem: SoldItem): boolean {
+		if (soldItem.grid != this || !this.visible || !this.scene.input.enabled || this.scene.anyModalOpen) {
+			return false;
 		}
+
+		const { slot, data, value } = soldItem;
+		const key = slot.toKey();
+		const occupant = this.items.get(key);
+		if (occupant?.hold) { return false; }
+		this.items.delete(key);
+
+		const item = this.createItem(slot.x, slot.y, data.category, data.tier, data.blocked);
+		if (!item) {
+			if (occupant) {
+				this.items.set(key, occupant);
+			}
+			return false;
+		}
+		item.deserialize(data);
+
+		if (occupant) {
+			this.emit("queueItem",
+				{ category: occupant.category, tier: occupant.tier },
+				new Phaser.Math.Vector2(occupant.x, occupant.y)
+			);
+			this.scene.particles.clearItem(this, occupant);
+			occupant.destroy();
+		}
+		if (value > 0) {
+			gameState.spendGold(value, { allowNegative: true });
+		}
+		this.selected = item;
+		this.dirty();
+		return true;
 	}
 
 	rechargeSelected() {
-		if (this.selected?.itemData.generator) {
-			this.selected.forceRecharge();
-			this.spawnRing(this.selected.x, this.selected.y);
-			this.dirty();
-		}
+		const item = this.selected;
+		if (!item || !this.visible || !this.scene.input.enabled || this.scene.anyModalOpen) { return; }
+		if (item.blocked || item.hold || item.spawnBlocked || !item.itemData.generator) { return; }
+		if (this.items.get(item.slot.toKey()) != item) { return; }
+
+		const cost = item.rechargeCost;
+		if (!gameState.spendGold(cost)) { return; }
+		item.recharge();
+		this.spawnRing(item.x, item.y);
+		this.dirty();
 	}
 
 	private spawnRing(x: number, y: number) {

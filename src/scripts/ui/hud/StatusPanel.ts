@@ -168,7 +168,7 @@ export class StatusPanel extends Phaser.GameObjects.Container {
 	private updateGold() {
 		this.targetGold = gameState.gold;
 		this.softGold = this.targetGold - this.pendingCollections.gold;
-		this.goldText.setText(`${this.softGold}`);
+		this.goldText.setText(`${Math.max(0, this.softGold)}`);
 		this.goldText.setScale(Math.min(1, this.goldTextMaxWidth / this.goldText.width));
 	}
 }

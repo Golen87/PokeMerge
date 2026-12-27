@@ -205,6 +205,16 @@ export class GameState extends Phaser.Events.EventEmitter {
 		this.emit("goldChanged");
 	}
 
+	spendGold(amount: number, options: { allowNegative?: boolean } = {}): boolean {
+		if (amount <= 0) { return false; }
+		if (!options.allowNegative && amount > this._gold) { return false; }
+
+		this._gold -= amount;
+		this.dirty();
+		this.emit("goldChanged");
+		return true;
+	}
+
 	getResource(name: string): number {
 		return Object.hasOwn(this.resources, name) ? this.resources[name] : 0;
 	}

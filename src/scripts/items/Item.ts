@@ -537,10 +537,13 @@ export class Item extends Phaser.GameObjects.Container {
 		}
 	}
 
-	forceRecharge() {
-		if (this.itemData.generator) {
-			this.charges = this.itemData.generator.maxCharges;
-			this.rechargeTimestamp = 0;
+	recharge() {
+		const generator = this.itemData.generator;
+		if (generator) {
+			const count = Math.max(1, generator.rechargeCount || 1);
+			this.charges = Math.min(generator.maxCharges, this.charges + count);
+			this.rechargeTimestamp = this.charges >= generator.maxCharges || generator.depletable
+				? 0 : Date.now() + (generator.rechargeTime ?? 0);
 			this.updateText();
 			this.emit("recharged");
 		}
@@ -699,6 +702,22 @@ export class Item extends Phaser.GameObjects.Container {
 
 	get chargeBlock(): boolean {
 		return (this.charges == 0);
+	}
+
+	get rechargeTimeRemaining(): number {
+		const generator = this.itemData.generator;
+		if (!generator
+			|| this.charges >= generator.maxCharges
+			|| (generator.depletable && this.charges > 0)
+			|| !this.rechargeTimestamp) {
+			return 0;
+		}
+		return Math.max(0, this.rechargeTimestamp - Date.now());
+	}
+
+	get rechargeCost(): number {
+		// TODO: Rebalance
+		return Math.ceil(this.rechargeTimeRemaining / (60 * 1000));
 	}
 
 	get hasCharges(): boolean {

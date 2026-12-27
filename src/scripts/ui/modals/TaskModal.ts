@@ -183,9 +183,10 @@ export class TaskModal extends Modal {
 		this.itemsLabel.setStroke(colorToString(itemsColor), 2 * this.layoutUnit);
 		this.actionButton.setText(taskReady ? "Complete" : "Merge");
 		this.actionButton.setReady(taskReady);
-		this.itemBoxes.forEach((box, index) =>
-			box.setCount(result?.count[index] ?? 0),
-		);
+		this.itemBoxes.forEach((box, index) => {
+			box.setCount(result?.count[index] ?? 0);
+			box.setTierBackgroundColor(itemsColor);
+		});
 	}
 
 	update(time: number, delta: number) {
@@ -197,6 +198,7 @@ export class TaskModal extends Modal {
 
 	private createItemBox(item: TaskReward, reward = false): ItemCell {
 		const box = new ItemCell(this.scene, 0, 0, 100, {
+			tierBackgroundColor: COLOR.PANEL,
 			labels: { tier: true, count: true },
 		});
 		const tier = item.tier ?? 1;
