@@ -8,6 +8,7 @@ interface CutsceneState {
 	speed: number;
 	phase: "rewards" | "movement" | "arrival";
 	rewards: TaskItem[];
+	rewardFlights: Phaser.Tweens.Tween[];
 	sequence?: Phaser.Tweens.TweenChain;
 	followedNodeId?: number;
 }
@@ -37,7 +38,7 @@ export class MapCutsceneController extends Phaser.Events.EventEmitter {
 
 	begin() {
 		if (this.disposed) { return; }
-		this.currentCutscene = { speed: 1, phase: "rewards", rewards: [] };
+		this.currentCutscene = { speed: 1, phase: "rewards", rewards: [], rewardFlights: [] };
 		this.map.cancelPointerGesture();
 		this.overlay.setSpeed(1);
 		this.map.setCutsceneSpeed(1);
@@ -95,6 +96,7 @@ export class MapCutsceneController extends Phaser.Events.EventEmitter {
 			onComplete: () => this.end(cutscene),
 		});
 		cutscene.sequence = sequence;
+		this.setSpeed(cutscene.speed);
 	}
 
 	private setSpeed(speed: number) {
@@ -103,10 +105,12 @@ export class MapCutsceneController extends Phaser.Events.EventEmitter {
 		}
 
 		this.currentCutscene.speed = speed;
-		const playbackSpeed = this.currentCutscene.phase === "movement" ? speed : 1;
-		this.currentCutscene.sequence?.setTimeScale(playbackSpeed);
-		this.overlay.setSpeed(playbackSpeed);
-		this.map.setCutsceneSpeed(playbackSpeed);
+		this.currentCutscene.sequence?.setTimeScale(speed);
+		for (const flight of this.currentCutscene.rewardFlights) {
+			flight.setTimeScale(speed);
+		}
+		this.overlay.setSpeed(speed);
+		this.map.setCutsceneSpeed(speed);
 	}
 
 	private onPathNodeReached(nodeId: number, primary: boolean) {
@@ -160,7 +164,7 @@ export class MapCutsceneController extends Phaser.Events.EventEmitter {
 		}
 
 		for (const { category, tier, amount } of cutscene.rewards) {
-			this.scene.particles.spawnCollectParticles({
+			const flights = this.scene.particles.spawnCollectParticles({
 				source: { category, tier },
 				count: amount ?? 1,
 				position,
@@ -171,6 +175,10 @@ export class MapCutsceneController extends Phaser.Events.EventEmitter {
 				burstDurationVariation: 40,
 				burstRadiusVariation: 0.15,
 			});
+			for (const flight of flights) {
+				flight.setTimeScale(cutscene.speed);
+			}
+			cutscene.rewardFlights.push(...flights);
 		}
 	}
 

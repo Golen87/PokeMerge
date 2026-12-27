@@ -263,10 +263,11 @@ export class ParticleManager extends Phaser.Events.EventEmitter {
 		burstRadiusVariation = 0.5,
 		easing = Phaser.Math.Easing.Expo.In,
 		burstEasing = Phaser.Math.Easing.Sine.Out,
-	}: CollectionOptions) {
-		if (this.disposed) { return; }
+	}: CollectionOptions): Phaser.Tweens.Tween[] {
+		if (this.disposed) { return []; }
 		const originX = position.x / this.scene.scale.width;
 		const originY = position.y / this.scene.scale.height;
+		const tweens: Phaser.Tweens.Tween[] = [];
 
 		for (let i = 0; i < count; i++) {
 			const angle = Phaser.Math.FloatBetween(0, 2 * Math.PI);
@@ -334,7 +335,9 @@ export class ParticleManager extends Phaser.Events.EventEmitter {
 				}),
 			};
 			this.particles.add(particle);
+			tweens.push(particle.tween);
 		}
+		return tweens;
 	}
 
 	clearRewardFlights() {
