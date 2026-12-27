@@ -604,7 +604,7 @@ export class Grid extends Phaser.GameObjects.Container {
 		return !item.blocked
 			&& !!sell
 			&& sell >= 0
-			&& (!generator || item.charges >= generator.maxCharges);
+			&& !(generator && item.chargeBlock);
 	}
 
 	sellSelected(): SoldItem | undefined {

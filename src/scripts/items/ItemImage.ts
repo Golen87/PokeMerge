@@ -21,11 +21,13 @@ export class ItemImage extends Phaser.GameObjects.Image {
 		if (!data) {
 			console.warn(`ItemImage: Cannot find itemData for (${category}:${tier})`);
 		}
-		return this.setItemData(data);
+		return this.setItemData(data, tier);
 	}
 
-	setItemData(data?: ItemData): this {
-		this.itemData = data;
+	setItemData(data?: ItemData, tier = 1): this {
+		this.itemData = data?.categoryAlias
+			? itemData[data.categoryAlias]?.[tier - 1] ?? data
+			: data;
 		return this.updateTexture();
 	}
 

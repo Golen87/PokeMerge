@@ -307,8 +307,8 @@ export class ItemInfoPanel extends Phaser.GameObjects.Container {
 		const item = this.selected;
 		const remaining = item?.rechargeTimeRemaining ?? 0;
 		const action = this.soldItem ? "undo"
-			: !item || item.blocked || (item.itemData.generator && item.charges > 0) ? undefined
-			: remaining > 0 ? "recharge"
+			: !item || item.blocked ? undefined
+			: item.chargeBlock && remaining > 0 ? "recharge"
 			: this.scene.activeGrid.canSellItem(item) ? "sell" : undefined;
 
 		if (action != this.action) {

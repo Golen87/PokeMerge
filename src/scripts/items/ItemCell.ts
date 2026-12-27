@@ -137,7 +137,7 @@ export class ItemCell extends Phaser.GameObjects.Container {
 
 	setItem(data: ItemData, options: ItemCellContentOptions = {}): this {
 		this.known = true;
-		this.image.setItemData(data);
+		this.image.setItemData(data, options.tier);
 		this.detailsCategory = options.category;
 		this.maxCount = options.maxCount;
 		this.setTier(options.tier);
