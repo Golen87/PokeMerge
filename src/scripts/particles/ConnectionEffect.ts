@@ -11,8 +11,8 @@ export function createConnectionEffect(
 	isValid: () => boolean,
 	onDispose: (effect: ManagedAutoMergeEffect) => void,
 ): ManagedAutoMergeEffect {
-	const color = 0x00bcff;
-	const coreColor = 0xc3efff;
+	const color = 0xff6bc9;
+	const coreColor = 0x3687ff;
 	const interruptDuration = 150;
 	const segments = 50;
 
@@ -58,12 +58,12 @@ export function createConnectionEffect(
 			line.lineStyle((1 + progress) * 0.03 * size, coreColor, 0.9 * alpha);
 			line.strokePoints(points);
 			const radius = size * (0.15 + 0.02 * Math.sin(phase));
-			line.fillStyle(coreColor, 0.6 * alpha);
-			// The prototype draws each endpoint twice to build up the screen blend.
-			for (let i = 0; i < 2; i++) {
-				line.fillCircle(first.x, first.y, radius);
-				line.fillCircle(second.x, second.y, radius);
-			}
+			line.fillStyle(color, 0.6 * alpha);
+			line.fillCircle(first.x, first.y, radius);
+			line.fillCircle(second.x, second.y, radius);
+			line.fillStyle(coreColor, 0.8 * alpha);
+			line.fillCircle(first.x, first.y, radius/2);
+			line.fillCircle(second.x, second.y, radius/2);
 		},
 		interruptDuration,
 		onDispose,

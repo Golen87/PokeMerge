@@ -15,7 +15,7 @@ export class AuraEffect extends Phaser.GameObjects.Container {
 		this.lastTime = this.scene.time.now;
 
 		const textures = ["squiggle2", "squiggle1"];
-		const colors = [0x005bba, 0x63a0ff];
+		const colors = [0x7800b8, 0x2367ff];
 		this.layers = textures.map((texture, index) => {
 			const image = this.scene.add.image(0, 0, texture);
 			image.setTint(colors[index]).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.4);
