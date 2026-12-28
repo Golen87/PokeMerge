@@ -186,6 +186,7 @@ export class TaskModal extends Modal {
 		this.itemBoxes.forEach((box, index) => {
 			box.setCount(result?.count[index] ?? 0);
 			box.setTierBackgroundColor(itemsColor);
+			box.setTierTextColor(taskReady ? 0xFFFFFF : COLOR.BORDER);
 		});
 	}
 

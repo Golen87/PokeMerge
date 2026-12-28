@@ -174,6 +174,7 @@ export class TaskBox extends Button {
 			const box = this.taskBoxImages[boxIndex];
 			box.setCount(count[itemIndex]);
 			box.setTierBackgroundColor(backgroundColor);
+			box.setTierTextColor(success ? 0xFFFFFF : COLOR.BORDER);
 		});
 
 		this.goButton.setReady(success);

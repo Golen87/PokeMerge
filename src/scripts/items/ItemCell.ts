@@ -12,6 +12,7 @@ export type ItemCellLabel = "tier" | "count";
 export interface ItemCellOptions {
 	color?: number;
 	tierBackgroundColor?: number;
+	tierTextColor?: number;
 	labels?: Partial<Record<ItemCellLabel, boolean>>;
 	interactive?: boolean;
 	fullCellInteractive?: boolean;
@@ -73,7 +74,7 @@ export class ItemCell extends Phaser.GameObjects.Container {
 		this.tierPrefix = scene.addText({
 			size: 1,
 			text: "lv",
-			color: colorToString(COLOR.BORDER),
+			color: colorToString(options.tierTextColor ?? COLOR.BORDER),
 			weight: this.scene.weights.bold,
 			origin: [0, 0.5],
 		});
@@ -83,7 +84,7 @@ export class ItemCell extends Phaser.GameObjects.Container {
 			tier: scene.addText({
 				size: 1,
 				weight: scene.weights.bold,
-				color: colorToString(COLOR.BORDER),
+				color: colorToString(options.tierTextColor ?? COLOR.BORDER),
 				origin: [0, 0.5],
 			}),
 			count: scene.addText({
@@ -198,6 +199,13 @@ export class ItemCell extends Phaser.GameObjects.Container {
 
 	setTierBackgroundColor(color: number): this {
 		this.tierBackground.setColor(color);
+		return this;
+	}
+
+	setTierTextColor(color: number): this {
+		const textColor = colorToString(color);
+		this.tierPrefix.setColor(textColor);
+		this.labels.tier.setColor(textColor);
 		return this;
 	}
 
