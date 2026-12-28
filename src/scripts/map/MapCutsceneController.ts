@@ -127,6 +127,18 @@ export class MapCutsceneController extends Phaser.Events.EventEmitter {
 	private onPathRevealComplete() {
 		const cutscene = this.currentCutscene;
 		if (!cutscene) { return; }
+
+		// If current path is a dead end, teleport to another task
+		if (cutscene.followedNodeId === undefined) {
+			const destination = this.scene.task.getMainPathDestination(
+				this.scene.task.getCurrentTasks().map((task) => task.id),
+			);
+			const node = destination === undefined ? undefined : this.scene.task.getTaskNode(destination);
+			if (node) {
+				cutscene.followedNodeId = node.id;
+				this.map.panCameraTo(node.x + 0.5, node.y + 0.5);
+			}
+		}
 		this.arrive(cutscene);
 		cutscene.sequence?.resume();
 	}
