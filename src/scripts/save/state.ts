@@ -17,6 +17,11 @@ export type GridState = (ItemState | null)[][];
 
 export type TaskManagerState = string[];
 
+export interface CameraState {
+	x: number;
+	y: number;
+}
+
 export interface OptionsState {
 	qualityIndex: number;
 	hintToggle: number;
@@ -34,6 +39,7 @@ export interface GameSnapshot {
 	grids: Record<string, GridState>;
 	itemQueue: ItemReferenceState[];
 	completedTasks: TaskManagerState;
+	camera?: CameraState;
 	player: PlayerState;
 	options: OptionsState;
 	// Hexadecimal bit masks; bit (tier - 1) represents only that tier.

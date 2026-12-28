@@ -99,6 +99,8 @@ export class Map extends Phaser.GameObjects.Container {
 
 		// Temporary WASD map navigation; leave browser/editor shortcuts uncaptured.
 		this.panKeys = scene.input.keyboard?.addKeys("W,A,S,D", false) as typeof this.panKeys;
+
+		this.restoreCameraPosition();
 	}
 
 	updateTasks(tasks: Task[], visibility: MapVisibility) {
@@ -367,6 +369,14 @@ export class Map extends Phaser.GameObjects.Container {
 			// clear pinch start
 			this.pinchStartDistance = 0;
 		}
+	}
+
+	restoreCameraPosition(position: Phaser.Types.Math.Vector2Like = { x: 80, y: 277 }) {
+		this.cameraTargetX = position.x;
+		this.cameraTargetY = position.y;
+		this.cameraSmoothX = position.x;
+		this.cameraSmoothY = position.y;
+		this.drawMap();
 	}
 
 	panCameraTo(tileX: number, tileY: number, instantly = false) {

@@ -41,6 +41,11 @@ export function validateGameState(value: unknown): asserts value is SavedGameSta
 	assertValid(Array.isArray(value.completedTasks) &&
 		value.completedTasks.every(id => typeof id == "string" || (isCount(id) && id > 0)), "completedTasks");
 	value.completedTasks = value.completedTasks.map(String);
+	if (value.camera !== undefined) {
+		assertValid(isRecord(value.camera), "camera");
+		assertValid(typeof value.camera.x == "number" && Number.isFinite(value.camera.x), "camera.x");
+		assertValid(typeof value.camera.y == "number" && Number.isFinite(value.camera.y), "camera.y");
+	}
 	assertValid(isRecord(value.discovered), "discovered");
 	assertValid(Object.values(value.discovered).every(mask => typeof mask == "string" && /^[0-9a-f]+$/i.test(mask)), "discovered.mask");
 	assertValid(isRecord(value.player), "player");

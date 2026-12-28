@@ -3,6 +3,7 @@ import type {
 	GameComponentSnapshot,
 	GameSnapshot,
 	ItemReferenceState,
+	CameraState,
 	OptionsState,
 	SavedGameState,
 	TaskManagerState,
@@ -34,6 +35,7 @@ export class GameState extends Phaser.Events.EventEmitter {
 	private resources: Record<string, number> = Object.create(null);
 	private itemQueue: ItemReferenceState[] = [];
 	private _completedTasks: TaskManagerState = [];
+	private _cameraPosition?: CameraState;
 	private _options: OptionsState = { ...DEFAULT_OPTIONS };
 	private discovered: Partial<Record<ItemCategory, string>> = Object.create(null);
 
@@ -74,6 +76,7 @@ export class GameState extends Phaser.Events.EventEmitter {
 		this.resources = Object.assign(Object.create(null), save?.player.resources);
 		this.itemQueue = save?.itemQueue.map((item) => ({ ...item })) ?? [];
 		this._completedTasks = [...(save?.completedTasks ?? [])];
+		this._cameraPosition = save?.camera ? { ...save.camera } : undefined;
 		const options = save?.options ?? DEFAULT_OPTIONS;
 		this._options = {
 			qualityIndex: options.qualityIndex,
@@ -155,6 +158,7 @@ export class GameState extends Phaser.Events.EventEmitter {
 			},
 			itemQueue: this.itemQueue.map((item) => ({ ...item })),
 			completedTasks: [...this._completedTasks],
+			camera: this.cameraPosition,
 			options: { ...this._options },
 			discovered: { ...this.discovered },
 		};
@@ -241,6 +245,18 @@ export class GameState extends Phaser.Events.EventEmitter {
 		this._completedTasks = [...ids];
 		this.dirty();
 		this.emit("completedTasksChanged");
+	}
+
+	/* Map camera */
+
+	get cameraPosition(): Readonly<CameraState> | undefined {
+		return this._cameraPosition ? { ...this._cameraPosition } : undefined;
+	}
+
+	setCameraPosition(position: CameraState) {
+		if (this._cameraPosition?.x === position.x && this._cameraPosition?.y === position.y) { return; }
+		this._cameraPosition = { ...position };
+		this.dirty();
 	}
 
 	/* Options */

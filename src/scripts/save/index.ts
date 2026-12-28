@@ -11,6 +11,7 @@ export type {
 	ItemState,
 	GridState,
 	TaskManagerState,
+	CameraState,
 	OptionsState,
 	PlayerState,
 	GameSnapshot,

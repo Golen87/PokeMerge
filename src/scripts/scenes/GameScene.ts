@@ -272,7 +272,6 @@ export class GameScene extends BaseScene {
 		this.mapBlur.setActive(false);
 		this.map.filters!.external.add(this.mapBlur);
 		this.map.setDepth(DEPTH.MAP_BACK);
-		this.map.panCameraTo(74 + 6, 275 + 2, true);
 
 		this.mapOverlay = this.add.rectangle(0, 0, this.W, this.H, 0x000000);
 		this.mapOverlay.setOrigin(0);
@@ -324,6 +323,7 @@ export class GameScene extends BaseScene {
 			this.discoverGridItems(grid);
 		}
 		this.updateTasks();
+		this.map.restoreCameraPosition(gameState.cameraPosition);
 		this.onScreenResize();
 
 		this.setState(import.meta.env.DEV && MAP_EDIT_MODE ? "map" : "grid");
@@ -416,6 +416,7 @@ export class GameScene extends BaseScene {
 		const node = this.task.getTaskNode(taskId);
 		if (node) {
 			this.map.panCameraTo(node.x + 0.5, node.y + 0.5);
+			gameState.setCameraPosition({ x: node.x + 0.5, y: node.y + 0.5 });
 		}
 
 		this.taskModal.setTask(task, this.mainGrid.checkTask(task));
@@ -488,6 +489,7 @@ export class GameScene extends BaseScene {
 				this.taskModal.close();
 				this.settingsModal.close();
 				this.updateTasks();
+				this.map.restoreCameraPosition();
 				this.setState("grid");
 				this.onScreenResize();
 			});
