@@ -109,8 +109,34 @@ const pokemonDefinitions = {
 	diglett: { key: "diglett", name: "Diglett" },
 	dugtrio: { key: "dugtrio", name: "Dugtrio" },
 
-	meowth: { key: "meowth", name: "Meowth" },
-	persian: { key: "persian", name: "Persian" },
+	meowth: {
+		key: "meowth",
+		name: "Meowth",
+		generator: {
+			maxCharges: 8,
+			rechargeCount: 1,
+			rechargeTime: 10 * 60 * 1000,
+			items: [],
+		},
+		ability: {
+			type: "payday",
+			tier: 1,
+		},
+	},
+	persian: {
+		key: "persian",
+		name: "Persian",
+		generator: {
+			maxCharges: 8,
+			rechargeCount: 1,
+			rechargeTime: 10 * 60 * 1000,
+			items: [],
+		},
+		ability: {
+			type: "payday",
+			tier: 2,
+		},
+	},
 
 	psyduck: { key: "psyduck", name: "Psyduck" },
 	golduck: { key: "golduck", name: "Golduck" },
