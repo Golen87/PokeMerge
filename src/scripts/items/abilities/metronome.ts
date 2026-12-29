@@ -10,6 +10,8 @@ export interface MetronomeAbility {
 
 /** Supplies random items. */
 export class MetronomeBehavior implements AbilityBehavior {
+	readonly title = "Metronome";
+
 	readonly drops: ItemReference[] = Object.entries(itemData).flatMap(([category, items]) =>
 		items.flatMap((item, index) => {
 			if (item.generator || item.dispenser || item.ability) { return []; }

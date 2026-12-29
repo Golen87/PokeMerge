@@ -36,6 +36,8 @@ const chestFillers: Partial<Record<ItemCategory, ItemReference[]>> = {
 
 /** Replaces locked generator parts with common items from owned chains. */
 export class ChestBehavior implements AbilityBehavior {
+	readonly title = "Chest";
+
 	constructor(private item: Item) {}
 
 	get drops(): ItemReference[] {

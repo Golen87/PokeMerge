@@ -15,6 +15,8 @@ export type ItemAbility =
 
 /** Ability object attached to Item, defining its behavior. */
 export interface AbilityBehavior {
+	readonly title: string;
+
 	readonly drops?: ItemReference[];
 
 	update(): void;

@@ -9,6 +9,8 @@ export interface ExampleAbility {
 
 /** Minimal example with no gameplay effects. */
 export class ExampleBehavior implements AbilityBehavior {
+	readonly title = "Example ability";
+
 	constructor(
 		private item: Item,
 		private grid: Grid,

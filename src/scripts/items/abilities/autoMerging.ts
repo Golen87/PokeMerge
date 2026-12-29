@@ -15,6 +15,8 @@ export interface AutoMergeAbility {
 
 /** Pokemon retry policy and presentation. The controller owns timing and targets. */
 export class AutoMergeBehavior implements AbilityBehavior {
+	readonly title = "Telekinesis";
+
 	private item: Item;
 	private grid: Grid;
 	private definition: AutoMergeAbility;
