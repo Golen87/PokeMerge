@@ -2,7 +2,7 @@ import { createApp, reactive, type App } from "vue";
 import MapEditorPanelComponent from "@/scripts/map/editor/MapEditorPanel.vue";
 import type { NodeData, NodeProperties } from "@/scripts/map/MapPathsData";
 import { MapTerrain } from "@/scripts/map/MapTerrain";
-import type { TaskDifficulty, TaskSourceLevels } from "@/scripts/tasks/generationConfig";
+import type { TaskDifficulty, AvailableGeneratorLevels } from "@/scripts/tasks/generationConfig";
 import { createNodeTask } from "@/scripts/tasks/generateTask";
 
 export interface MapEditorPanelState {
@@ -42,7 +42,7 @@ export class MapEditorPanel {
 			state: this.state,
 			save: () => this.save(),
 			updateNode,
-			generateTask: (id: number, levels: TaskSourceLevels, difficulty: TaskDifficulty) => this.generateTask(id, levels, difficulty),
+			generateTask: (id: number, availableGeneratorLevels: AvailableGeneratorLevels, difficulty: TaskDifficulty) => this.generateTask(id, availableGeneratorLevels, difficulty),
 			undo: onUndo,
 			setExpanded: (expanded: boolean) => {
 				if (this.destroyed || this.state.expanded === expanded) { return; }
@@ -71,12 +71,12 @@ export class MapEditorPanel {
 		this.state.defaultLocation = node ? MapTerrain.getAreaName(node.x, node.y) ?? "" : "";
 	}
 
-	private generateTask(id: number, sourceLevels: TaskSourceLevels, difficulty: TaskDifficulty) {
+	private generateTask(id: number, availableGeneratorLevels: AvailableGeneratorLevels, difficulty: TaskDifficulty) {
 		if (this.destroyed || !this.state.visible || !this.state.expanded || this.state.saving) { return; }
 		const selected = this.state.selectedNode;
 		if (!selected || selected.id !== id || !selected.primary) { return; }
 		this.state.error = "";
-		const result = createNodeTask(selected, { sourceLevels, difficulty, random: Math.random, replaceItems: true });
+		const result = createNodeTask(selected, { availableGeneratorLevels, difficulty, random: Math.random, replaceItems: true });
 		if (!result.success) {
 			this.state.error = result.message;
 			return;

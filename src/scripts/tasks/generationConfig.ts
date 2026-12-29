@@ -1,7 +1,8 @@
 import { itemData, type ItemCategory } from "../items";
 import type { TaskItem } from "@/scripts/tasks";
 
-export const TASK_SOURCE_CATEGORIES = [
+// Generators that may be used for tasks
+export const TASK_GENERATOR_CATEGORIES = [
 	"center",
 	"ruin",
 	"construction",
@@ -9,11 +10,11 @@ export const TASK_SOURCE_CATEGORIES = [
 	"boat",
 	"tree",
 ] as const;
-export type TaskSourceCategory = (typeof TASK_SOURCE_CATEGORIES)[number];
-export type TaskSourceLevels = Record<TaskSourceCategory, number>;
+export type TaskGeneratorCategory = (typeof TASK_GENERATOR_CATEGORIES)[number];
+export type AvailableGeneratorLevels = Record<TaskGeneratorCategory, number>;
 
 // Editor default values
-export const DEFAULT_EDITOR_TASK_LEVELS: TaskSourceLevels = {
+export const DEFAULT_EDITOR_GENERATOR_LEVELS: AvailableGeneratorLevels = {
 	center: 4,
 	ruin: 0,
 	construction: 0,
@@ -23,81 +24,123 @@ export const DEFAULT_EDITOR_TASK_LEVELS: TaskSourceLevels = {
 };
 
 // Max request tiers for each generator tier
-export const TASK_SOURCE_TIER_CAPS: Record<
-	TaskSourceCategory,
+export const TASK_GENERATOR_TIER_CAPS: Record<
+	TaskGeneratorCategory,
 	Partial<Record<ItemCategory, number[]>>
 > = {
 	center: {
-		pokeball: [5, 5, 6, 6, 7, 7, 8],
-		potion: [2, 2, 3, 3, 4, 4, 5],
+		pokeball: [5, 5, 6, 6, 7, 7, 8], // Max 12
+		potion: [2, 2, 3, 3, 4, 4, 5], // Max 7
 	},
 	ruin: {
-		fossil: [5, 5, 6, 6, 7, 7, 8],
-		stone: [2, 2, 3, 3, 4, 4, 5],
+		fossil: [5, 5, 6, 6, 7, 7, 8], // Max 12
+		stone: [2, 2, 3, 3, 4, 4, 5], // Max 10
 	},
 	construction: {
-		drive: [2, 2, 3, 3, 3, 3, 3],
-		tech: [4, 4, 5, 5, 6, 6, 7],
-		metal: [2, 2, 3, 3, 4, 4, 5],
+		drive: [2, 2, 3, 3, 3, 3, 3], // Max 3
+		tech: [4, 4, 5, 5, 6, 6, 7], // Max 8
+		metal: [2, 2, 3, 3, 4, 4, 5], // Max 6
 	},
 	mart: {
-		drink: [4, 4, 5, 5, 6, 6, 7],
+		drink: [4, 4, 5, 5, 6, 6, 7], // Max 8
 	},
 	boat: {
-		shell: [5, 5, 6, 6, 7, 7, 8],
-		pearl: [3, 3, 4, 4, 5, 5, 6],
+		shell: [5, 5, 6, 6, 7, 7, 8], // Max 9
+		pearl: [3, 3, 4, 4, 5, 5, 6], // Max 6
 	},
 	tree: {
-		berry: [5, 5, 6, 6, 7],
-		edible: [3, 3, 4, 4, 5],
-		herb: [2, 2, 3, 3, 4],
+		berry: [5, 5, 6, 6, 7], // Max 10
+		edible: [3, 3, 4, 4, 5], // Max 9
+		herb: [2, 2, 3, 3, 4], // Max 9
 	},
 };
 
 export const TASK_DIFFICULTIES = {
-	easy: { tierOffset: -2, maxItems: 2, rewardTier: 1 },
-	medium: { tierOffset: -1, maxItems: 3, rewardTier: 2 },
-	hard: { tierOffset: 0, maxItems: 3, rewardTier: 3 },
+	easy: {
+		tierOffset: -1,
+		maxItems: 2,
+	},
+	medium: {
+		tierOffset: 0,
+		maxItems: 3,
+	},
+	hard: {
+		tierOffset: 1,
+		maxItems: 3,
+	},
 };
 export type TaskDifficulty = keyof typeof TASK_DIFFICULTIES;
 
+export const RUNTIME_TASK_DIFFICULTIES: readonly TaskDifficulty[] = [
+	"easy", "easy", "easy", "medium", "medium", "hard",
+];
 export const TASK_MIN_REQUIREMENT_TIER = 3;
 
 export function getTaskRewardChoices(difficulty: TaskDifficulty): TaskItem[][] {
-	const tier = TASK_DIFFICULTIES[difficulty].rewardTier;
+	switch (difficulty) {
+		case "easy":
+			return [
+				[
+					{ category: "rewardChest1", tier: 1 },
+				],
+				[
+					{ category: "coinChest", tier: 1 },
+				],
+				[
+					{ category: "rewardChest1", tier: 1 },
+					{ category: "coinChest", tier: 1 },
+				],
+			];
 
-	// TODO: Add more specific chest rewards
-	return [
-		[{ category: "coinChest", tier }],
-		[{ category: "experience", tier: tier + 1 }],
-	];
+		case "medium":
+			return [
+				[
+					{ category: "rewardChest2", tier: 1 },
+				],
+				[
+					{ category: "coinChest", tier: 2 },
+				],
+				[
+					{ category: "rewardChest2", tier: 1 },
+					{ category: "coinChest", tier: 1 },
+				],
+			];
+
+		case "hard":
+			return [
+				[
+					{ category: "rewardChest3", tier: 1 },
+					{ category: "coinChest", tier: 2 },
+				],
+			];
+			break;
+	}
 }
 
 export function getValidGeneratorLevels(
-	category: TaskSourceCategory,
+	category: TaskGeneratorCategory,
 ): number[] {
 	const levels: number[] = [];
 	for (const [index, item] of itemData[category].entries()) {
-		if (item.generator) {
+		if (item.generator || item.dispenser) {
 			levels.push(index + 1);
-			break;
 		}
 	}
 	return levels;
 }
 
 // Returns message displayed as error message in the map editor
-export function getTaskSourceError(value: unknown): string | undefined {
+export function getAvailableGeneratorLevelsError(value: unknown, requireGenerator = true): string | undefined {
 	if (!value || typeof value !== "object" || Array.isArray(value)) {
-		return "Available source levels must be an object.";
+		return "Available generator levels must be an object.";
 	}
 	for (const category of Object.keys(value)) {
-		if (!TASK_SOURCE_CATEGORIES.some((allowed) => allowed === category)) {
-			return `Unsupported task source category: ${category}.`;
+		if (!TASK_GENERATOR_CATEGORIES.some((allowed) => allowed === category)) {
+			return `Unsupported task generator category: ${category}.`;
 		}
 	}
-	const levels = value as Partial<TaskSourceLevels>;
-	for (const category of TASK_SOURCE_CATEGORIES) {
+	const levels = value as Partial<AvailableGeneratorLevels>;
+	for (const category of TASK_GENERATOR_CATEGORIES) {
 		const level = levels[category] === undefined ? 0 : levels[category]!;
 		if (
 			!Number.isSafeInteger(level) ||
@@ -106,7 +149,7 @@ export function getTaskSourceError(value: unknown): string | undefined {
 			return `Unavailable ${category} level: ${level}. Use 0 or a productive level.`;
 		}
 	}
-	if (TASK_SOURCE_CATEGORIES.every((category) => !levels[category])) {
-		return "Enable at least one productive source.";
+	if (requireGenerator && TASK_GENERATOR_CATEGORIES.every((category) => !levels[category])) {
+		return "Enable at least one productive generator.";
 	}
 }

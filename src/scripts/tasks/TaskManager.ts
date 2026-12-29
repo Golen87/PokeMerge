@@ -1,10 +1,11 @@
-import { itemData, type ItemCategory } from "@/scripts/items";
 import { GameScene } from "@/scripts/scenes/GameScene";
 import { gameState } from "@/scripts/GameState";
 import type { EdgeData, NodeData, SaveState } from "@/scripts/map/MapPathsData";
-import { DEFAULT_TASK_TITLE, type Task, type TaskId, type TaskItem } from "@/scripts/tasks";
+import { DEFAULT_TASK_TITLE, type Task, type TaskId } from "@/scripts/tasks";
 import { validateTaskItems } from "@/scripts/tasks/taskItems";
 import { MapTerrain } from "@/scripts/map/MapTerrain";
+import { generateTask } from "./generateTask";
+import { RUNTIME_TASK_DIFFICULTIES, type AvailableGeneratorLevels } from "./generationConfig";
 
 export type { Task, TaskId, TaskItem, TaskReward, TaskCheckResult } from "@/scripts/tasks";
 
@@ -19,38 +20,6 @@ export interface TaskCompletionResult {
 	unlockedEdges: EdgeData[];
 }
 
-// Temporary default rewards. Map nodes can override the generated items and rewards independently.
-export function generateRandomTask(id: TaskId): Task {
-	const categories: ItemCategory[] = [
-		"pokeball", "pokeball", "potion",
-		"pokeball", "pokeball", "potion",
-		"fossil", "fossil", "stone",
-		"fossil", "fossil", "stone",
-		"tech", "tech", "metal",
-		"berry", "berry", "edible", "edible", "herb",
-		"shell", "shell", "drink", "drink", "pearl"
-	];
-	const tiers = [3, 3, 4, 4, 5, 5, 6, 7];
-	const choices = categories.flatMap((category) =>
-		tiers.filter((tier) => tier <= itemData[category].length).map((tier) => ({ category, tier })),
-	);
-	const amount = Phaser.Math.RND.pick([1, 1, 1, 2, 2, 3]);
-
-	const items: TaskItem[] = [];
-	for (let i = 0; i < amount; i++) {
-		items.push(
-			...choices.splice(Math.floor(Math.random() * choices.length), 1),
-		);
-	}
-	return {
-		id,
-		title: DEFAULT_TASK_TITLE,
-		location: "Somewhere",
-		items,
-		reward: [{ category: "coinChest", tier: 1 }],
-	};
-}
-
 export class TaskManager extends Phaser.GameObjects.Container {
 	public scene: GameScene;
 
@@ -58,6 +27,7 @@ export class TaskManager extends Phaser.GameObjects.Container {
 	private completedTasks: Set<string>;
 	private tasks = new Map<TaskId, Task>();
 	private generatedTasks = new Map<number, Task>();
+	private availableGeneratorLevels: Partial<AvailableGeneratorLevels> = {};
 	private nodes = new Map<number, NodeData & { location: string }>();
 	private children = new Map<number, number[]>();
 	private requirements = new Map<number, number[]>();
@@ -81,7 +51,10 @@ export class TaskManager extends Phaser.GameObjects.Container {
 	}
 
 	getCurrentTasks(): Task[] {
-		return this.currentTasks.map((taskId) => this.getTask(taskId)!);
+		return this.currentTasks.flatMap(taskId => {
+			const task = this.getNodeTask(taskId);
+			return task ? [task] : [];
+		});
 	}
 
 	getTask(taskId: TaskId): Task | undefined {
@@ -97,7 +70,22 @@ export class TaskManager extends Phaser.GameObjects.Container {
 		if (!task) {
 			let generated = this.generatedTasks.get(nodeId);
 			if (!generated) {
-				generated = generateRandomTask(nodeId);
+				const difficulty = Phaser.Math.RND.pick([...RUNTIME_TASK_DIFFICULTIES]);
+				const result = generateTask({
+					availableGeneratorLevels: { center: 4, ...this.availableGeneratorLevels },
+					difficulty,
+				}, node);
+				if (!result.success) {
+					console.warn(`Could not generate task for node ${nodeId}: ${result.message}`);
+					return;
+				}
+				generated = {
+					id: nodeId,
+					title: DEFAULT_TASK_TITLE,
+					location: node.location,
+					items: result.value.items,
+					reward: result.value.reward,
+				};
 				this.generatedTasks.set(nodeId, generated);
 			}
 			task = {
@@ -158,6 +146,17 @@ export class TaskManager extends Phaser.GameObjects.Container {
 		}
 		this.rebuildCurrentTasks();
 		this.emit("newTask");
+	}
+
+	setAvailableGeneratorLevels(levels: Partial<AvailableGeneratorLevels>) {
+		this.availableGeneratorLevels = levels;
+	}
+
+	reset(availableGeneratorLevels: Partial<AvailableGeneratorLevels>) {
+		this.generatedTasks.clear();
+		this.tasks.clear();
+		this.availableGeneratorLevels = availableGeneratorLevels;
+		this.restoreTasks();
 	}
 
 	getMapVisibility(): MapVisibility {
@@ -263,8 +262,7 @@ export class TaskManager extends Phaser.GameObjects.Container {
 				}
 				this.visibleNodes.add(nodeId);
 				if (!completed) {
-					const task = this.getNodeTask(nodeId)!;
-					available.add(task.id);
+					available.add(nodeId);
 					this.activeNodes.add(nodeId);
 					return true;
 				}

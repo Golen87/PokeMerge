@@ -16,6 +16,7 @@ import type { Item as ItemReference } from "@/scripts/items/ItemData";
 import { AutoMergeController } from "@/scripts/board/merging/AutoMergeController";
 import { Slot } from "@/scripts/board/Slot";
 import type { SlotKey } from "@/scripts/board/Slot";
+import { TASK_GENERATOR_CATEGORIES, type TaskGeneratorCategory, type AvailableGeneratorLevels } from "@/scripts/tasks/generationConfig";
 
 
 interface GridHintMove {
@@ -973,6 +974,21 @@ export class Grid extends Phaser.GameObjects.Container {
 		});
 
 		return map;
+	}
+
+	// Return a list of available generator tiers
+	getAvailableGeneratorLevels(): Partial<AvailableGeneratorLevels> {
+		const levels: Partial<AvailableGeneratorLevels> = {};
+		this.items.forEach(item => {
+			if (item.blocked || !TASK_GENERATOR_CATEGORIES.some(category => category === item.category)) {
+				return;
+			}
+			if (item.itemData.generator || item.itemData.dispenser) {
+				const category = item.category as TaskGeneratorCategory;
+				levels[category] = Math.max(levels[category] ?? 0, item.tier);
+			}
+		});
+		return levels;
 	}
 
 

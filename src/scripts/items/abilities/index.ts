@@ -5,8 +5,13 @@ import type { Item as ItemReference } from "../ItemData";
 import { type AutoMergeAbility, AutoMergeBehavior } from "./autoMerging";
 import { type ExampleAbility, ExampleBehavior } from "./example";
 import { type MetronomeAbility, MetronomeBehavior } from "./metronome";
+import { type ChestAbility, ChestBehavior } from "./chest";
 
-export type ItemAbility = AutoMergeAbility | ExampleAbility | MetronomeAbility;
+export type ItemAbility =
+	| AutoMergeAbility
+	| ExampleAbility
+	| MetronomeAbility
+	| ChestAbility;
 
 /** Ability object attached to Item, defining its behavior. */
 export interface AbilityBehavior {
@@ -29,5 +34,7 @@ export function createAbilityBehavior(
 			return new ExampleBehavior(item, grid, definition);
 		case "metronome":
 			return new MetronomeBehavior();
+		case "chest":
+			return new ChestBehavior(item);
 	}
 }

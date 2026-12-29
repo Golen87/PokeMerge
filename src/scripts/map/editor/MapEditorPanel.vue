@@ -4,14 +4,14 @@ import type { MapEditorPanelState } from "./MapEditorPanel";
 import type { NodeProperties } from "../MapPathsData";
 import { DEFAULT_TASK_TITLE, type TaskItem } from "../../tasks";
 import { taskItemCategories, taskRewardCategories } from "../../tasks/taskItems";
-import { DEFAULT_EDITOR_TASK_LEVELS, TASK_SOURCE_CATEGORIES, getValidGeneratorLevels, getTaskSourceError, type TaskDifficulty, type TaskSourceLevels } from "../../tasks/generationConfig";
+import { DEFAULT_EDITOR_GENERATOR_LEVELS, TASK_GENERATOR_CATEGORIES, getValidGeneratorLevels, getAvailableGeneratorLevelsError, type TaskDifficulty, type AvailableGeneratorLevels } from "../../tasks/generationConfig";
 import MapEditorItems from "./MapEditorItems.vue";
 
 const props = defineProps<{
 	state: MapEditorPanelState;
 	save: () => Promise<void>;
 	updateNode: (id: number, properties: NodeProperties) => void;
-	generateTask: (id: number, levels: TaskSourceLevels, difficulty: TaskDifficulty) => void;
+	generateTask: (id: number, levels: AvailableGeneratorLevels, difficulty: TaskDifficulty) => void;
 	undo: () => void;
 	setExpanded: (expanded: boolean) => void;
 }>();
@@ -36,8 +36,8 @@ const controls = [
 	["Save to paths.json", "Ctrl + S"],
 ];
 
-const sourceLevels = reactive({ ...DEFAULT_EDITOR_TASK_LEVELS });
-const generatorSources = TASK_SOURCE_CATEGORIES.map(category => ({
+const availableGeneratorLevels = reactive({ ...DEFAULT_EDITOR_GENERATOR_LEVELS });
+const taskGenerators = TASK_GENERATOR_CATEGORIES.map(category => ({
 	category,
 	label: category[0].toUpperCase() + category.slice(1),
 	levels: getValidGeneratorLevels(category),
@@ -47,13 +47,13 @@ const difficulties: { value: TaskDifficulty; label: string }[] = [
 	{ value: "medium", label: "Medium" },
 	{ value: "hard", label: "Hard" },
 ];
-const sourceError = computed(() => getTaskSourceError(sourceLevels));
-const canGenerate = computed(() => props.state.selectedNode?.primary === true && !props.state.saving && !sourceError.value);
+const generatorLevelsError = computed(() => getAvailableGeneratorLevelsError(availableGeneratorLevels));
+const canGenerate = computed(() => props.state.selectedNode?.primary === true && !props.state.saving && !generatorLevelsError.value);
 const generatorHint = computed(() => {
 	if (!props.state.selectedNode?.primary) {
 		return "Select a primary node to generate a task.";
 	}
-	if (sourceError.value) { return sourceError.value; }
+	if (generatorLevelsError.value) { return generatorLevelsError.value; }
 	return "Reroll requirements on selected node.";
 });
 
@@ -104,7 +104,7 @@ function onItemsChange(field: "items" | "reward", items: TaskItem[]) {
 function onGenerateTask(difficulty: TaskDifficulty) {
 	const selected = props.state.selectedNode;
 	if (selected && canGenerate.value) {
-		props.generateTask(selected.id, { ...sourceLevels }, difficulty);
+		props.generateTask(selected.id, { ...availableGeneratorLevels }, difficulty);
 	}
 }
 
@@ -151,7 +151,7 @@ onBeforeUnmount(() => window.removeEventListener("pointerdown", onOutsidePointer
 				<summary>Task generator</summary>
 				<div class="properties generator-settings">
 					<p id="map-editor-generator-status" class="description"
-						:class="{ error: state.selectedNode?.primary && sourceError }" role="status" aria-live="polite">
+						:class="{ error: state.selectedNode?.primary && generatorLevelsError }" role="status" aria-live="polite">
 						{{ generatorHint }}
 					</p>
 					<div class="generator-actions">
@@ -161,12 +161,12 @@ onBeforeUnmount(() => window.removeEventListener("pointerdown", onOutsidePointer
 								difficulty.label }}</button>
 					</div>
 					<hr />
-					<div v-for="source in generatorSources" :key="source.category" class="row">
-						<label :for="`map-editor-generator-${source.category}`" class="title">{{ source.label }}</label>
-						<select :id="`map-editor-generator-${source.category}`"
-							v-model.number="sourceLevels[source.category]">
+					<div v-for="generator in taskGenerators" :key="generator.category" class="row">
+						<label :for="`map-editor-generator-${generator.category}`" class="title">{{ generator.label }}</label>
+						<select :id="`map-editor-generator-${generator.category}`"
+							v-model.number="availableGeneratorLevels[generator.category]">
 							<option :value="0">None</option>
-							<option v-for="level in source.levels" :key="level" :value="level">{{ level }}</option>
+							<option v-for="level in generator.levels" :key="level" :value="level">{{ level }}</option>
 						</select>
 					</div>
 				</div>

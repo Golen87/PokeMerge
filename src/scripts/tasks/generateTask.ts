@@ -4,17 +4,17 @@ import { readTaskItems } from "@/scripts/tasks/taskItems";
 import type { TaskDefinition, TaskItem } from "@/scripts/tasks";
 import {
 	getTaskRewardChoices,
-	getTaskSourceError,
+	getAvailableGeneratorLevelsError,
 	TASK_DIFFICULTIES,
 	TASK_MIN_REQUIREMENT_TIER,
-	TASK_SOURCE_CATEGORIES,
-	TASK_SOURCE_TIER_CAPS,
+	TASK_GENERATOR_CATEGORIES,
+	TASK_GENERATOR_TIER_CAPS,
 	type TaskDifficulty,
-	type TaskSourceLevels,
+	type AvailableGeneratorLevels,
 } from "./generationConfig";
 
 export interface TaskGenerationOptions {
-	sourceLevels: Partial<TaskSourceLevels>;
+	availableGeneratorLevels: Partial<AvailableGeneratorLevels>;
 	difficulty: TaskDifficulty;
 	random?: () => number;
 	replaceItems?: boolean;
@@ -31,16 +31,16 @@ export type TaskGenerationResult<T> =
 	| { success: false; message: string };
 
 function getCategoryChoices(
-	sourceLevels: Partial<TaskSourceLevels>,
+	availableGeneratorLevels: Partial<AvailableGeneratorLevels>,
 	difficulty: TaskDifficulty,
 ) {
 	const caps = new Map<ItemCategory, number>();
-	for (const category of TASK_SOURCE_CATEGORIES) {
-		const level = sourceLevels[category] ?? 0;
+	for (const category of TASK_GENERATOR_CATEGORIES) {
+		const level = availableGeneratorLevels[category] ?? 0;
 		if (!level) {
 			continue;
 		}
-		const limits = TASK_SOURCE_TIER_CAPS[category];
+		const limits = TASK_GENERATOR_TIER_CAPS[category];
 		for (const category of Object.keys(limits) as ItemCategory[]) {
 			const cap = limits[category]![level - 4] ?? 0;
 			caps.set(category, Math.max(caps.get(category) ?? 0, cap));
@@ -71,9 +71,9 @@ export function generateTask(
 	options: TaskGenerationOptions,
 	retained: Pick<TaskDefinition, "items" | "reward"> = {},
 ): TaskGenerationResult<GeneratedTaskContent> {
-	const sourceError = getTaskSourceError(options.sourceLevels);
-	if (sourceError) {
-		return { success: false, message: sourceError };
+	const generatorLevelsError = getAvailableGeneratorLevelsError(options.availableGeneratorLevels, !retained.items?.length);
+	if (generatorLevelsError) {
+		return { success: false, message: generatorLevelsError };
 	}
 	if (!Object.hasOwn(TASK_DIFFICULTIES, options.difficulty)) {
 		return {
@@ -95,25 +95,19 @@ export function generateTask(
 		let reward = readTaskItems(retained.reward ?? [], true);
 		if (!items.length) {
 			const choices = getCategoryChoices(
-				options.sourceLevels,
+				options.availableGeneratorLevels,
 				options.difficulty,
 			);
-			const available = choices.reduce(
-				(sum, choice) => sum + choice.tiers.length,
-				0,
-			);
+			const available = choices.reduce((sum, choice) => sum + choice.tiers.length, 0);
 			if (!available) {
 				return {
 					success: false,
 					message:
-						"The enabled sources have no task items within the configured tier limits.",
+						"The available generators have no task items within the configured tier limits.",
 				};
 			}
-			const count =
-				1 +
-				pickIndex(
-					Math.min(TASK_DIFFICULTIES[options.difficulty].maxItems, available),
-				);
+			const maxItems = Math.min(TASK_DIFFICULTIES[options.difficulty].maxItems, available);
+			const count = 1 + pickIndex(maxItems);
 			for (let index = 0; index < count; index++) {
 				// Pick a category first so long chains do not get extra weight.
 				const categoryIndex = pickIndex(choices.length);
@@ -128,7 +122,7 @@ export function generateTask(
 		const generatedReward = reward.length === 0;
 		if (generatedReward) {
 			const choices = getTaskRewardChoices(options.difficulty);
-			reward = readTaskItems(choices[pickIndex(choices.length)], true);
+			reward = readTaskItems(Phaser.Math.RND.pick(choices), true);
 		}
 		return {
 			success: true,

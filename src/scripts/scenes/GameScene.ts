@@ -6,6 +6,7 @@ import type { Item } from "../items/Item";
 import type { Slot } from "@/scripts/board/Slot";
 import { TaskId, TaskManager } from "@/scripts/tasks/TaskManager";
 import type { TaskCheckResult, TaskItem } from "@/scripts/tasks/TaskManager";
+import { TASK_GENERATOR_CATEGORIES, type AvailableGeneratorLevels } from "@/scripts/tasks/generationConfig";
 import { Map } from "@/scripts/map/Map";
 import { MapCutsceneController } from "@/scripts/map/MapCutsceneController";
 import type { SaveState } from "@/scripts/map/MapPathsData";
@@ -152,6 +153,7 @@ export class GameScene extends BaseScene {
 			grid.on("changed", () => {
 				if (!this.ready || this.resetting) { return; }
 				this.discoverGridItems(grid);
+				this.task.setAvailableGeneratorLevels(this.getAvailableGeneratorLevels());
 				gameState.dirty();
 			});
 			grid.on("selection", (item: Item | undefined) => {
@@ -322,6 +324,7 @@ export class GameScene extends BaseScene {
 		for (const grid of this.grids.values()) {
 			this.discoverGridItems(grid);
 		}
+		this.task.setAvailableGeneratorLevels(this.getAvailableGeneratorLevels());
 		this.updateTasks();
 		this.map.restoreCameraPosition(gameState.cameraPosition);
 		this.onScreenResize();
@@ -371,6 +374,20 @@ export class GameScene extends BaseScene {
 			});
 		}
 		return categories;
+	}
+
+	// Fetch a list from grids about available generator tiers
+	getAvailableGeneratorLevels(): Partial<AvailableGeneratorLevels> {
+		const levels: Partial<AvailableGeneratorLevels> = {};
+		for (const grid of this.grids.values()) {
+			const generators = grid.getAvailableGeneratorLevels();
+			for (const category of TASK_GENERATOR_CATEGORIES) {
+				if (generators[category]) {
+					levels[category] = Math.max(levels[category] ?? 0, generators[category]);
+				}
+			}
+		}
+		return levels;
 	}
 
 	private collectResource(resource: CollectionResource, amount: number, grid: Grid, slot: Slot, position: Phaser.Types.Math.Vector2Like = grid.toCoords(slot)) {
@@ -488,6 +505,7 @@ export class GameScene extends BaseScene {
 				this.taskListModal.close();
 				this.taskModal.close();
 				this.settingsModal.close();
+				this.task.reset(this.getAvailableGeneratorLevels());
 				this.updateTasks();
 				this.map.restoreCameraPosition();
 				this.setState("grid");

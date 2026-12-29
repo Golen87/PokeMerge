@@ -11,7 +11,10 @@ export const chestAtlas: Atlas = {
 };
 
 type ChestDefinition = Omit<ItemData, "generator"> & {
-	generator: Omit<NonNullable<ItemData["generator"]>, "depletable" | "depleteInSlot" | "maxCharges">;
+	generator: Omit<
+		NonNullable<ItemData["generator"]>,
+		"depletable" | "depleteInSlot"
+	>;
 };
 
 const startChest: ChestDefinition = {
@@ -19,6 +22,7 @@ const startChest: ChestDefinition = {
 	name: "Chest",
 	scale: 1.6,
 	generator: {
+		maxCharges: 8,
 		items: [
 			{ category: "pokeball", tier: 1 },
 			{ category: "pokeball", tier: 1 },
@@ -29,6 +33,7 @@ const startChest: ChestDefinition = {
 			{ category: "pokeball", tier: 2 },
 			{ category: "center", tier: 1 },
 		],
+		depleteDrop: { category: "nintendo", tier: 1 },
 	},
 };
 
@@ -37,6 +42,7 @@ const chestCenter: ChestDefinition = {
 	name: "Chest",
 	scale: 1.6,
 	generator: {
+		maxCharges: 11,
 		items: [
 			{ category: "pokeball", tier: 1 },
 			{ category: "pokeball", tier: 1 },
@@ -49,8 +55,8 @@ const chestCenter: ChestDefinition = {
 			{ category: "pokeball", tier: 2 },
 			{ category: "center", tier: 1 },
 			{ category: "pokeball", tier: 2 },
-			{ category: "nintendo", tier: 1 },
 		],
+		depleteDrop: { category: "nintendo", tier: 1 },
 	},
 };
 
@@ -59,6 +65,7 @@ const chestTree: ChestDefinition = {
 	name: "Chest",
 	scale: 1.6,
 	generator: {
+		maxCharges: 11,
 		items: [
 			{ category: "berry", tier: 1 },
 			{ category: "berry", tier: 1 },
@@ -71,19 +78,17 @@ const chestTree: ChestDefinition = {
 			{ category: "berry", tier: 2 },
 			{ category: "center", tier: 1 },
 			{ category: "berry", tier: 2 },
-			{ category: "nintendo", tier: 1 },
 		],
+		depleteDrop: { category: "nintendo", tier: 1 },
 	},
 };
 
-// TODO: Requires automation to better distribute generators player owns
 const rewardChest1: ChestDefinition = {
 	key: `chest_1`,
 	name: "Chest",
 	scale: 1.6,
-	textureKey: chestAtlas.key,
-	frame: `chest_1`,
 	generator: {
+		maxCharges: 10,
 		items: [
 			{ category: "center", tier: 1 },
 			{ category: "ruin", tier: 1 },
@@ -91,11 +96,26 @@ const rewardChest1: ChestDefinition = {
 			{ category: "mart", tier: 1 },
 			{ category: "boat", tier: 1 },
 			{ category: "tree", tier: 1 },
-			{ category: "vending", tier: 1 },
-			{ category: "nintendo", tier: 1 },
 		],
 		shuffleItems: true,
-		unlockedOnly: true,
+		depleteDrop: { category: "nintendo", tier: 1 },
+	},
+	ability: { type: "chest" },
+};
+
+const rewardChest2: ChestDefinition = {
+	...rewardChest1,
+	generator: {
+		...rewardChest1.generator,
+		maxCharges: 20,
+	},
+};
+
+const rewardChest3: ChestDefinition = {
+	...rewardChest1,
+	generator: {
+		...rewardChest1.generator,
+		maxCharges: 30,
 	},
 };
 
@@ -104,8 +124,8 @@ export const chestDefinitions = {
 	chestCenter: chestCenter,
 	chestTree: chestTree,
 	rewardChest1: rewardChest1,
-	// rewardChest2: rewardChest2,
-	// rewardChest3: rewardChest3,
+	rewardChest2: rewardChest2,
+	rewardChest3: rewardChest3,
 } satisfies Record<string, ChestDefinition>;
 
 export type ChestType = keyof typeof chestDefinitions;
@@ -123,7 +143,6 @@ export const chests = Object.fromEntries(
 					...data.generator,
 					depletable: true,
 					depleteInSlot: false,
-					maxCharges: data.generator.items.length,
 				},
 			} satisfies ItemData,
 		],
